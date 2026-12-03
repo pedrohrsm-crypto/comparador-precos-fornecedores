@@ -39,6 +39,7 @@ Framework: v2.0 (https://github.com/pedrohrsm-crypto/framework-aprendido)
 - `npm ci`, nunca `npm install` (para adicionar dependência: `npm install <pacote>` uma vez, e o `package-lock.json` vai no mesmo commit).
 - Commit só por caminho: nunca `git add -A`, `git add .` nem `git commit -a`.
 - Nenhum segredo no repositório: variáveis em `.env.example`; todo adaptador externo tem modo simulado que roda sem chave.
+- Nenhum identificador de modelo de IA, dado pessoal ou nome/marca real em código, README, docs, título de PR ou texto livre. **Exceção:** as linhas de atribuição que o sistema indica nos commits (`Co-Authored-By: Claude …` e `Claude-Session: …`) e no corpo do PR são permitidas (decisão do Maestro dos MVPs, 03-Dez-2026, conforme o brief do programa). O histórico não é reescrito por causa delas.
 - Commit no formato `tipo(frente): texto (#issue)` — o tipo (`feat`, `fix`, `docs`…) alimenta as métricas; a issue dá rastreabilidade.
 - Nada entra na `main` sem PR, sem os checks verdes e sem o veredito `aprovar` do `pm-revisor`.
 
