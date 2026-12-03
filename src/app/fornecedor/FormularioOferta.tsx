@@ -25,8 +25,8 @@ export function FormularioOferta({ acao, inicial, categorias, rotuloDoBotao }: P
   const [estado, formAction, pendente] = useActionState(acao, inicial)
   const { erros, valores } = estado
 
-  // `key` muda quando o servidor devolve valores novos: o React reinicia o formulário depois de cada
-  // envio, e assim os campos voltam com o que a pessoa digitou, não vazios.
+  // O React 19 reinicia o formulário depois de cada envio: os campos voltam ao `defaultValue`. Como ele
+  // vem do estado devolvido pelo servidor, o que a pessoa digitou reaparece em vez de ficar vazio.
   const campo = (nome: CampoOferta, opcoes: { dica?: string; lista?: string; modoDeEntrada?: 'decimal' | 'numeric' } = {}) => {
     const id = `campo-${nome}`
     const idErro = `${id}-erro`

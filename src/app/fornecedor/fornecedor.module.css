@@ -156,6 +156,7 @@
 .campo {
   display: grid;
   gap: var(--espaco-1);
+  min-width: 0;
 }
 
 .campo label {
@@ -163,6 +164,8 @@
 }
 
 .campo input {
+  width: 100%;
+  min-width: 0;
   min-height: var(--alvo-toque);
   padding: var(--espaco-2) var(--espaco-3);
   border: var(--borda-fina) solid var(--cor-borda);
