@@ -190,6 +190,15 @@
   font-size: var(--tamanho-pequeno);
 }
 
+.dica code {
+  overflow-wrap: anywhere;
+}
+
+.campo input[type='file'] {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .linha-dupla {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
