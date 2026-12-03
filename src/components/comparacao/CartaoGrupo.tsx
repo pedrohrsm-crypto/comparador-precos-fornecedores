@@ -10,10 +10,14 @@ function plural(n: number, singular: string, plural: string): string {
   return `${n} ${n === 1 ? singular : plural}`
 }
 
+/** Percentual arredondado; economia positiva que arredonda para 0 vira "menos de 1%". */
+function percentual(grupo: Grupo<OfertaComFornecedor>): string {
+  return grupo.diferencaPercentual === 0 ? 'menos de 1%' : `${grupo.diferencaPercentual}%`
+}
+
 /** Um produto: as ofertas dos fornecedores, do menor para o maior preço, e a economia. */
 export function CartaoGrupo({ grupo }: Props) {
   const idTitulo = `grupo-${grupo.chave}`
-  const economia = grupo.maiorPrecoCentavos - grupo.menorPrecoCentavos
   return (
     <article className={estilos.cartao} aria-labelledby={idTitulo} data-testid="grupo">
       <header className={estilos.cabecalho}>
@@ -24,15 +28,19 @@ export function CartaoGrupo({ grupo }: Props) {
         </p>
         <p className={estilos.resumo} data-testid="resumo">
           Menor preço: <strong>{formatarCentavos(grupo.menorPrecoCentavos)}</strong>
-          {economia > 0 ? (
+          {grupo.economiaCentavos > 0 ? (
             <>
               {' '}
-              · economia de <strong>{formatarCentavos(economia)}</strong> ({grupo.diferencaPercentual}%) em relação ao
-              maior preço, {formatarCentavos(grupo.maiorPrecoCentavos)}
+              · economia de <strong>{formatarCentavos(grupo.economiaCentavos)}</strong> ({percentual(grupo)}) em relação
+              ao maior preço com estoque, {formatarCentavos(grupo.maiorPrecoCentavos)}
             </>
-          ) : grupo.ofertas.length > 1 ? (
-            ' · mesmo preço em todos os fornecedores'
-          ) : null}
+          ) : grupo.ofertas.length === 1 ? null : grupo.mesmoPreco ? (
+            ' · mesmo preço em todas as ofertas'
+          ) : grupo.ofertasComEstoque === 1 ? (
+            ' · só uma oferta com estoque'
+          ) : (
+            ' · mesmo preço entre as ofertas com estoque'
+          )}
         </p>
       </header>
       <table role="table" className={estilos.tabela}>

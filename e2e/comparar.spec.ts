@@ -87,7 +87,8 @@ test('tabela com cabeçalho na tela larga; cartões empilhados abaixo de 640 px'
       .getByTestId('preco')
       .first()
       .evaluate((el) => getComputedStyle(el.closest('td')!, '::before').content)
-    expect(rotulo).toBe('"Preço"')
+    // `attr(data-rotulo) / ''`: o rótulo aparece na tela, com texto alternativo vazio para o leitor de tela.
+    expect(rotulo).toMatch(/^"Preço"/)
   }
   await semRolagemHorizontal(page)
 })

@@ -1,3 +1,4 @@
+import { semEstoque } from '@/lib/comparacao'
 import { formatarCentavos } from '@/lib/dinheiro'
 import type { OfertaComFornecedor } from '@/lib/ofertas/leitura'
 import estilos from './comparacao.module.css'
@@ -12,8 +13,8 @@ type Props = { oferta: OfertaComFornecedor; menorPreco: boolean }
  * leitores de tela quando o CSS troca o `display`.
  */
 export function LinhaOferta({ oferta, menorPreco }: Props) {
-  const semEstoque = oferta.estoque === 0
-  const classes = [estilos.linha, menorPreco ? estilos.linhaMenorPreco : '', semEstoque ? estilos.linhaSemEstoque : '']
+  const esgotada = semEstoque(oferta)
+  const classes = [estilos.linha, menorPreco ? estilos.linhaMenorPreco : '', esgotada ? estilos.linhaSemEstoque : '']
     .filter(Boolean)
     .join(' ')
   return (
@@ -34,7 +35,7 @@ export function LinhaOferta({ oferta, menorPreco }: Props) {
         </span>
       </td>
       <td role="cell" data-rotulo="Estoque">
-        {semEstoque ? (
+        {esgotada ? (
           <span className={estilos.seloSemEstoque}>Sem estoque</span>
         ) : (
           `${quantidade.format(oferta.estoque)} ${oferta.unidade}`
