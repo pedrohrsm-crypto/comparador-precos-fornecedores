@@ -1,0 +1,173 @@
+/*
+ * Tokens do projeto. Toda cor da interface vem daqui, com par no tema claro e no escuro
+ * (escolhido pelo sistema: prefers-color-scheme). Tamanhos em rem.
+ * Contraste (WCAG 2.x) medido em 2026-12-03 por script de luminância relativa; valor ao lado de cada cor.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Tema claro */
+  --cor-fundo: #ffffff;
+  --cor-superficie: #f3f5f7;
+  --cor-texto: #1a1f24; /* 16,6:1 sobre fundo; 15,2:1 sobre superfície */
+  --cor-texto-suave: #4a5561; /* 7,6:1 sobre fundo; 7,0:1 sobre superfície */
+  --cor-borda: #c9d1d9;
+  --cor-primaria: #0b5cad; /* 6,7:1 sobre fundo; 6,1:1 sobre superfície (links) */
+  --cor-primaria-hover: #08467f;
+  --cor-sobre-primaria: #ffffff; /* 6,7:1 sobre primária */
+  --cor-foco: #b35c00; /* 4,7:1 sobre fundo; 4,3:1 sobre superfície (mínimo 3:1 para foco) */
+  --cor-aviso-fundo: #fff4d6;
+  --cor-aviso-texto: #5c4200; /* 8,6:1 sobre aviso-fundo */
+
+  --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --tamanho-texto: 1rem;
+  --tamanho-pequeno: 0.875rem;
+  --tamanho-titulo: 1.75rem;
+  --tamanho-subtitulo: 1.25rem;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-6: 1.5rem;
+  --espaco-8: 2rem;
+
+  --raio: 0.5rem;
+  --borda-fina: 0.0625rem;
+  --largura-foco: 0.1875rem;
+  --largura-conteudo: 64rem;
+  --alvo-toque: 2.75rem; /* 44 px: alvo mínimo de toque */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #12161a;
+    --cor-superficie: #1d2329;
+    --cor-texto: #e8ecef; /* 15,3:1 sobre fundo; 13,3:1 sobre superfície */
+    --cor-texto-suave: #a9b4be; /* 8,6:1 sobre fundo; 7,5:1 sobre superfície */
+    --cor-borda: #3a444e;
+    --cor-primaria: #7ab8f5; /* 8,7:1 sobre fundo; 7,6:1 sobre superfície (links) */
+    --cor-primaria-hover: #a6d0f9;
+    --cor-sobre-primaria: #0b1a29; /* 8,4:1 sobre primária */
+    --cor-foco: #ffb14d; /* 10,1:1 sobre fundo; 8,8:1 sobre superfície */
+    --cor-aviso-fundo: #3a2f12;
+    --cor-aviso-texto: #ffe2a3; /* 10,4:1 sobre aviso-fundo */
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-base);
+  font-size: var(--tamanho-texto);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 var(--espaco-3);
+}
+
+h1 {
+  font-size: var(--tamanho-titulo);
+}
+
+h2 {
+  font-size: var(--tamanho-subtitulo);
+}
+
+p {
+  margin: 0 0 var(--espaco-4);
+}
+
+a {
+  color: var(--cor-primaria);
+}
+
+a:hover {
+  color: var(--cor-primaria-hover);
+}
+
+:focus-visible {
+  outline: var(--largura-foco) solid var(--cor-foco);
+  outline-offset: var(--largura-foco);
+}
+
+.pular-para-conteudo {
+  position: absolute;
+  left: var(--espaco-2);
+  top: calc(-1 * var(--espaco-8) * 2);
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  z-index: 10;
+}
+
+.pular-para-conteudo:focus {
+  top: var(--espaco-2);
+}
+
+.conteudo {
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4) var(--espaco-8);
+}
+
+/* Botões e links com cara de botão (o mesmo visual para <button> e <a>). */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-primaria);
+  border-radius: var(--raio);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--cor-primaria-hover);
+  border-color: var(--cor-primaria-hover);
+  color: var(--cor-sobre-primaria);
+}
+
+.botao-secundario {
+  background: transparent;
+  color: var(--cor-primaria);
+}
+
+.botao-secundario:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-primaria-hover);
+}
+
+.texto-suave {
+  color: var(--cor-texto-suave);
+}
+
+.aviso {
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio);
+  background: var(--cor-aviso-fundo);
+  color: var(--cor-aviso-texto);
+}
