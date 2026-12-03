@@ -5,8 +5,12 @@
 
 | Frente | Issue | Coluna | Sessão | PR | Depende de |
 |---|---|---|---|---|---|
-| F1 · fundacao | a criar | Pronta | — | — | — |
-| F2 · painel-fornecedor | a criar | Pronta | — | — | F1 |
-| F3 · comparacao | a criar | Pronta | — | — | F1 |
-| F4 · comprador (busca, filtros, favoritos, WhatsApp) | a criar | Pronta | — | — | F3 |
-| F5 · readme-demo | a criar | Pronta | — | — | F2, F4 |
+| F1 · fundacao | #3 | Execução | `session_016M95sdgu6WEhJSgnvuCEey` | — | — |
+| F2 · painel-fornecedor | #4 | Pronta | — | — | F1 |
+| F3 · comparacao | #5 | Pronta | — | — | F1 |
+| F4 · comprador (busca, filtros, favoritos, WhatsApp) | #6 | Pronta | — | — | F3 |
+| F5 · readme-demo | #7 | Pronta | — | — | F2, F4 |
+
+## Riscos abertos
+- #1 `node:sqlite` no build do Next.js e na Vercel (exposição 6)
+- #2 agrupamento juntar produtos diferentes (exposição 6)
