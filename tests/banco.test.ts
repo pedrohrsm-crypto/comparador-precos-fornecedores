@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { caminhoDoBanco, diretorioMigrations } from '@/lib/db/caminho'
 import { escrever } from '@/lib/db/escrita'
-import { abrirBanco, lerMigrations, migrar, prepararBanco, versoesAplicadas } from '@/lib/db/migrar'
+import { abrirBanco, emTransacao, lerMigrations, migrar, prepararBanco, versoesAplicadas } from '@/lib/db/migrar'
 
 const MIGRATIONS = diretorioMigrations(process.cwd())
 
@@ -43,6 +43,39 @@ describe('migrations', () => {
     expect(() => migrar(db, [quebrada])).toThrow()
     expect(versoesAplicadas(db)).toEqual(['0001_esquema_inicial'])
     expect(tabelas()).not.toContain('temporaria')
+  })
+
+  it('migration que reconstrói tabela não apaga os filhos em cascata', () => {
+    prepararBanco(db, MIGRATIONS)
+    const usuario = db.prepare("SELECT id FROM usuarios WHERE papel = 'comprador' LIMIT 1").get()?.id
+    db.prepare('INSERT INTO favoritos (usuario_id, oferta_id) VALUES (?, 1)').run(Number(usuario))
+    const reconstruir = {
+      versao: '0002_reconstroi_ofertas',
+      sql: `CREATE TABLE ofertas_nova (
+              id INTEGER PRIMARY KEY, fornecedor_id INTEGER NOT NULL REFERENCES fornecedores (id),
+              nome TEXT, categoria TEXT, unidade TEXT, preco_centavos INTEGER, estoque INTEGER,
+              criado_em TEXT, atualizado_em TEXT);
+            INSERT INTO ofertas_nova SELECT * FROM ofertas;
+            DROP TABLE ofertas;
+            ALTER TABLE ofertas_nova RENAME TO ofertas;`,
+    }
+    expect(migrar(db, [...lerMigrations(MIGRATIONS), reconstruir])).toEqual(['0002_reconstroi_ofertas'])
+    expect(db.prepare('SELECT count(*) AS n FROM favoritos').get()?.n).toBe(1)
+    expect(db.prepare('PRAGMA foreign_keys').get()?.foreign_keys).toBe(1)
+  })
+
+  it('migration que deixa chave estrangeira quebrada é desfeita', () => {
+    prepararBanco(db, MIGRATIONS)
+    const quebra = { versao: '0002_quebra_fk', sql: 'DELETE FROM fornecedores WHERE id = 1;' }
+    expect(() => migrar(db, [...lerMigrations(MIGRATIONS), quebra])).toThrow(/chave\(s\) estrangeira/)
+    expect(versoesAplicadas(db)).toEqual(['0001_esquema_inicial'])
+    expect(db.prepare('SELECT count(*) AS n FROM fornecedores WHERE id = 1').get()?.n).toBe(1)
+  })
+
+  it('recusa seguir se uma migration aplicada foi renomeada no disco', () => {
+    migrar(db, lerMigrations(MIGRATIONS))
+    const renomeada = { versao: '0001_esquema_base', sql: 'SELECT 1;' }
+    expect(() => migrar(db, [renomeada])).toThrow(/foi renomeada/)
   })
 
   it('recusa arquivo fora do padrão NNNN_nome.sql e números repetidos', () => {
@@ -148,6 +181,30 @@ describe('prepararBanco (auto-inicialização)', () => {
   })
 })
 
+describe('emTransacao', () => {
+  it('relança o erro original e desfaz a transação', () => {
+    migrar(db, lerMigrations(MIGRATIONS))
+    const original = new Error('falha no meio')
+    expect(() =>
+      emTransacao(db, () => {
+        db.prepare("INSERT INTO fornecedores (nome, cidade, uf, whatsapp) VALUES ('F', 'C', 'SP', '5511900000009')").run()
+        throw original
+      }),
+    ).toThrow(original)
+    expect(db.isTransaction).toBe(false)
+    expect(db.prepare('SELECT count(*) AS n FROM fornecedores').get()?.n).toBe(0)
+  })
+
+  it('mantém o erro original quando o próprio SQL já encerrou a transação', () => {
+    expect(() =>
+      emTransacao(db, () => {
+        db.exec('COMMIT')
+        throw new Error('erro de verdade')
+      }),
+    ).toThrow('erro de verdade')
+  })
+})
+
 describe('caminhoDoBanco', () => {
   it('usa data/app.db por padrão, relativo à raiz', () => {
     expect(caminhoDoBanco({}, '/raiz')).toBe('/raiz/data/app.db')
@@ -156,5 +213,9 @@ describe('caminhoDoBanco', () => {
     expect(caminhoDoBanco({ DATABASE_PATH: '/tmp/app.db' }, '/raiz')).toBe('/tmp/app.db')
     expect(caminhoDoBanco({ DATABASE_PATH: 'data/e2e.db' }, '/raiz')).toBe('/raiz/data/e2e.db')
     expect(caminhoDoBanco({ DATABASE_PATH: '  ' }, '/raiz')).toBe('/raiz/data/app.db')
+  })
+  it('na Vercel, sem DATABASE_PATH, usa o diretório temporário (a raiz é somente leitura)', () => {
+    expect(caminhoDoBanco({ VERCEL: '1' }, '/var/task')).toMatch(/^\/tmp\/app\.db$/)
+    expect(caminhoDoBanco({ VERCEL: '1', DATABASE_PATH: '/tmp/outro.db' }, '/var/task')).toBe('/tmp/outro.db')
   })
 })

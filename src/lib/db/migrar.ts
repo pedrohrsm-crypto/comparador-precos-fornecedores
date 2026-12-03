@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { semear } from '../../../db/seed/semear.ts'
+import { escrever } from './escrita.ts'
 
 export type Migration = { versao: string; sql: string }
 
@@ -47,7 +48,17 @@ export function emTransacao<T>(db: DatabaseSync, fn: () => T): T {
     db.exec('COMMIT')
     return resultado
   } catch (erro) {
-    db.exec('ROLLBACK')
+    // O SQLite pode já ter desfeito a transação sozinho (disco cheio, E/S): o ROLLBACK então falha.
+    // O erro que importa é o original; a falha do ROLLBACK vai junto como causa, sem substituí-lo.
+    if (db.isTransaction) {
+      try {
+        db.exec('ROLLBACK')
+      } catch (erroRollback) {
+        throw new Error(`Falha ao desfazer a transação depois de: ${String(erro)}`, {
+          cause: { original: erro, rollback: erroRollback },
+        })
+      }
+    }
     throw erro
   }
 }
@@ -74,20 +85,46 @@ export function versoesAplicadas(db: DatabaseSync): string[] {
  */
 export function migrar(db: DatabaseSync, migrations: Migration[]): string[] {
   garantirTabelaDeControle(db)
+  conferirNomesAplicados(versoesAplicadas(db), migrations)
   const aplicadasAgora: string[] = []
-  for (const migration of migrations) {
-    const aplicou = emTransacao(db, () => {
-      // Reconsulta dentro da transação: outro processo pode ter aplicado enquanto esperávamos o lock.
-      const ja = db.prepare('SELECT 1 FROM schema_migrations WHERE versao = ?').get(migration.versao)
-      if (ja) return false
-      db.exec(migration.sql)
-      const { changes } = db.prepare('INSERT INTO schema_migrations (versao) VALUES (?)').run(migration.versao)
-      if (changes !== 1) throw new Error(`Registro da migration ${migration.versao} afetou ${changes} linhas`)
-      return true
-    })
-    if (aplicou) aplicadasAgora.push(migration.versao)
+  // `PRAGMA foreign_keys` é ignorado dentro de transação: desliga antes, para uma migration que
+  // reconstrói tabela (CREATE nova; INSERT; DROP antiga; RENAME) não apagar filhos em cascata.
+  // A integridade é conferida por `foreign_key_check` antes de cada COMMIT.
+  db.exec('PRAGMA foreign_keys = OFF')
+  try {
+    for (const migration of migrations) {
+      const aplicou = emTransacao(db, () => {
+        // Reconsulta dentro da transação: outro processo pode ter aplicado enquanto esperávamos o lock.
+        const ja = db.prepare('SELECT 1 FROM schema_migrations WHERE versao = ?').get(migration.versao)
+        if (ja) return false
+        db.exec(migration.sql)
+        const violacoes = db.prepare('PRAGMA foreign_key_check').all()
+        if (violacoes.length > 0) {
+          throw new Error(`Migration ${migration.versao} deixou ${violacoes.length} chave(s) estrangeira(s) quebrada(s)`)
+        }
+        escrever(db.prepare('INSERT INTO schema_migrations (versao) VALUES (?)'), [migration.versao])
+        return true
+      })
+      if (aplicou) aplicadasAgora.push(migration.versao)
+    }
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON')
   }
   return aplicadasAgora
+}
+
+/**
+ * Recusa seguir se uma migration já aplicada foi renomeada no disco (mesmo número, outro nome):
+ * sem isto ela pareceria nova e rodaria de novo sobre o schema existente.
+ */
+function conferirNomesAplicados(aplicadas: string[], migrations: Migration[]): void {
+  const noDisco = new Map(migrations.map((m) => [m.versao.slice(0, 4), m.versao]))
+  for (const versao of aplicadas) {
+    const nome = noDisco.get(versao.slice(0, 4))
+    if (nome !== undefined && nome !== versao) {
+      throw new Error(`A migration aplicada ${versao} foi renomeada para ${nome}; volte o nome do arquivo.`)
+    }
+  }
 }
 
 /** O banco está vazio quando não há nenhum usuário (o seed sempre cria usuários). */

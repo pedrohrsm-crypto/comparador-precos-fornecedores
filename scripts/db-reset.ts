@@ -23,6 +23,7 @@ try {
     )
     .get()
   console.log(`Banco recriado em ${caminho}`)
+  console.log('Se o `npm run dev` estava rodando, reinicie-o: ele mantém aberto o arquivo antigo.')
   console.log(`Migrations aplicadas: ${migrou.join(', ') || 'nenhuma'}`)
   console.log(
     `Seed: ${semeou ? 'sim' : 'não'} — ${totais?.fornecedores} fornecedores, ${totais?.usuarios} usuários, ${totais?.ofertas} ofertas`,
