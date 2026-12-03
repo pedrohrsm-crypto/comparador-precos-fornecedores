@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
+import { useActionState, useRef, useState } from 'react'
 import { formatarCentavos } from '@/lib/dinheiro'
-import { LIMITE_BYTES, LIMITE_LINHAS } from '@/lib/csv/ofertas'
+import { erroDeTamanho, LIMITE_LINHAS } from '@/lib/csv/ofertas'
 import estilos from '../fornecedor.module.css'
 import { importarCsv } from './acoes'
 import { ESTADO_INICIAL } from './estado'
@@ -18,19 +18,33 @@ const CLASSE_DO_STATUS = {
 export function ImportarCsv() {
   const [estado, formAction, pendente] = useActionState(importarCsv, ESTADO_INICIAL)
   const [erroDoArquivo, setErroDoArquivo] = useState<string | null>(null)
+  // O arquivo que gerou a pré-visualização atual. O React limpa o campo de arquivo depois de cada envio e a
+  // confirmação precisa do mesmo arquivo: guardamos o objeto e o reenviamos (o servidor lê e valida de novo).
+  const arquivoDaPrevia = useRef<File | null>(null)
 
   // O corpo de uma Server Action tem teto de 1 MiB: um arquivo maior que o limite do produto seria
   // barrado pelo framework sem mensagem amigável. Por isso conferimos o tamanho já na escolha do arquivo.
   function aoEscolherArquivo(evento: React.ChangeEvent<HTMLInputElement>) {
     const arquivo = evento.target.files?.[0]
-    const mensagem = arquivo && arquivo.size > LIMITE_BYTES ? 'O arquivo passa de 1 MB.' : ''
+    const mensagem = (arquivo && erroDeTamanho(arquivo.size)) || ''
     evento.target.setCustomValidity(mensagem)
     setErroDoArquivo(mensagem || null)
   }
 
+  function previsualizar(formData: FormData) {
+    const arquivo = formData.get('arquivo')
+    arquivoDaPrevia.current = arquivo instanceof File ? arquivo : null
+    formAction(formData)
+  }
+
+  function confirmar(formData: FormData) {
+    if (arquivoDaPrevia.current) formData.set('arquivo', arquivoDaPrevia.current)
+    formAction(formData)
+  }
+
   return (
     <div>
-      <form action={formAction} className={estilos.formulario}>
+      <form action={previsualizar} className={estilos.formulario}>
         <input type="hidden" name="acao" value="previsualizar" />
         <div className={estilos.campo}>
           <label htmlFor="campo-arquivo">Arquivo CSV</label>
@@ -132,9 +146,8 @@ export function ImportarCsv() {
             </div>
 
             {estado.aGravar > 0 ? (
-              <form action={formAction} className={estilos.previa}>
+              <form action={confirmar} className={estilos.previa}>
                 <input type="hidden" name="acao" value="confirmar" />
-                <input type="hidden" name="csv" value={estado.texto} />
                 <button type="submit" className="botao" disabled={pendente}>
                   {pendente ? 'Gravando…' : `Confirmar importação de ${estado.aGravar === 1 ? '1 linha' : `${estado.aGravar} linhas`}`}
                 </button>

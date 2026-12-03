@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CABECALHO, decodificarCsv, LIMITE_BYTES, LIMITE_LINHAS, lerCsvDeOfertas, type LinhaCsv } from '@/lib/csv/ofertas'
+import { CABECALHO, decodificarCsv, erroDeTamanho, LIMITE_BYTES, LIMITE_LINHAS, lerCsvDeOfertas, type LinhaCsv } from '@/lib/csv/ofertas'
 import { detectarSeparador, tokenizar } from '@/lib/csv/tokenizar'
 
 function linhasOk(texto: string): LinhaCsv[] {
@@ -142,10 +142,37 @@ describe('lerCsvDeOfertas: limites e arquivo inválido', () => {
     expect(erroDoArquivo(com(LIMITE_LINHAS + 1))).toBe(`O arquivo tem ${LIMITE_LINHAS + 1} linhas; o máximo é ${LIMITE_LINHAS}.`)
   })
 
-  it('recusa arquivo acima de 1 MB (bytes, não caracteres)', () => {
-    const grande = `${CABECALHO}\n${'á'.repeat(LIMITE_BYTES / 2 + 1)};Cat;un;1;1\n`
-    expect(grande.length).toBeLessThan(LIMITE_BYTES) // em caracteres cabe; em bytes UTF-8 não
-    expect(erroDoArquivo(grande)).toBe('O arquivo passa de 1 MB.')
+  it('o tamanho é conferido no arquivo como enviado: 1.000.000 bytes passa, 1.000.001 não', () => {
+    expect(erroDeTamanho(LIMITE_BYTES)).toBeNull()
+    expect(erroDeTamanho(LIMITE_BYTES + 1)).toBe('O arquivo passa de 1 MB.')
+  })
+
+  it('texto que só passa de 1 MB depois de decodificar (Windows-1252 → UTF-8) ainda é lido', () => {
+    // 600 mil "á" ocupam 600 mil bytes em Windows-1252 e 1,2 milhão em UTF-8.
+    const enviado = Uint8Array.from(Buffer.from(`${CABECALHO}\nCaneta ${'\u00e1'.repeat(600_000)};Cat;un;1;1\n`, 'latin1'))
+    expect(erroDeTamanho(enviado.length)).toBeNull()
+    const texto = decodificarCsv(enviado)
+    expect(new TextEncoder().encode(texto).length).toBeGreaterThan(LIMITE_BYTES)
+    // Lido sem erro de arquivo; o nome enorme é erro da linha, não do arquivo.
+    expect(linhasOk(texto)[0]).toMatchObject({ ok: false, erro: expect.stringMatching(/nome deve ter de 3 a 120/) })
+  })
+})
+
+describe('tokenizar: linhas em branco e numeração', () => {
+  it('descarta linhas só com separadores (o Excel grava linhas em branco como ";;;;")', () => {
+    const linhas = linhasOk(`${CABECALHO}\nProduto A;Cat;un;1,00;2\n;;;;\n ; ; ; ; \nProduto B;Cat;un;1,00;2\n;;;;\n`)
+    expect(linhas.map((l) => l.numero)).toEqual([2, 5])
+  })
+
+  it('não descarta um registro que tem texto em algum campo', () => {
+    expect(linhasOk(`${CABECALHO}\n;;;;x\n`)[0]).toMatchObject({ ok: false })
+  })
+
+  it('conta \r sozinho dentro de aspas como quebra de linha (e \r\n uma vez só)', () => {
+    const texto = `${CABECALHO}\r"Linha\rcom\rquebra";Cat;un;1;1\rProduto B;;un;1;1\r\nProduto C;;un;1;1`
+    expect(linhasOk(texto).map((l) => l.numero)).toEqual([2, 5, 6])
+    const crlf = `${CABECALHO}\r\n"Linha\r\ncom quebra";Cat;un;1;1\r\nProduto B;;un;1;1`
+    expect(linhasOk(crlf).map((l) => l.numero)).toEqual([2, 4])
   })
 })
 

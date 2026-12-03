@@ -24,7 +24,8 @@ export default async function FornecedorPage({ searchParams }: Props) {
   if (usuario === null || fornecedorId === null) return <AcessoNegado />
 
   const { ok, erro } = await searchParams
-  const aviso = typeof ok === 'string' ? AVISOS[ok] : undefined
+  // `Object.hasOwn`: a chave vem da URL; sem isso `?ok=__proto__` devolveria `Object.prototype` e quebraria a página.
+  const aviso = typeof ok === 'string' && Object.hasOwn(AVISOS, ok) ? AVISOS[ok] : undefined
   const ofertas = listarOfertasDoFornecedor(banco(), fornecedorId)
 
   return (

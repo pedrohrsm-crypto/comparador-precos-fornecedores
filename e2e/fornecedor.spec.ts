@@ -244,3 +244,15 @@ test('sem rolagem horizontal com 140% de ampliação (257 px)', async ({ page },
   await expect(page.getByRole('heading', { name: 'Pré-visualização' })).toBeVisible()
   await semRolagemHorizontal(page)
 })
+
+test('o aviso vem da URL, mas valor estranho em ?ok= não quebra o painel', async ({ page }, info) => {
+  await entrarComo(page, perfis(info).dono)
+  for (const valor of ['__proto__', 'constructor', 'toString', 'nao-existe']) {
+    const resposta = await page.goto(`/fornecedor?ok=${valor}`)
+    expect(resposta?.status(), valor).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: 'Painel do fornecedor' }), valor).toBeVisible()
+    await expect(page.getByRole('status'), valor).toHaveCount(0)
+  }
+  await page.goto('/fornecedor?ok=criada')
+  await expect(page.getByRole('status')).toHaveText('Oferta criada.')
+})

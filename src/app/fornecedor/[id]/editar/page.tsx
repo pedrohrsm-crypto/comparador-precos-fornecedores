@@ -4,8 +4,7 @@ import { notFound } from 'next/navigation'
 import { banco } from '@/lib/db'
 import { buscarOfertaDoFornecedor, fornecedorDoUsuario, listarCategorias } from '@/lib/ofertas/escrita'
 import { precoParaCampo } from '@/lib/ofertas/apresentacao'
-import { lerIdPositivo } from '@/lib/ofertas/validar'
-import { usuarioAtual } from '@/lib/sessao'
+import { lerIdDePerfil, usuarioAtual } from '@/lib/sessao'
 import { AcessoNegado } from '../../AcessoNegado'
 import { editarOfertaAcao, excluirOfertaAcao } from '../../acoes'
 import { FormularioOferta } from '../../FormularioOferta'
@@ -19,7 +18,8 @@ export default async function EditarOfertaPage({ params }: Props) {
   const fornecedorId = fornecedorDoUsuario(await usuarioAtual())
   if (fornecedorId === null) return <AcessoNegado />
 
-  const id = lerIdPositivo((await params).id)
+  // `lerIdDePerfil` é a leitura de "inteiro positivo" da fundação; serve também para o id da rota.
+  const id = lerIdDePerfil((await params).id)
   // Oferta que não existe e oferta de outro fornecedor dão a mesma resposta: 404.
   const oferta = id === null ? null : buscarOfertaDoFornecedor(banco(), fornecedorId, id)
   if (id === null || oferta === null) notFound()

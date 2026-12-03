@@ -7,6 +7,14 @@ import { detectarSeparador, semBom, tokenizar } from './tokenizar.ts'
 export const LIMITE_BYTES = 1_000_000
 export const LIMITE_LINHAS = 2000
 
+/**
+ * Confere o tamanho do arquivo **como foi enviado** (não o do texto já decodificado: um CSV do Excel em
+ * Windows-1252 cresce ao virar UTF-8). Devolve a mensagem de erro, ou `null` se cabe.
+ */
+export function erroDeTamanho(bytes: number): string | null {
+  return bytes > LIMITE_BYTES ? 'O arquivo passa de 1 MB.' : null
+}
+
 export const CABECALHO = CAMPOS.join(';') // nome;categoria;unidade;preco;estoque
 
 /** Uma linha de dados do arquivo, já validada ou com o motivo do erro. */
@@ -22,9 +30,6 @@ function colunasDoCabecalho(campos: string[]): string[] {
 }
 
 export function lerCsvDeOfertas(texto: string): LeituraCsv {
-  if (new TextEncoder().encode(texto).length > LIMITE_BYTES) {
-    return { ok: false, erro: 'O arquivo passa de 1 MB.' }
-  }
   const limpo = semBom(texto)
   if (limpo.trim() === '') return { ok: false, erro: 'O arquivo está vazio.' }
 

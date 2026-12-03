@@ -6,8 +6,6 @@ export type EstadoImportacao =
   | { fase: 'erro'; erro: string }
   | {
       fase: 'previa'
-      /** O CSV já decodificado, devolvido no formulário de confirmação. O servidor lê e valida de novo. */
-      texto: string
       linhas: LinhaPlanejada[]
       resumo: string
       aGravar: number

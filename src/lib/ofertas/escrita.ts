@@ -64,10 +64,10 @@ export function buscarOfertaDoFornecedor(db: DatabaseSync, fornecedorId: number,
   return linha ? paraOferta(linha) : null
 }
 
-/** Categorias já usadas no catálogo, para sugerir no formulário. */
+/** Categorias já usadas no catálogo, para sugerir no formulário ("Limpeza" e "limpeza" contam como uma). */
 export function listarCategorias(db: DatabaseSync): string[] {
   return db
-    .prepare('SELECT DISTINCT categoria FROM ofertas ORDER BY categoria COLLATE NOCASE')
+    .prepare('SELECT MIN(categoria) AS categoria FROM ofertas GROUP BY categoria COLLATE NOCASE ORDER BY 1 COLLATE NOCASE')
     .all()
     .map((linha) => String(linha.categoria))
 }
@@ -113,10 +113,14 @@ export function editarOferta(
   id: number,
   oferta: OfertaValida,
 ): ResultadoEscrita {
+  // Quem não é fornecedor leva "proibido" sem nem consultar o id. Para um fornecedor, oferta que não existe e
+  // oferta de outro dão a mesma resposta, para o id de terceiros não poder ser sondado.
+  if (fornecedorDoUsuario(usuario) === null) return { ok: false, motivo: 'proibido' }
   return emTransacao(db, () => {
     const dono = donoDaOferta(db, id)
-    if (dono === null) return { ok: false, motivo: 'nao-encontrada' } as const
-    if (!podeEditarOferta(usuario, { fornecedorId: dono })) return { ok: false, motivo: 'proibido' } as const
+    if (dono === null || !podeEditarOferta(usuario, { fornecedorId: dono })) {
+      return { ok: false, motivo: 'nao-encontrada' } as const
+    }
 
     const mesmoNome = indicePorNome(db, dono).get(normalizarNome(oferta.nome))
     if (mesmoNome !== undefined && mesmoNome !== id) return { ok: false, motivo: 'nome-repetido' } as const
@@ -130,10 +134,12 @@ export function editarOferta(
 }
 
 export function excluirOferta(db: DatabaseSync, usuario: UsuarioAcesso | null, id: number): ResultadoEscrita {
+  if (fornecedorDoUsuario(usuario) === null) return { ok: false, motivo: 'proibido' }
   return emTransacao(db, () => {
     const dono = donoDaOferta(db, id)
-    if (dono === null) return { ok: false, motivo: 'nao-encontrada' } as const
-    if (!podeEditarOferta(usuario, { fornecedorId: dono })) return { ok: false, motivo: 'proibido' } as const
+    if (dono === null || !podeEditarOferta(usuario, { fornecedorId: dono })) {
+      return { ok: false, motivo: 'nao-encontrada' } as const
+    }
 
     escrever(db.prepare('DELETE FROM ofertas WHERE id = ? AND fornecedor_id = ?'), [id, dono])
     return { ok: true } as const

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { normalizarNome } from '@/lib/ofertas/nome'
-import { ESTOQUE_MAX, lerIdPositivo, resumirErros, validarOferta, type OfertaBruta } from '@/lib/ofertas/validar'
+import { ESTOQUE_MAX, resumirErros, validarOferta, type OfertaBruta } from '@/lib/ofertas/validar'
 
 const valida: OfertaBruta = { nome: 'Caneta Aurora azul', categoria: 'Papelaria', unidade: 'cx', preco: '12,90', estoque: '40' }
 
@@ -70,14 +70,5 @@ describe('normalizarNome', () => {
   it('não junta nomes que só parecem iguais', () => {
     expect(normalizarNome('Caneta 12')).not.toBe(normalizarNome('Caneta 1 2'))
     expect(normalizarNome('Arroz 1kg')).not.toBe(normalizarNome('Arroz 5kg'))
-  })
-})
-
-describe('lerIdPositivo', () => {
-  it('só inteiro positivo; o resto é null', () => {
-    expect(lerIdPositivo('7')).toBe(7)
-    for (const ruim of [undefined, null, '', '0', '-1', '1 OR 1=1', '01', '1.5', '12345678901']) {
-      expect(lerIdPositivo(ruim), String(ruim)).toBeNull()
-    }
   })
 })

@@ -56,7 +56,8 @@ export function tokenizar(texto: string, separador: Separador): ResultadoTokeniz
   }
   const fecharRegistro = () => {
     fecharCampo()
-    const vazio = campos.length === 1 && campos[0]!.trim() === '' && !registroTeveAspas
+    // Linha vazia: sem texto em nenhum campo e sem aspas (o Excel grava linhas em branco como ";;;;").
+    const vazio = campos.every((c) => c.trim() === '') && !registroTeveAspas
     if (!vazio) registros.push({ linha: linhaDoRegistro, campos })
     campos = []
     registroTeveAspas = false
@@ -73,7 +74,8 @@ export function tokenizar(texto: string, separador: Separador): ResultadoTokeniz
           dentroDeAspas = false
         }
       } else {
-        if (caractere === '\n') linha++
+        // Quebra de linha dentro de aspas: \n, \r\n (contada no \n) ou \r sozinho (Excel antigo para Mac).
+        if (caractere === '\n' || (caractere === '\r' && texto[i + 1] !== '\n')) linha++
         campo += caractere
       }
       continue

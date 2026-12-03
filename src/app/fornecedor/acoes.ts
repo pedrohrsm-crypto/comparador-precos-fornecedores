@@ -8,7 +8,7 @@ import { usuarioAtual } from '@/lib/sessao'
 import type { EstadoFormulario } from './tipos'
 
 const SEM_PERMISSAO = 'Você não tem permissão para alterar esta oferta. Entre como o fornecedor dono dela.'
-const NAO_ENCONTRADA = 'Esta oferta não existe mais.'
+const NAO_ENCONTRADA = 'Esta oferta não existe mais ou não é sua.'
 const NOME_REPETIDO = 'Você já tem uma oferta com este nome (a comparação não diferencia maiúsculas nem acentos).'
 
 function lerCampos(formData: FormData): OfertaBruta {

@@ -67,9 +67,3 @@ export function validarOferta(bruta: OfertaBruta): ResultadoValidacao {
 export function resumirErros(erros: ErrosDaOferta): string {
   return CAMPOS.flatMap((campo) => (erros[campo] ? [erros[campo]] : [])).join(' ')
 }
-
-/** Id de rota ou formulário: só inteiro positivo; o resto é `null`. */
-export function lerIdPositivo(valor: string | undefined | null): number | null {
-  if (!valor || !/^[1-9]\d{0,9}$/.test(valor)) return null
-  return Number(valor)
-}

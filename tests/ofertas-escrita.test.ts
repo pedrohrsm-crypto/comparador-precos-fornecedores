@@ -62,12 +62,14 @@ describe('criar, editar e excluir (guarda de acesso)', () => {
     expect(listarOfertasDoFornecedor(db, 2).map((o) => o.id)).not.toContain(id)
   })
 
-  it('comprador e visitante não criam, editam nem excluem', () => {
+  it('comprador e visitante não criam, editam nem excluem — e a resposta não depende de o id existir', () => {
     const antes = Number(db.prepare('SELECT count(*) AS n FROM ofertas').get()?.n)
     for (const quem of [marina, null]) {
       expect(criarOferta(db, quem, lampada)).toEqual({ ok: false, motivo: 'proibido' })
       expect(editarOferta(db, quem, 1, lampada)).toEqual({ ok: false, motivo: 'proibido' })
       expect(excluirOferta(db, quem, 1)).toEqual({ ok: false, motivo: 'proibido' })
+      expect(editarOferta(db, quem, 999_999, lampada)).toEqual({ ok: false, motivo: 'proibido' })
+      expect(excluirOferta(db, quem, 999_999)).toEqual({ ok: false, motivo: 'proibido' })
     }
     expect(Number(db.prepare('SELECT count(*) AS n FROM ofertas').get()?.n)).toBe(antes)
     expect(linhaDaOferta(1)).not.toMatchObject({ nome: lampada.nome })
@@ -78,16 +80,16 @@ describe('criar, editar e excluir (guarda de acesso)', () => {
     const antes = linhaDaOferta(idDeA)
 
     const ataque = { ...lampada, nome: 'Preço adulterado', precoCentavos: 1 }
-    expect(editarOferta(db, carla, idDeA, ataque)).toEqual({ ok: false, motivo: 'proibido' })
+    expect(editarOferta(db, carla, idDeA, ataque)).toEqual({ ok: false, motivo: 'nao-encontrada' })
     expect(linhaDaOferta(idDeA)).toEqual(antes)
 
-    // Oferta que nem existe: recusa sem gravar nada.
+    // Oferta que nem existe: mesma resposta, para o id de terceiros não poder ser sondado.
     expect(editarOferta(db, carla, 999_999, ataque)).toEqual({ ok: false, motivo: 'nao-encontrada' })
   })
 
   it('o fornecedor B não exclui a oferta do A', () => {
     const idDeA = criada(bruno, lampada)
-    expect(excluirOferta(db, carla, idDeA)).toEqual({ ok: false, motivo: 'proibido' })
+    expect(excluirOferta(db, carla, idDeA)).toEqual({ ok: false, motivo: 'nao-encontrada' })
     expect(linhaDaOferta(idDeA)).toBeDefined()
     expect(excluirOferta(db, carla, 999_999)).toEqual({ ok: false, motivo: 'nao-encontrada' })
   })
@@ -126,10 +128,13 @@ describe('criar, editar e excluir (guarda de acesso)', () => {
     expect(editarOferta(db, bruno, a, { ...lampada, nome: 'LÂMPADA LUMINA LED 9W' })).toEqual({ ok: true })
   })
 
-  it('lista as categorias já usadas, sem repetir', () => {
+  it('lista as categorias já usadas, sem repetir — "Limpeza" e "limpeza" contam como uma', () => {
+    criada(bruno, { ...lampada, categoria: 'limpeza' })
+    criada(carla, { ...lampada, categoria: 'LIMPEZA' })
     const categorias = listarCategorias(db)
     expect(categorias).toContain('Papelaria')
-    expect(new Set(categorias).size).toBe(categorias.length)
+    expect(categorias.filter((c) => c.toLowerCase() === 'limpeza')).toHaveLength(1)
+    expect(new Set(categorias.map((c) => c.toLowerCase())).size).toBe(categorias.length)
   })
 })
 
