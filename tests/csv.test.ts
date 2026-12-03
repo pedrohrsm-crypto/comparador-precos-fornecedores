@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CABECALHO, decodificarCsv, LIMITE_BYTES, LIMITE_LINHAS, lerCsvDeOfertas, type LinhaCsv } from '@/lib/csv/ofertas'
 import { detectarSeparador, tokenizar } from '@/lib/csv/tokenizar'
@@ -156,5 +157,14 @@ describe('decodificarCsv', () => {
   it('cai para Windows-1252 quando os bytes não são UTF-8 (CSV do Excel em português)', () => {
     const bytes = Uint8Array.from([0x45, 0x6c, 0x65, 0x74, 0x72, 0xf4, 0x6e, 0x69, 0x63, 0x6f, 0x73]) // "Eletrônicos"
     expect(decodificarCsv(bytes)).toBe('Eletrônicos')
+  })
+})
+
+describe('public/exemplo-ofertas.csv (o arquivo que a tela de importação oferece para baixar)', () => {
+  it('é lido sem nenhum erro e tem cerca de 15 ofertas', () => {
+    const leitura = lerCsvDeOfertas(decodificarCsv(readFileSync('public/exemplo-ofertas.csv')))
+    if (!leitura.ok) throw new Error(leitura.erro)
+    expect(leitura.linhas).toHaveLength(15)
+    expect(leitura.linhas.filter((l) => !l.ok)).toEqual([])
   })
 })

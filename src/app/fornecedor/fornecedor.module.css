@@ -1,0 +1,256 @@
+/*
+ * Estilos do painel do fornecedor. As cores de erro e de sucesso nascem aqui, com par no tema claro e no
+ * escuro (a fundação só tem as cores de aviso). Contraste (WCAG 2.x) medido em 2026-12-03 por script de
+ * luminância relativa; valor ao lado de cada cor. Se outra frente precisar delas, o PM as promove para o
+ * globals.css.
+ */
+.painel {
+  --cor-erro: #a4141d; /* 7,8:1 sobre fundo; 7,1:1 sobre superfície; 6,8:1 sobre erro-fundo */
+  --cor-erro-fundo: #fdecea;
+  --cor-erro-texto: #8a1018; /* 8,5:1 sobre erro-fundo */
+  --cor-sucesso-fundo: #e3f4e8;
+  --cor-sucesso-texto: #14532d; /* 8,0:1 sobre sucesso-fundo */
+}
+
+@media (prefers-color-scheme: dark) {
+  .painel {
+    --cor-erro: #ff9a8f; /* 8,9:1 sobre fundo; 7,8:1 sobre superfície; 7,1:1 sobre erro-fundo */
+    --cor-erro-fundo: #4a1a1a;
+    --cor-erro-texto: #ffd9d4; /* 11,1:1 sobre erro-fundo */
+    --cor-sucesso-fundo: #14301f;
+    --cor-sucesso-texto: #b9ebc9; /* 10,7:1 sobre sucesso-fundo */
+  }
+}
+
+.somente-leitor {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  margin: -0.0625rem;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+}
+
+.topo h1 {
+  margin: 0;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.mensagem {
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio);
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.mensagem-erro {
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio);
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.vazio {
+  padding: var(--espaco-6) var(--espaco-4);
+  border: var(--borda-fina) dashed var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+/* ---------------------------------------------------------------- tabelas */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: var(--borda-fina) solid var(--cor-borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela th {
+  background: var(--cor-superficie);
+  font-size: var(--tamanho-pequeno);
+}
+
+.numero {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+/* Em tela estreita (ou com texto ampliado) cada linha vira um cartão com o rótulo antes do valor. */
+@media (max-width: 45rem) {
+  .tabela thead {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabela,
+  .tabela tbody,
+  .tabela tr,
+  .tabela td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabela tr {
+    margin-bottom: var(--espaco-3);
+    border: var(--borda-fina) solid var(--cor-borda);
+    border-radius: var(--raio);
+  }
+
+  .tabela td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .tabela td:last-child {
+    border-bottom: 0;
+  }
+
+  .tabela td::before {
+    content: attr(data-rotulo);
+    flex: none;
+    font-weight: 600;
+    text-align: left;
+    color: var(--cor-texto-suave);
+  }
+
+  .numero {
+    text-align: right !important;
+  }
+}
+
+/* ---------------------------------------------------------------- formulário */
+.formulario {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 40rem;
+}
+
+.campo {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+.campo input {
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+  border-width: 0.125rem;
+}
+
+.erro {
+  margin: 0;
+  color: var(--cor-erro);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+}
+
+.dica {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.linha-dupla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--espaco-4);
+}
+
+.perigo {
+  margin-top: var(--espaco-8);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-erro);
+  border-radius: var(--raio);
+  max-width: 40rem;
+}
+
+.perigo summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--cor-erro);
+}
+
+.botao-perigo {
+  background: var(--cor-erro-fundo);
+  border-color: var(--cor-erro);
+  color: var(--cor-erro-texto);
+}
+
+.botao-perigo:hover {
+  background: var(--cor-erro-fundo);
+  border-color: var(--cor-erro-texto);
+  color: var(--cor-erro-texto);
+}
+
+/* ---------------------------------------------------------------- importação */
+.etiqueta {
+  display: inline-block;
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio);
+  border: var(--borda-fina) solid currentcolor;
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+}
+
+.etiqueta-nova {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.etiqueta-atualiza {
+  background: var(--cor-aviso-fundo);
+  color: var(--cor-aviso-texto);
+}
+
+.etiqueta-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.previa {
+  margin-top: var(--espaco-6);
+}
+
+.rolagem {
+  overflow-x: auto;
+}
