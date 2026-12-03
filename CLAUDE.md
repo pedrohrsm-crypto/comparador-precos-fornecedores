@@ -39,6 +39,7 @@ Framework: v2.0 (https://github.com/pedrohrsm-crypto/framework-aprendido)
 - `npm ci`, nunca `npm install` (para adicionar dependência: `npm install <pacote>` uma vez, e o `package-lock.json` vai no mesmo commit).
 - Commit só por caminho: nunca `git add -A`, `git add .` nem `git commit -a`.
 - Nenhum segredo no repositório: variáveis em `.env.example`; todo adaptador externo tem modo simulado que roda sem chave.
+- Nenhum identificador de modelo de IA (o ID ou a versão do modelo, como `claude-…` ou nome com número de versão), dado pessoal ou nome/marca real em código, README, docs, título de PR ou texto livre. O nível da D-PM9 sem versão ("Opus" ou "Sonnet") é permitido nos briefs, nos registros de gestão (`docs/sprints/`, `docs/BOARD.md`) e na linha `Sessão:`, que o método exige. **Exceção:** as linhas de atribuição que o sistema indica nos commits (`Co-Authored-By: Claude …` e `Claude-Session: …`) e no corpo do PR são permitidas (decisão do Maestro dos MVPs, 03-Dez-2026, conforme o brief do programa). O histórico não é reescrito por causa delas.
 - Commit no formato `tipo(frente): texto (#issue)` — o tipo (`feat`, `fix`, `docs`…) alimenta as métricas; a issue dá rastreabilidade.
 - Nada entra na `main` sem PR, sem os checks verdes e sem o veredito `aprovar` do `pm-revisor`.
 
@@ -82,4 +83,5 @@ A linha `Sessão: <min> min · tokens <in>/<out> · US$ <custo> · <modelo>` sai
 - **Relatórios de sprint no próprio repositório** (`docs/sprints/`), não no framework: o PM deste MVP não escreve no `framework-aprendido` (brief do Maestro de 03-Dez-2026).
 - **Aceites do dono:** o brief do Maestro de 03-Dez-2026 vale como aceite de frente, sprint e issue (D6 do programa). O Pedro valida só o trabalho final.
 - **Skill `analise` não instalada** (`--sem-analise`): MVP de 2 semanas; os subagentes usados (`pm-revisor`, `pm-planejador`) foram copiados com o `metodo-cartao`.
+- **Commits de registro do PM sem issue:** os commits que só tocam `docs/sprints/`, `docs/BOARD.md` e `CLAUDE.md` usam `docs(gestao): texto`, sem `(#issue)`, porque não pertencem a uma frente; o PR de registro da sprint (`pm/AAAA-Sss`) dá a rastreabilidade.
 - **Quem integra é o PM**, por merge commit (nunca squash, rebase nem `--force`), depois do CI verde e do veredito `aprovar` do `pm-revisor` (D3 do programa).
