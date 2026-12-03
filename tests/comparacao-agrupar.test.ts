@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { OFERTAS, PARES_QUASE_IGUAIS } from '../db/seed/dados'
-import { agrupar, type OfertaBase } from '@/lib/comparacao'
+import { agrupar, ehMenorPreco, type OfertaBase } from '@/lib/comparacao'
 
 type Oferta = OfertaBase & { produto?: string }
 
@@ -143,6 +143,28 @@ describe('agrupar: ordem e números do grupo', () => {
       oferta('TRENA FERROZZO 5M', { precoCentavos: 2500, estoque: 0 }),
     ])
     expect([g!.menorPrecoCentavos, g!.maiorPrecoCentavos, g!.diferencaPercentual]).toEqual([2500, 3000, 17])
+  })
+
+  it('destaque de menor preço: empate destaca todas; sem estoque só se o grupo todo estiver sem', () => {
+    const [g] = agrupar([
+      oferta('Trena Ferrozzo 5m', { precoCentavos: 2500, estoque: 4 }),
+      oferta('TRENA FERROZZO 5M', { precoCentavos: 2500, estoque: 1 }),
+      oferta('Trena Ferrozzo 5 m', { precoCentavos: 2000, estoque: 0 }),
+      oferta('Trena Ferrozzo 5 metros', { precoCentavos: 2900, estoque: 2 }),
+      oferta('Trena emborrachada Ferrozzo 5m', { precoCentavos: 2500, estoque: 0 }),
+    ])
+    expect(g!.ofertas.map((o) => [o.precoCentavos, o.estoque, ehMenorPreco(g!, o)])).toEqual([
+      [2500, 4, true],
+      [2500, 1, true],
+      [2900, 2, false],
+      [2000, 0, false],
+      [2500, 0, false],
+    ])
+    const [semNada] = agrupar([
+      oferta('Trena Ferrozzo 5m', { precoCentavos: 2500, estoque: 0 }),
+      oferta('TRENA FERROZZO 5M', { precoCentavos: 2000, estoque: 0 }),
+    ])
+    expect(semNada!.ofertas.map((o) => ehMenorPreco(semNada!, o))).toEqual([true, false])
   })
 
   it('nome representativo: a forma mais frequente, legível (não tudo em maiúsculas), a mais curta', () => {

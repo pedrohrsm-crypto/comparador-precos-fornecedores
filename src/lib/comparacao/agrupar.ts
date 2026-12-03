@@ -94,6 +94,15 @@ function montarGrupo<T extends OfertaBase>(membros: T[]): Grupo<T> {
   }
 }
 
+/**
+ * A oferta é a de menor preço do grupo (a que a tela destaca)? Empate destaca todas as do mesmo preço.
+ * Oferta sem estoque só é destacada se nenhuma do grupo tiver estoque.
+ */
+export function ehMenorPreco<T extends OfertaBase>(grupo: Grupo<T>, oferta: T): boolean {
+  if (oferta.precoCentavos !== grupo.menorPrecoCentavos) return false
+  return oferta.estoque > 0 || grupo.ofertas.every((o) => o.estoque === 0)
+}
+
 /** Ordem dos grupos: mais fornecedores primeiro; depois nome; depois chave. */
 function compararGrupos<T extends OfertaBase>(a: Grupo<T>, b: Grupo<T>): number {
   return b.fornecedores - a.fornecedores || a.nome.localeCompare(b.nome, 'pt-BR') || a.chave - b.chave
