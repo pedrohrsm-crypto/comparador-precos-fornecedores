@@ -1,0 +1,71 @@
+.cabecalho {
+  border-bottom: var(--borda-fina) solid var(--cor-borda);
+  background: var(--cor-superficie);
+}
+
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-6);
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-3) var(--espaco-4);
+}
+
+.marca {
+  font-weight: 700;
+  font-size: var(--tamanho-subtitulo);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: var(--cor-texto);
+  text-decoration: underline;
+}
+
+.nav {
+  flex: 1 1 auto;
+}
+
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+}
+
+.perfil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-3);
+  font-size: var(--tamanho-pequeno);
+}
+
+.perfil a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+}
+
+.rotulo {
+  color: var(--cor-texto-suave);
+}
+
+/* Abaixo de 40rem (640 px) a navegação ocupa a linha inteira e o perfil vai para baixo. */
+@media (max-width: 40rem) {
+  .nav,
+  .perfil {
+    flex-basis: 100%;
+  }
+}

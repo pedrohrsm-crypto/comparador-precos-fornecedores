@@ -1,0 +1,10 @@
+.home {
+  max-width: 40rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin: var(--espaco-6) 0;
+}
