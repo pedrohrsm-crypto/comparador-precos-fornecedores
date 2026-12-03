@@ -223,3 +223,24 @@ test('um fornecedor não abre a edição da oferta de outro: 404, mesmo forjando
   expect(resposta?.status()).toBe(404)
   await expect(page.getByRole('button', { name: 'Salvar alterações' })).toHaveCount(0)
 })
+
+// Guarda contra estouro horizontal com texto ampliado (140% de zoom equivale a uma janela de 360 / 1,4 ≈ 257 px).
+// Já estourou duas vezes nesta frente: o `<code>` do cabeçalho do CSV (360 px) e os campos do formulário (257 px).
+test('sem rolagem horizontal com 140% de ampliação (257 px)', async ({ page }, info) => {
+  await page.setViewportSize({ width: 257, height: 740 })
+  await entrarComo(page, perfis(info).dono)
+  await semRolagemHorizontal(page)
+
+  await page.goto('/fornecedor/nova')
+  await page.getByLabel('Nome do produto').fill('ab')
+  await page.getByRole('button', { name: 'Criar oferta' }).click()
+  await expect(page.getByText('O nome deve ter de 3 a 120 caracteres.')).toBeVisible()
+  await semRolagemHorizontal(page)
+
+  await page.goto('/fornecedor/importar')
+  await semRolagemHorizontal(page)
+  await page.getByLabel('Arquivo CSV').setInputFiles('public/exemplo-ofertas.csv')
+  await page.getByRole('button', { name: 'Pré-visualizar' }).click()
+  await expect(page.getByRole('heading', { name: 'Pré-visualização' })).toBeVisible()
+  await semRolagemHorizontal(page)
+})
