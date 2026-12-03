@@ -20,7 +20,8 @@ export function formatarCentavos(centavos: number): string {
 export type LeituraDePreco = { ok: true; centavos: number } | { ok: false; erro: string }
 
 // Formatos aceitos (o primeiro que casar vence):
-const BR_COM_MILHAR = /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/ // 1.234,56 · 1.234
+// O primeiro grupo do milhar não começa com zero: "0.500" é ambíguo (meio real? quinhentos?) e é recusado.
+const BR_COM_MILHAR = /^([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$/ // 1.234,56 · 1.234
 const BR_SIMPLES = /^(\d+)(?:,(\d{1,2}))?$/ // 1234,56 · 12,9 · 1234
 const PONTO_DECIMAL = /^(\d+)\.(\d{1,2})$/ // 1234.56 · 12.5
 

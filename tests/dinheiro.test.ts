@@ -58,6 +58,9 @@ describe('lerPreco', () => {
     ',5',
     '10 reais',
     '1.2345',
+    '0.500',
+    '0.050',
+    '01.234',
   ])('rejeita texto inválido "%s"', (texto) => {
     expect(lerPreco(texto).ok).toBe(false)
   })
