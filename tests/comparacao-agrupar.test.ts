@@ -41,6 +41,11 @@ describe('agrupar: positivos', () => {
     }
   })
 
+  it('a mesma medida em unidades diferentes agrupa (1TB = 1000GB, 1 L = 1000 ml)', () => {
+    expect(agrupar([oferta('HD externo Arquimem 1TB'), oferta('HD externo Arquimem 1000GB')])).toHaveLength(1)
+    expect(agrupar([oferta('Água sanitária Orvalha 1 L'), oferta('Água sanitária Orvalha 1000 ml')])).toHaveLength(1)
+  })
+
   it('tolera erro de digitação na marca ("Nebula" × "Nébula" × "Nebla")', () => {
     const grupos = agrupar([
       oferta('Smartphone Nébula X10 128GB Preto'),
@@ -95,6 +100,27 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
     }
   })
 
+  it('variantes de cor, tamanho e sabor', () => {
+    separados(oferta('Caneta esferográfica Traço Fino azul'), oferta('Caneta esferográfica Traço Fino preta'))
+    separados(oferta('Smartphone Nebula X10 128GB Preto'), oferta('Smartphone Nebula X10 128GB Branco'))
+    separados(oferta('Camiseta básica branca P'), oferta('Camiseta básica branca G'))
+    separados(oferta('Detergente Brilhax neutro 500 ml'), oferta('Detergente Brilhax limão 500 ml'))
+  })
+
+  it('unidade avulsa × caixa ou kit', () => {
+    separados(oferta('Detergente Brilhax 500ml'), oferta('Detergente Brilhax 500ml cx 12 un'))
+    separados(oferta('Detergente Brilhax 500ml'), oferta('Kit 2 x Detergente Brilhax 500ml'))
+    separados(oferta('Caneta Traço Fino azul cx 50'), oferta('Caneta Traço Fino azul caixa c/ 12'))
+  })
+
+  it('mesmo número em unidades diferentes (32GB × 32MB, 9W × 9V)', () => {
+    separados(oferta('Pendrive Arquimem 32GB'), oferta('Pendrive Arquimem 32MB'))
+    separados(oferta('Lâmpada Luzena 9W'), oferta('Lâmpada Luzena 9V'))
+    separados(oferta('Fita Caixalta 1.000.000 m'), oferta('Fita Caixalta 1000 m'))
+  })
+
+  it('nomes sem termo útil não agrupam entre si', () => separados(oferta('---'), oferta('...')))
+
   it('um nome sem capacidade não serve de ponte entre 128GB e 256GB', () => {
     const grupos = agrupar([
       oferta('Smartphone Nebula X10 128GB Preto'),
@@ -133,8 +159,19 @@ describe('agrupar: ordem e números do grupo', () => {
     const [g] = grupo()
     expect(g!.menorPrecoCentavos).toBe(190000)
     expect(g!.maiorPrecoCentavos).toBe(210000)
+    expect(g!.economiaCentavos).toBe(20000)
     expect(g!.diferencaPercentual).toBe(10) // (210000 − 190000) / 210000 = 9,5% → 10
     expect(g!.fornecedores).toBe(5)
+    expect(g!.mesmoPreco).toBe(false)
+    expect(g!.ofertasComEstoque).toBe(4)
+  })
+
+  it('só uma oferta com estoque: economia 0, mas não é "mesmo preço"', () => {
+    const [g] = agrupar([
+      oferta('Trena Ferrozzo 5m', { precoCentavos: 1000, estoque: 3 }),
+      oferta('TRENA FERROZZO 5M', { precoCentavos: 1500, estoque: 0 }),
+    ])
+    expect([g!.economiaCentavos, g!.mesmoPreco, g!.ofertasComEstoque]).toEqual([0, false, 1])
   })
 
   it('grupo todo sem estoque usa todas as ofertas para menor e maior', () => {

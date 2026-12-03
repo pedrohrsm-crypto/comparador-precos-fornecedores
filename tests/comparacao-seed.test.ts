@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { OFERTAS } from '../db/seed/dados'
-import { agrupar, especificacao, termos } from '@/lib/comparacao'
+import { agrupar, termos } from '@/lib/comparacao'
 import { diretorioMigrations } from '@/lib/db/caminho'
 import { abrirBanco, prepararBanco } from '@/lib/db/migrar'
 import { lerOfertas } from '@/lib/ofertas/leitura'
@@ -43,16 +43,24 @@ describe('lerOfertas', () => {
 })
 
 describe('agrupamento sobre o seed no banco', () => {
-  it('nenhum grupo mistura especificações numéricas diferentes', () => {
-    for (const grupo of agrupar(lerOfertas(db))) {
-      const especificacoes = new Set(grupo.ofertas.map((o) => especificacao(termos(o.nome)).join(' ')))
-      // Uma só especificação, ou duas em que uma contém a outra (nome que omite um número, ex.: "USB 3.0").
-      const lista = [...especificacoes].map((e) => new Set(e.split(' ').filter(Boolean)))
-      for (const a of lista) {
-        for (const b of lista) {
-          const [menor, maior] = a.size <= b.size ? [a, b] : [b, a]
-          expect([...menor].every((v) => maior.has(v)), `${grupo.nome}: ${[...especificacoes].join(' × ')}`).toBe(true)
-        }
+  it('nenhum grupo mistura tokens numéricos diferentes (capacidade, voltagem, volume, peso, modelo)', () => {
+    // Oráculo independente do algoritmo: compara os termos com número e unidade (ou letra + número)
+    // entre as ofertas do grupo que trazem esse tipo de termo.
+    const tipos: [string, RegExp][] = [
+      ['capacidade', /^\d+(?:,\d+)?(?:gb|tb|mb)$/],
+      ['voltagem', /^\d+v$/],
+      ['potência', /^\d+w$/],
+      ['volume', /^\d+(?:,\d+)?(?:ml|l)$/],
+      ['peso', /^\d+(?:,\d+)?(?:g|kg)$/],
+      ['modelo', /^(?:x|n|m|b|c|fi)\d+$/],
+    ]
+    const grupos = agrupar(lerOfertas(db))
+    for (const grupo of grupos) {
+      for (const [tipo, padrao] of tipos) {
+        const conjuntos = grupo.ofertas
+          .map((o) => termos(o.nome).filter((t) => padrao.test(t)).sort().join(' '))
+          .filter((c) => c !== '')
+        expect(new Set(conjuntos).size, `${grupo.nome} (${tipo}): ${[...new Set(conjuntos)].join(' × ')}`).toBeLessThanOrEqual(1)
       }
     }
   })

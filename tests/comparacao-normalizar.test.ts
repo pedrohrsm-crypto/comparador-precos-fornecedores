@@ -31,7 +31,7 @@ describe('normalizar', () => {
   })
 
   it('tira stopwords', () => {
-    expect(normalizar('Caneta azul - caixa com 50')).toBe('caneta azul caixa 50')
+    expect(normalizar('Caneta azul - caixa com 50')).toBe('caneta azul caixa 50un')
     expect(normalizar('Saco de lixo para cozinha')).toBe('saco lixo cozinha')
   })
 
@@ -48,17 +48,42 @@ describe('normalizar', () => {
 describe('especificacao', () => {
   const espec = (nome: string) => especificacao(termos(nome))
 
-  it('reúne os números do nome (modelo, capacidade, voltagem, medidas)', () => {
-    expect(espec('Smartphone Nebula X10 128GB')).toEqual(['10', '128'])
-    expect(espec('Furadeira FI-650 650W 110V')).toEqual(['110', '650'])
-    expect(espec('Caixa 30 x 20 x 15 cm')).toEqual(['15', '20', '30'])
-    expect(espec('Mouse Kordel preto')).toEqual([])
+  it('medidas: número escrito e valor na unidade-base; sem unidade, base vazia', () => {
+    expect(espec('Smartphone Nebula X10 128GB').medidas).toEqual(['10|', '128|128gb'])
+    expect(espec('Furadeira FI-650 650W 110V').medidas).toEqual(['110|110v', '650|', '650|650w'])
+    expect(espec('Caixa 30 x 20 x 15 cm').medidas).toEqual(['15|', '20|', '30|'])
+    expect(espec('Mouse Kordel').medidas).toEqual([])
   })
 
-  it('litro e quilo na mesma base de mililitro e grama', () => {
-    expect(espec('Detergente 1 L')).toEqual(espec('Detergente 1000 ml'))
-    expect(espec('Detergente 1 L')).not.toEqual(espec('Detergente 500 ml'))
-    expect(espec('Arroz 5 kg')).toEqual(['5000'])
-    expect(espec('Água 1,5 L')).toEqual(['1500'])
+  it('converte dentro da mesma dimensão: litro, quilo, terabyte, metro', () => {
+    expect(espec('Detergente 1 L').medidas).toEqual(['1|1000ml'])
+    expect(espec('Água 1,5 L').medidas).toEqual(['1,5|1500ml'])
+    expect(espec('Arroz 5 kg').medidas).toEqual(['5|5000g'])
+    expect(espec('HD 1TB').medidas).toEqual(['1|1000gb'])
+    expect(espec('Pendrive 32 MB').medidas).toEqual(['32|0,032gb'])
+    expect(espec('Trena 5 m').medidas).toEqual(['5|5000mm'])
+  })
+
+  it('milhar com mais de um separador', () => {
+    expect(termos('Fita 1.000.000 m')).toEqual(['fita', '1000000m'])
+    expect(termos('Fita 1.000 m')).toEqual(['fita', '1000m'])
+  })
+
+  it('quantidade da embalagem, em qualquer grafia', () => {
+    for (const nome of ['Caneta azul cx 50', 'CANETA AZUL CAIXA C/50', 'Caneta azul - caixa com 50', 'Caneta 50 un'])
+      expect(espec(nome).quantidades, nome).toEqual(['50'])
+    expect(espec('Detergente 500ml cx 12 un').quantidades).toEqual(['12'])
+    expect(espec('Kit 2 x 500ml').quantidades).toEqual(['2'])
+    expect(espec('Kit 2 x 500ml').medidas).toEqual(['500|500ml'])
+    expect(espec('Papel A4 500 folhas').quantidades).toEqual(['500'])
+    expect(espec('Arroz pacote 5 kg').quantidades).toEqual([])
+  })
+
+  it('atributos que distinguem variantes: cor (com gênero), tamanho e sabor', () => {
+    expect(espec('Cadeira preta').atributos).toEqual(['cor:preto'])
+    expect(espec('Camiseta branca P').atributos).toEqual(['cor:branco', 'tamanho:p'])
+    expect(espec('Detergente limão').atributos).toEqual(['sabor:limao'])
+    expect(espec('Suporte p/ notebook').atributos).toEqual([])
+    expect(espec('Papel 75 g/m²').atributos).toEqual([])
   })
 })

@@ -24,8 +24,14 @@ export type Grupo<T extends OfertaBase> = {
   /** Menor e maior preço entre as ofertas com estoque (ou entre todas, se nenhuma tiver estoque). */
   menorPrecoCentavos: number
   maiorPrecoCentavos: number
+  /** Maior preço − menor preço, em centavos. */
+  economiaCentavos: number
   /** Quanto o menor preço economiza em relação ao maior, em % do maior (inteiro arredondado). */
   diferencaPercentual: number
+  /** Todas as ofertas (com ou sem estoque) têm o mesmo preço. */
+  mesmoPreco: boolean
+  /** Quantas ofertas do grupo têm estoque. */
+  ofertasComEstoque: number
   /** Número de fornecedores diferentes no grupo. */
   fornecedores: number
 }
@@ -43,15 +49,18 @@ function assinar(nome: string): Assinatura {
   return {
     termos: new Set(lista),
     trigramas: trigramas(lista),
-    especificacao: new Set(especificacao(lista)),
+    especificacao: especificacao(lista),
   }
+}
+
+/** Oferta sem estoque: aparece no grupo, marcada, depois das com estoque. */
+export function semEstoque(oferta: Pick<OfertaBase, 'estoque'>): boolean {
+  return oferta.estoque === 0
 }
 
 /** Ordem das ofertas dentro do grupo (regra do brief #5). */
 export function compararOfertas(a: OfertaBase, b: OfertaBase): number {
-  const semEstoqueA = a.estoque === 0 ? 1 : 0
-  const semEstoqueB = b.estoque === 0 ? 1 : 0
-  return semEstoqueA - semEstoqueB || a.precoCentavos - b.precoCentavos || b.estoque - a.estoque || a.id - b.id
+  return Number(semEstoque(a)) - Number(semEstoque(b)) || a.precoCentavos - b.precoCentavos || b.estoque - a.estoque || a.id - b.id
 }
 
 const ehTudoMaiusculo = (nome: string) => nome === nome.toUpperCase() && nome !== nome.toLowerCase()
@@ -78,7 +87,7 @@ export function nomeRepresentativo(nomes: readonly string[]): string {
 
 function montarGrupo<T extends OfertaBase>(membros: T[]): Grupo<T> {
   const ofertas = [...membros].sort(compararOfertas)
-  const comEstoque = ofertas.filter((o) => o.estoque > 0)
+  const comEstoque = ofertas.filter((o) => !semEstoque(o))
   const base = comEstoque.length > 0 ? comEstoque : ofertas
   const menor = base[0]!.precoCentavos
   const maior = Math.max(...base.map((o) => o.precoCentavos))
@@ -89,7 +98,10 @@ function montarGrupo<T extends OfertaBase>(membros: T[]): Grupo<T> {
     ofertas,
     menorPrecoCentavos: menor,
     maiorPrecoCentavos: maior,
+    economiaCentavos: maior - menor,
     diferencaPercentual: maior === 0 ? 0 : Math.round(((maior - menor) / maior) * 100),
+    mesmoPreco: ofertas.every((o) => o.precoCentavos === ofertas[0]!.precoCentavos),
+    ofertasComEstoque: comEstoque.length,
     fornecedores: new Set(ofertas.map((o) => o.fornecedorId)).size,
   }
 }
@@ -100,7 +112,7 @@ function montarGrupo<T extends OfertaBase>(membros: T[]): Grupo<T> {
  */
 export function ehMenorPreco<T extends OfertaBase>(grupo: Grupo<T>, oferta: T): boolean {
   if (oferta.precoCentavos !== grupo.menorPrecoCentavos) return false
-  return oferta.estoque > 0 || grupo.ofertas.every((o) => o.estoque === 0)
+  return !semEstoque(oferta) || grupo.ofertas.every(semEstoque)
 }
 
 /** Ordem dos grupos: mais fornecedores primeiro; depois nome; depois chave. */
@@ -152,6 +164,8 @@ export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: Opc
         const j = indices[y]!
         const a = assinaturas[i]!
         const b = assinaturas[j]!
+        // Nome sem nenhum termo útil (só pontuação ou stopwords) não é parecido com nada.
+        if (a.termos.size === 0 || b.termos.size === 0) continue
         if (!especificacoesCompativeis(a.especificacao, b.especificacao)) continue
         const n = nota(a, b)
         if (n >= limiar) candidatos.push({ i, j, nota: n })
