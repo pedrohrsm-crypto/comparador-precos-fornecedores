@@ -1,0 +1,224 @@
+// Leitura e escrita das ofertas do fornecedor. Recebe a conexão e o usuário como parâmetro: sem cookie
+// e sem `server-only`, para os testes usarem banco em memória. Toda escrita:
+//   1. confere a guarda `podeEditarOferta` (o dono vem do banco, nunca do formulário);
+//   2. põe o fornecedor no WHERE do SQL (segunda barreira);
+//   3. confere as linhas afetadas (`escrever`).
+import type { DatabaseSync } from 'node:sqlite'
+import { podeEditarOferta, type UsuarioAcesso } from '../acesso.ts'
+import type { LinhaCsv } from '../csv/ofertas.ts'
+import { emTransacao } from '../db/migrar.ts'
+import { escrever } from '../db/escrita.ts'
+import { normalizarNome } from './nome.ts'
+import type { OfertaValida } from './validar.ts'
+
+export type OfertaDoPainel = {
+  id: number
+  nome: string
+  categoria: string
+  unidade: string
+  precoCentavos: number
+  estoque: number
+  /** ISO 8601 em UTC, como está no banco. */
+  atualizadoEm: string
+}
+
+function paraOferta(linha: Record<string, unknown>): OfertaDoPainel {
+  return {
+    id: Number(linha.id),
+    nome: String(linha.nome),
+    categoria: String(linha.categoria),
+    unidade: String(linha.unidade),
+    precoCentavos: Number(linha.preco_centavos),
+    estoque: Number(linha.estoque),
+    atualizadoEm: String(linha.atualizado_em),
+  }
+}
+
+const COLUNAS = 'id, nome, categoria, unidade, preco_centavos, estoque, atualizado_em'
+
+// Parâmetros do INSERT: fornecedor, nome, categoria, unidade, preço, estoque.
+const SQL_INSERIR = `INSERT INTO ofertas (fornecedor_id, nome, categoria, unidade, preco_centavos, estoque)
+                     VALUES (?, ?, ?, ?, ?, ?)`
+// Parâmetros do UPDATE: nome, categoria, unidade, preço, estoque, id, fornecedor (a segunda barreira).
+const SQL_ATUALIZAR = `UPDATE ofertas
+                          SET nome = ?, categoria = ?, unidade = ?, preco_centavos = ?, estoque = ?,
+                              atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                        WHERE id = ? AND fornecedor_id = ?`
+
+/** O fornecedor do usuário, ou `null` se ele não é fornecedor. */
+export function fornecedorDoUsuario(usuario: UsuarioAcesso | null): number | null {
+  return usuario !== null && usuario.papel === 'fornecedor' ? usuario.fornecedorId : null
+}
+
+/** Ofertas do fornecedor, as atualizadas há menos tempo primeiro. */
+export function listarOfertasDoFornecedor(db: DatabaseSync, fornecedorId: number): OfertaDoPainel[] {
+  return db
+    .prepare(`SELECT ${COLUNAS} FROM ofertas WHERE fornecedor_id = ? ORDER BY atualizado_em DESC, id DESC`)
+    .all(fornecedorId)
+    .map(paraOferta)
+}
+
+/** Uma oferta do fornecedor; `null` se não existe ou é de outro fornecedor. */
+export function buscarOfertaDoFornecedor(db: DatabaseSync, fornecedorId: number, id: number): OfertaDoPainel | null {
+  const linha = db.prepare(`SELECT ${COLUNAS} FROM ofertas WHERE id = ? AND fornecedor_id = ?`).get(id, fornecedorId)
+  return linha ? paraOferta(linha) : null
+}
+
+/** Categorias já usadas no catálogo, para sugerir no formulário. */
+export function listarCategorias(db: DatabaseSync): string[] {
+  return db
+    .prepare('SELECT DISTINCT categoria FROM ofertas ORDER BY categoria COLLATE NOCASE')
+    .all()
+    .map((linha) => String(linha.categoria))
+}
+
+export type ResultadoEscrita<T = Record<never, never>> =
+  | ({ ok: true } & T)
+  | { ok: false; motivo: 'proibido' | 'nao-encontrada' | 'nome-repetido' }
+
+/** Ofertas do fornecedor por nome normalizado. Se houver nomes repetidos no banco, vale a mais antiga. */
+function indicePorNome(db: DatabaseSync, fornecedorId: number): Map<string, number> {
+  const indice = new Map<string, number>()
+  const linhas = db.prepare('SELECT id, nome FROM ofertas WHERE fornecedor_id = ? ORDER BY id').all(fornecedorId)
+  for (const linha of linhas) {
+    const chave = normalizarNome(String(linha.nome))
+    if (!indice.has(chave)) indice.set(chave, Number(linha.id))
+  }
+  return indice
+}
+
+export function criarOferta(
+  db: DatabaseSync,
+  usuario: UsuarioAcesso | null,
+  oferta: OfertaValida,
+): ResultadoEscrita<{ id: number }> {
+  const fornecedorId = fornecedorDoUsuario(usuario)
+  if (fornecedorId === null || !podeEditarOferta(usuario, { fornecedorId })) return { ok: false, motivo: 'proibido' }
+
+  return emTransacao(db, () => {
+    if (indicePorNome(db, fornecedorId).has(normalizarNome(oferta.nome))) {
+      return { ok: false, motivo: 'nome-repetido' } as const
+    }
+    const { lastInsertRowid } = escrever(
+      db.prepare(SQL_INSERIR),
+      [fornecedorId, oferta.nome, oferta.categoria, oferta.unidade, oferta.precoCentavos, oferta.estoque],
+    )
+    return { ok: true, id: lastInsertRowid } as const
+  })
+}
+
+export function editarOferta(
+  db: DatabaseSync,
+  usuario: UsuarioAcesso | null,
+  id: number,
+  oferta: OfertaValida,
+): ResultadoEscrita {
+  return emTransacao(db, () => {
+    const dono = donoDaOferta(db, id)
+    if (dono === null) return { ok: false, motivo: 'nao-encontrada' } as const
+    if (!podeEditarOferta(usuario, { fornecedorId: dono })) return { ok: false, motivo: 'proibido' } as const
+
+    const mesmoNome = indicePorNome(db, dono).get(normalizarNome(oferta.nome))
+    if (mesmoNome !== undefined && mesmoNome !== id) return { ok: false, motivo: 'nome-repetido' } as const
+
+    escrever(
+      db.prepare(SQL_ATUALIZAR),
+      [oferta.nome, oferta.categoria, oferta.unidade, oferta.precoCentavos, oferta.estoque, id, dono],
+    )
+    return { ok: true } as const
+  })
+}
+
+export function excluirOferta(db: DatabaseSync, usuario: UsuarioAcesso | null, id: number): ResultadoEscrita {
+  return emTransacao(db, () => {
+    const dono = donoDaOferta(db, id)
+    if (dono === null) return { ok: false, motivo: 'nao-encontrada' } as const
+    if (!podeEditarOferta(usuario, { fornecedorId: dono })) return { ok: false, motivo: 'proibido' } as const
+
+    escrever(db.prepare('DELETE FROM ofertas WHERE id = ? AND fornecedor_id = ?'), [id, dono])
+    return { ok: true } as const
+  })
+}
+
+function donoDaOferta(db: DatabaseSync, id: number): number | null {
+  const linha = db.prepare('SELECT fornecedor_id FROM ofertas WHERE id = ?').get(id)
+  return linha ? Number(linha.fornecedor_id) : null
+}
+
+// ---------------------------------------------------------------- importação por CSV
+
+export type LinhaPlanejada =
+  | { numero: number; status: 'nova'; oferta: OfertaValida }
+  | { numero: number; status: 'atualiza'; oferta: OfertaValida; ofertaId: number }
+  | { numero: number; status: 'erro'; erro: string }
+
+export type ResumoDaImportacao = { novas: number; atualizadas: number; erros: number }
+
+/**
+ * Decide o que cada linha do CSV vira, sem gravar: "nova", "atualiza" (mesmo nome normalizado, só entre
+ * as ofertas do próprio fornecedor) ou "erro". Um nome repetido dentro do arquivo é erro na segunda vez.
+ */
+export function planejarImportacao(db: DatabaseSync, fornecedorId: number, linhas: LinhaCsv[]): LinhaPlanejada[] {
+  const existentes = indicePorNome(db, fornecedorId)
+  const vistasNoArquivo = new Map<string, number>()
+  return linhas.map((linha): LinhaPlanejada => {
+    if (!linha.ok) return { numero: linha.numero, status: 'erro', erro: linha.erro }
+    const chave = normalizarNome(linha.oferta.nome)
+    const anterior = vistasNoArquivo.get(chave)
+    if (anterior !== undefined) {
+      return { numero: linha.numero, status: 'erro', erro: `O nome repete o da linha ${anterior}.` }
+    }
+    vistasNoArquivo.set(chave, linha.numero)
+    const ofertaId = existentes.get(chave)
+    return ofertaId === undefined
+      ? { numero: linha.numero, status: 'nova', oferta: linha.oferta }
+      : { numero: linha.numero, status: 'atualiza', oferta: linha.oferta, ofertaId }
+  })
+}
+
+export function resumirImportacao(linhas: LinhaPlanejada[]): ResumoDaImportacao {
+  return {
+    novas: linhas.filter((l) => l.status === 'nova').length,
+    atualizadas: linhas.filter((l) => l.status === 'atualiza').length,
+    erros: linhas.filter((l) => l.status === 'erro').length,
+  }
+}
+
+/** "12 novas, 3 atualizadas, 2 com erro" (e "1 nova", "1 atualizada", "1 com erro"). */
+export function textoDoResumo({ novas, atualizadas, erros }: ResumoDaImportacao): string {
+  return [
+    `${novas} ${novas === 1 ? 'nova' : 'novas'}`,
+    `${atualizadas} ${atualizadas === 1 ? 'atualizada' : 'atualizadas'}`,
+    `${erros} com erro`,
+  ].join(', ')
+}
+
+/**
+ * Grava as linhas válidas numa transação só. O plano é refeito dentro da transação (com o banco como está
+ * agora), então uma oferta criada entre a pré-visualização e a confirmação não vira duplicata. Se qualquer
+ * escrita falhar, nada é gravado.
+ */
+export function aplicarImportacao(
+  db: DatabaseSync,
+  usuario: UsuarioAcesso | null,
+  linhas: LinhaCsv[],
+): ResultadoEscrita<{ resumo: ResumoDaImportacao }> {
+  const fornecedorId = fornecedorDoUsuario(usuario)
+  if (fornecedorId === null || !podeEditarOferta(usuario, { fornecedorId })) return { ok: false, motivo: 'proibido' }
+
+  return emTransacao(db, () => {
+    const plano = planejarImportacao(db, fornecedorId, linhas)
+    const inserir = db.prepare(SQL_INSERIR)
+    const atualizar = db.prepare(SQL_ATUALIZAR)
+    for (const linha of plano) {
+      if (linha.status === 'erro') continue
+      const o = linha.oferta
+      if (linha.status === 'nova') {
+        escrever(inserir, [fornecedorId, o.nome, o.categoria, o.unidade, o.precoCentavos, o.estoque])
+      } else {
+        escrever(atualizar, [o.nome, o.categoria, o.unidade, o.precoCentavos, o.estoque, linha.ofertaId, fornecedorId])
+      }
+    }
+    return { ok: true, resumo: resumirImportacao(plano) } as const
+  })
+}
