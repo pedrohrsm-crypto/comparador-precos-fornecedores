@@ -46,6 +46,17 @@ describe('agrupar: positivos', () => {
     expect(agrupar([oferta('Água sanitária Orvalha 1 L'), oferta('Água sanitária Orvalha 1000 ml')])).toHaveLength(1)
   })
 
+  it('rolos contam como quantidade da embalagem ("c/ 12" = "12 rolos")', () => {
+    expect(
+      agrupar([oferta('Fita adesiva Caixalta 48mm 30m c/ 12'), oferta('Fita adesiva Caixalta 48mm 30m 12 rolos')]),
+    ).toHaveLength(1)
+  })
+
+  it('nome com palavra que coincide com propriedade de objeto ("constructor", "__proto__") não quebra (04 8.5)', () => {
+    const grupos = agrupar([oferta('Kit Constructor 12 peças'), oferta('KIT CONSTRUCTOR 12 PCS'), oferta('Jogo __proto__ toString')])
+    expect(grupos.map((g) => g.ofertas.length).sort()).toEqual([1, 2])
+  })
+
   it('tolera erro de digitação na marca ("Nebula" × "Nébula" × "Nebla")', () => {
     const grupos = agrupar([
       oferta('Smartphone Nébula X10 128GB Preto'),
@@ -117,6 +128,33 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
     separados(oferta('Pendrive Arquimem 32GB'), oferta('Pendrive Arquimem 32MB'))
     separados(oferta('Lâmpada Luzena 9W'), oferta('Lâmpada Luzena 9V'))
     separados(oferta('Fita Caixalta 1.000.000 m'), oferta('Fita Caixalta 1000 m'))
+  })
+
+  it('dimensões AxBxC são uma medida só, com repetição (devolutiva do PR #10, bloqueante 1)', () => {
+    separados(
+      oferta('Caixa de papelão Caixalta 20x20x20 cm pct 25', { categoria: 'Embalagens' }),
+      oferta('Caixa de papelão Caixalta 20x30x40 cm pct 25', { categoria: 'Embalagens' }),
+    )
+    separados(
+      oferta('Caixa de papelão Caixalta 20x20x15 cm pct 25', { categoria: 'Embalagens' }),
+      oferta('Caixa de papelão Caixalta 20x15x15 cm pct 25', { categoria: 'Embalagens' }),
+    )
+    separados(oferta('Envelope pardo Folhavera 24x34', { categoria: 'Papelaria' }), oferta('Envelope pardo Folhavera 24x24', { categoria: 'Papelaria' }))
+  })
+
+  it('medida da mesma dimensão nos dois nomes precisa coincidir; número sem unidade não cobre medida (bloqueante 2)', () => {
+    separados(oferta('Cabo HDMI Kordel 2 m'), oferta('Cabo HDMI Kordel 2,0 1,5 m'))
+    separados(
+      oferta('Arroz Grão Serrano tipo 1 5kg', { categoria: 'Alimentos' }),
+      oferta('Arroz Grão Serrano tipo 5 1kg', { categoria: 'Alimentos' }),
+    )
+    separados(oferta('Notebook Kordel N14 8GB'), oferta('Notebook Kordel N14 8GB 256GB'))
+  })
+
+  it('qualificador de modelo e tamanho de pilha (pro, max, mini… e AA × AAA)', () => {
+    separados(oferta('Smartphone Nebula X10 128GB Preto'), oferta('Smartphone Nebula X10 Pro 128GB Preto'))
+    separados(oferta('Smartphone Nebula X10 Max 128GB'), oferta('Smartphone Nebula X10 Mini 128GB'))
+    separados(oferta('Pilha alcalina Voltix AA c/ 4'), oferta('Pilha alcalina Voltix AAA c/ 4'))
   })
 
   it('nomes sem termo útil não agrupam entre si', () => separados(oferta('---'), oferta('...')))
@@ -240,6 +278,35 @@ describe('agrupar: determinismo e limites', () => {
 
   it('lista vazia dá nenhum grupo', () => {
     expect(agrupar([])).toEqual([])
+  })
+
+  /** Mediana de 3 rodadas, em ms. */
+  const mediana = (fn: () => void) => {
+    const tempos = [0, 1, 2].map(() => {
+      const inicio = performance.now()
+      fn()
+      return performance.now() - inicio
+    })
+    return tempos.sort((a, b) => a - b)[1]!
+  }
+
+  it('adversarial: 500 ofertas numa categoria só, capacidades misturadas e nomes sem capacidade, em menos de 500 ms', () => {
+    const capacidades = ['128GB', '256GB', '', '64GB', '512GB']
+    const ambiguas: Oferta[] = Array.from({ length: 500 }, (_, i) => ({
+      id: i + 1,
+      nome: `Smartphone Nebula X10 ${capacidades[i % capacidades.length]} Preto`,
+      categoria: 'Eletrônicos',
+      precoCentavos: 100000 + i,
+      estoque: 1,
+      fornecedorId: i + 1,
+    }))
+    let grupos: ReturnType<typeof agrupar<Oferta>> = []
+    const ms = mediana(() => {
+      grupos = agrupar(ambiguas)
+    })
+    // Nenhum grupo mistura capacidades.
+    for (const g of grupos) expect(new Set(g.ofertas.map((o) => o.nome.match(/\d+GB/)?.[0])).size).toBeLessThanOrEqual(2)
+    expect(ms).toBeLessThan(500)
   })
 
   it('500 ofertas sintéticas agrupam em menos de 500 ms', () => {

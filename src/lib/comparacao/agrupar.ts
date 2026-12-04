@@ -139,15 +139,37 @@ export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: Opc
     if (lista[i]!.id === lista[i - 1]!.id) throw new Error(`Oferta repetida no agrupamento: id ${lista[i]!.id}`)
   }
 
-  const cache = new Map<string, Assinatura>()
-  const assinaturas = lista.map((o) => {
-    let assinatura = cache.get(o.nome)
-    if (!assinatura) {
-      assinatura = assinar(o.nome)
-      cache.set(o.nome, assinatura)
+  // Uma assinatura por nome distinto; `qual[i]` é o índice da assinatura da oferta i.
+  const porNome = new Map<string, number>()
+  const assinaturas: Assinatura[] = []
+  const qual = lista.map((o) => {
+    let k = porNome.get(o.nome)
+    if (k === undefined) {
+      k = assinaturas.length
+      assinaturas.push(assinar(o.nome))
+      porNome.set(o.nome, k)
     }
-    return assinatura
+    return k
   })
+
+  // Compatibilidade e nota calculadas uma vez por par de nomes distintos (o catálogo repete nomes).
+  type Par = { compativel: boolean; nota: number }
+  const pares = new Map<number, Par>()
+  const avaliar = (ka: number, kb: number): Par => {
+    const [x, y] = ka <= kb ? [ka, kb] : [kb, ka]
+    const chave = x * assinaturas.length + y
+    let par = pares.get(chave)
+    if (!par) {
+      const a = assinaturas[x]!
+      const b = assinaturas[y]!
+      const compativel = especificacoesCompativeis(a.especificacao, b.especificacao)
+      // Nome sem nenhum termo útil (só pontuação ou stopwords) não é parecido com nada.
+      const semTermos = a.termos.size === 0 || b.termos.size === 0
+      par = { compativel, nota: compativel && !semTermos ? nota(a, b) : 0 }
+      pares.set(chave, par)
+    }
+    return par
+  }
 
   const porCategoria = new Map<string, number[]>()
   lista.forEach((o, i) => {
@@ -156,27 +178,31 @@ export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: Opc
     else porCategoria.set(o.categoria, [i])
   })
 
+  // Union-find. Cada raiz guarda as raízes com que é incompatível (algum par entre os dois grupos
+  // tem especificação incompatível); na fusão, os conjuntos se unem. Invariante: os conjuntos só
+  // contêm raízes atuais e são simétricos. Assim a checagem entre grupos custa O(1) por candidato.
+  const pai = lista.map((_, i) => i)
+  const membros = lista.map((_, i) => [i])
+  const incompativeis = lista.map(() => new Set<number>())
+
   const candidatos: { i: number; j: number; nota: number }[] = []
   for (const indices of porCategoria.values()) {
     for (let x = 0; x < indices.length; x++) {
       for (let y = x + 1; y < indices.length; y++) {
         const i = indices[x]!
         const j = indices[y]!
-        const a = assinaturas[i]!
-        const b = assinaturas[j]!
-        // Nome sem nenhum termo útil (só pontuação ou stopwords) não é parecido com nada.
-        if (a.termos.size === 0 || b.termos.size === 0) continue
-        if (!especificacoesCompativeis(a.especificacao, b.especificacao)) continue
-        const n = nota(a, b)
-        if (n >= limiar) candidatos.push({ i, j, nota: n })
+        const par = avaliar(qual[i]!, qual[j]!)
+        if (!par.compativel) {
+          incompativeis[i]!.add(j)
+          incompativeis[j]!.add(i)
+        } else if (par.nota >= limiar && par.nota > 0) {
+          candidatos.push({ i, j, nota: par.nota })
+        }
       }
     }
   }
   candidatos.sort((a, b) => b.nota - a.nota || a.i - b.i || a.j - b.j)
 
-  // Union-find com a lista de membros de cada raiz (para a checagem de compatibilidade entre grupos).
-  const pai = lista.map((_, i) => i)
-  const membros = lista.map((_, i) => [i])
   const raiz = (i: number): number => {
     while (pai[i] !== i) {
       pai[i] = pai[pai[i]!]!
@@ -187,15 +213,17 @@ export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: Opc
   for (const { i, j } of candidatos) {
     const ri = raiz(i)
     const rj = raiz(j)
-    if (ri === rj) continue
-    const compativeis = membros[ri]!.every((a) =>
-      membros[rj]!.every((b) => especificacoesCompativeis(assinaturas[a]!.especificacao, assinaturas[b]!.especificacao)),
-    )
-    if (!compativeis) continue
+    if (ri === rj || incompativeis[ri]!.has(rj)) continue
     const [fica, sai] = ri < rj ? [ri, rj] : [rj, ri]
     pai[sai] = fica
     membros[fica]!.push(...membros[sai]!)
     membros[sai] = []
+    for (const outra of incompativeis[sai]!) {
+      incompativeis[outra]!.delete(sai)
+      incompativeis[outra]!.add(fica)
+      incompativeis[fica]!.add(outra)
+    }
+    incompativeis[sai]!.clear()
   }
 
   const grupos: Grupo<T>[] = []
