@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useRef, useState } from 'react'
 import { formatarCentavos } from '@/lib/dinheiro'
-import { erroDeTamanho, LIMITE_LINHAS } from '@/lib/csv/ofertas'
+import { CABECALHO_COM_MARCA, erroDeTamanho, LIMITE_LINHAS } from '@/lib/csv/ofertas'
 import estilos from '../fornecedor.module.css'
 import { importarCsv } from './acoes'
 import { ESTADO_INICIAL } from './estado'
@@ -59,7 +59,7 @@ export function ImportarCsv() {
             aria-invalid={erroDoArquivo ? true : undefined}
           />
           <p id="dica-arquivo" className={estilos.dica}>
-            Até 1 MB e {LIMITE_LINHAS.toLocaleString('pt-BR')} linhas. Cabeçalho: <code>nome;categoria;unidade;preco;estoque</code>.
+            Até 1 MB e {LIMITE_LINHAS.toLocaleString('pt-BR')} linhas. Cabeçalho: <code>{CABECALHO_COM_MARCA}</code> (a coluna marca é opcional).
             Aceita <code>;</code> ou <code>,</code> como separador e preço <code>12,90</code> ou <code>12.90</code>.
           </p>
           {erroDoArquivo && <p className={estilos.erro}>{erroDoArquivo}</p>}
@@ -103,6 +103,7 @@ export function ImportarCsv() {
                     <th scope="col">Linha</th>
                     <th scope="col">Situação</th>
                     <th scope="col">Nome</th>
+                    <th scope="col">Marca</th>
                     <th scope="col">Categoria</th>
                     <th scope="col" className={estilos.numero}>
                       Preço
@@ -117,7 +118,7 @@ export function ImportarCsv() {
                     <tr key={linha.numero}>
                       <td data-rotulo="Linha">{linha.numero}</td>
                       {linha.status === 'erro' ? (
-                        <td data-rotulo="Situação" colSpan={5}>
+                        <td data-rotulo="Situação" colSpan={6}>
                           <span className={`${estilos.etiqueta} ${CLASSE_DO_STATUS.erro}`}>
                             {ROTULO_DO_STATUS.erro}: {linha.erro}
                           </span>
@@ -130,6 +131,11 @@ export function ImportarCsv() {
                             </span>
                           </td>
                           <td data-rotulo="Nome">{linha.oferta.nome}</td>
+                          <td data-rotulo="Marca">
+                            {linha.oferta.marca === undefined && linha.status === 'atualiza'
+                              ? 'mantém a atual'
+                              : (linha.oferta.marca ?? '—')}
+                          </td>
                           <td data-rotulo="Categoria">{linha.oferta.categoria}</td>
                           <td data-rotulo="Preço" className={estilos.numero}>
                             {formatarCentavos(linha.oferta.precoCentavos)} / {linha.oferta.unidade}

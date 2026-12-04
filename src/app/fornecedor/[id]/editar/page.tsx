@@ -37,6 +37,7 @@ export default async function EditarOfertaPage({ params }: Props) {
           geral: null,
           valores: {
             nome: oferta.nome,
+            marca: oferta.marca ?? '',
             categoria: oferta.categoria,
             unidade: oferta.unidade,
             preco: precoParaCampo(oferta.precoCentavos),

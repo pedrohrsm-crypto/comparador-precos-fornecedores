@@ -16,11 +16,11 @@ export function semear(db: DatabaseSync): { fornecedores: number; usuarios: numb
   for (const u of USUARIOS) escrever(inserirUsuario, [u.id, u.nome, u.papel, u.fornecedorId])
 
   const inserirOferta = db.prepare(
-    `INSERT INTO ofertas (fornecedor_id, nome, categoria, unidade, preco_centavos, estoque)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO ofertas (fornecedor_id, nome, marca, categoria, unidade, preco_centavos, estoque)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
   )
   for (const o of OFERTAS) {
-    escrever(inserirOferta, [o.fornecedorId, o.nome, o.categoria, o.unidade, o.precoCentavos, o.estoque])
+    escrever(inserirOferta, [o.fornecedorId, o.nome, o.marca, o.categoria, o.unidade, o.precoCentavos, o.estoque])
   }
 
   return { fornecedores: FORNECEDORES.length, usuarios: USUARIOS.length, ofertas: OFERTAS.length }

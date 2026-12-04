@@ -194,7 +194,7 @@ test('o arquivo de exemplo pode ser baixado', async ({ page }) => {
   const resposta = await page.request.get('/exemplo-ofertas.csv')
   expect(resposta.status()).toBe(200)
   expect(resposta.headers()['content-type']).toContain('csv')
-  expect(await resposta.text()).toMatch(/^nome;categoria;unidade;preco;estoque\r?\n/)
+  expect(await resposta.text()).toMatch(/^nome;marca;categoria;unidade;preco;estoque\r?\n/)
 })
 
 test('comprador e visitante veem a mensagem e o link para entrar; nada de formulário', async ({ page }) => {

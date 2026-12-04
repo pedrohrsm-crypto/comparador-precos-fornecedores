@@ -2,13 +2,21 @@
 // testes (banco em memória); o app passa `banco()`. SQL só com parâmetros `?`.
 import type { DatabaseSync } from 'node:sqlite'
 import type { OfertaBase } from '../comparacao/agrupar.ts'
+import { dicionarioDeMarcas, extrairMarca, normalizarMarca } from '../comparacao/marca.ts'
+import { colunasDaOferta, inteiro, listarMarcas, paraOfertaLida, texto, type LinhaSql, type OfertaLida } from './linha.ts'
 
-export type OfertaComFornecedor = OfertaBase & {
-  unidade: string
-  fornecedorNome: string
-  cidade: string
-  uf: string
-}
+export type OfertaComFornecedor = OfertaBase &
+  OfertaLida & {
+    /**
+     * Sem marca informada: a marca achada no nome pelas marcas do catálogo inteiro, já normalizada
+     * ("grao serrano"); `null` se não achou, se achou ambígua ou se a marca foi informada (então a
+     * comparação usa a informada). `marca` fica como o fornecedor deixou.
+     */
+    marcaDoNome: string | null
+    fornecedorNome: string
+    cidade: string
+    uf: string
+  }
 
 /** Filtros da consulta; todos opcionais e combinados com E. Preço em centavos, limites incluídos. */
 export type FiltrosOfertas = {
@@ -20,35 +28,16 @@ export type FiltrosOfertas = {
   uf?: string
 }
 
-const SELECT_OFERTAS = `
-  SELECT o.id, o.nome, o.categoria, o.unidade, o.preco_centavos, o.estoque, o.fornecedor_id,
+const selectOfertas = (db: DatabaseSync) => `
+  SELECT ${colunasDaOferta(db, 'o.')}, o.fornecedor_id,
          f.nome AS fornecedor_nome, f.cidade, f.uf
   FROM ofertas o
   JOIN fornecedores f ON f.id = o.fornecedor_id`
 
-function inteiro(linha: Record<string, unknown>, coluna: string): number {
-  const valor = linha[coluna]
-  const numero = typeof valor === 'bigint' ? Number(valor) : valor
-  if (typeof numero !== 'number' || !Number.isSafeInteger(numero)) {
-    throw new Error(`Coluna ${coluna} não é inteiro: ${String(valor)}`)
-  }
-  return numero
-}
-
-function texto(linha: Record<string, unknown>, coluna: string): string {
-  const valor = linha[coluna]
-  if (typeof valor !== 'string') throw new Error(`Coluna ${coluna} não é texto: ${String(valor)}`)
-  return valor
-}
-
-function paraOferta(linha: Record<string, unknown>): OfertaComFornecedor {
+function paraOferta(linha: LinhaSql): OfertaComFornecedor {
   return {
-    id: inteiro(linha, 'id'),
-    nome: texto(linha, 'nome'),
-    categoria: texto(linha, 'categoria'),
-    unidade: texto(linha, 'unidade'),
-    precoCentavos: inteiro(linha, 'preco_centavos'),
-    estoque: inteiro(linha, 'estoque'),
+    ...paraOfertaLida(linha),
+    marcaDoNome: null,
     fornecedorId: inteiro(linha, 'fornecedor_id'),
     fornecedorNome: texto(linha, 'fornecedor_nome'),
     cidade: texto(linha, 'cidade'),
@@ -56,7 +45,11 @@ function paraOferta(linha: Record<string, unknown>): OfertaComFornecedor {
   }
 }
 
-/** Ofertas com o fornecedor, em ordem de id. */
+/**
+ * Ofertas com o fornecedor, em ordem de id. Quem não informou a marca recebe em `marcaDoNome` a marca
+ * achada no nome pelas marcas do catálogo inteiro, não só das ofertas filtradas: com um filtro, a oferta de outra marca
+ * poderia ficar de fora do dicionário e a marca deixaria de barrar o agrupamento (decisão #14).
+ */
 export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): OfertaComFornecedor[] {
   const condicoes: string[] = []
   const parametros: (string | number)[] = []
@@ -84,8 +77,13 @@ export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): Ofer
     parametros.push(filtros.uf)
   }
   const onde = condicoes.length > 0 ? ` WHERE ${condicoes.join(' AND ')}` : ''
-  return db
-    .prepare(`${SELECT_OFERTAS}${onde} ORDER BY o.id`)
+  const ofertas = db
+    .prepare(`${selectOfertas(db)}${onde} ORDER BY o.id`)
     .all(...parametros)
     .map(paraOferta)
+  // "Informada" é a que sobra depois de normalizar: "-" ou "®" no banco contam como sem marca.
+  const semMarca = (o: OfertaComFornecedor) => normalizarMarca(o.marca) === null
+  if (!ofertas.some(semMarca)) return ofertas
+  const dicionario = dicionarioDeMarcas(listarMarcas(db))
+  return ofertas.map((o) => (semMarca(o) ? { ...o, marcaDoNome: extrairMarca(o.nome, dicionario) } : o))
 }
