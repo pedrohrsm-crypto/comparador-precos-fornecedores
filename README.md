@@ -4,13 +4,12 @@ Cada fornecedor escreve o nome do produto do seu jeito. Este comparador junta as
 mesmo escritas de formas diferentes, e mostra do menor para o maior preço. É um MVP de portfólio: Next.js,
 SQLite e nenhum serviço externo.
 
-**Demonstração:** <https://comparador-precos-fornecedores.vercel.app>. Os dados voltam ao início de tempos em tempos
-(o banco é semeado de novo quando o servidor reinicia), então o que você cadastrar lá pode sumir. Todos os dados são
-fictícios.
+**Demonstração:** <https://comparador-precos-fornecedores.vercel.app>, **somente leitura**: dá para entrar em um perfil,
+navegar, buscar, filtrar e comparar, mas favoritar, cadastrar, editar, excluir e importar são recusados com um aviso.
+Para testar tudo, [rode o projeto localmente](#como-rodar). Todos os dados são fictícios.
 
 > Todos os nomes de empresa, produto, pessoa e telefone são fictícios. Não há login real, pagamento nem dado
-> pessoal. Na demonstração publicada o banco fica em área temporária do servidor: o que for cadastrado lá
-> pode sumir a qualquer momento.
+> pessoal, e a demonstração publicada não grava nada de quem a visita.
 
 ![Demonstração: o comprador entra, busca "nebula", vê as grafias agrupadas com o menor preço, favorita e chama o fornecedor no WhatsApp](docs/img/demo.gif)
 
@@ -28,7 +27,7 @@ por produto, com todas as grafias, o menor preço, o estoque e um botão para fa
 
 - **Comparação agrupada.** Um cartão por produto, com as ofertas do menor para o maior preço, o selo "Menor preço"
   e a economia em relação ao maior preço com estoque. Ofertas sem estoque ficam no fim, marcadas.
-- **Busca e filtros** por texto (com sinônimos e erro de digitação), categoria, faixa de preço, UF do fornecedor e
+- **Busca e filtros** por texto (cada palavra casa com o começo de uma palavra do nome, com sinônimos), categoria, faixa de preço, UF do fornecedor e
   "só com estoque", mais três ordens. Tudo vai para o endereço da página, então o link pode ser compartilhado, e
   funciona até sem JavaScript.
 - **Favoritos** do comprador, com o preço e o estoque de agora.
@@ -88,6 +87,18 @@ existe ou está vazio, a primeira requisição aplica as migrations (`db/migrati
 4. Troque de perfil (**Trocar perfil**) e entre como **Bruno Almeida** (Distribuidora Horizonte). Em **Importar CSV**,
    baixe o arquivo de exemplo, envie e confira a pré-visualização.
 
+Os passos 3 e 4 gravam no banco (favoritar, importar), então na demonstração publicada eles mostram o aviso de
+somente leitura; rodando localmente, funcionam por inteiro.
+
+### Demonstração somente leitura
+
+Com `DEMO_SOMENTE_LEITURA=1`, ou na Vercel (que define `VERCEL=1`), o app recusa toda escrita do domínio: favoritar e
+remover favorito, criar, editar e excluir oferta, e confirmar a importação de CSV. A pessoa vê a mensagem "Esta é uma
+demonstração somente leitura…" e uma faixa no topo da página; a pré-visualização do CSV e a escolha do perfil
+continuam funcionando, porque não gravam no banco. Localmente o modo fica desligado, e tudo grava. A regra mora em
+`src/lib/demo.ts` e a guarda fica nas funções que escrevem (`favoritos.ts` e `ofertas/escrita.ts`), não nas telas;
+a migration e o seed de inicialização gravam por outro caminho e continuam valendo.
+
 ### Perfis de demonstração
 
 Não há login: o perfil escolhido em `/entrar` fica num cookie `perfil` (`httpOnly`, `sameSite=lax`). Um valor
@@ -108,7 +119,7 @@ Rode um de cada vez; a saída do lint tem de vir vazia.
 | `npm run lint` | ESLint, com zero avisos |
 | `npm run typecheck` | `tsc --noEmit`, TypeScript estrito |
 | `npm test` | Vitest: regras puras e integração com banco em memória |
-| `npm run e2e` | Playwright em 1280 px e 360 px; recria `data/e2e.db`, faz o build e sobe `next start` na porta 3100 |
+| `npm run e2e` | Playwright em 1280 px e 360 px; recria `data/e2e.db`, faz o build e sobe `next start` na porta 3100. Um segundo servidor, na 3101 e com `DEMO_SOMENTE_LEITURA=1`, atende o projeto da demonstração somente leitura |
 
 Outros: `npm run build` e `npm start` (produção) e `npm run capturas`, que refaz as imagens deste README em
 `docs/img/` sobre um banco recém-semeado.
@@ -215,9 +226,10 @@ abaixo foi conferido no código desta versão.
   ofertas sem marca. A ambiguidade entre duas marcas do mesmo tamanho é tratada; a palavra sozinha, não.
 - **Separa quando devia agrupar:**
   - a **ordem do bloco** conta: `20x30x40` ≠ `40x30x20`;
-  - nomes com **4 ou mais blocos** `AxBxC` só agrupam se os blocos forem escritos igual (mesma unidade, mesmos números).
-    Até 3 blocos, o código casa um bloco com outro mesmo com a unidade escrita de jeitos diferentes (`LIMITE_BLOCOS_FLEXIVEIS`);
-    acima disso o emparelhamento ficaria caro para um nome digitado à vontade, e na dúvida o código separa;
+  - nomes com **4 ou mais blocos** `AxBxC`: as duas ofertas têm de ter o mesmo número de blocos e a mesma lista de
+    blocos escritos (mesmos números e mesma unidade, em qualquer ordem da lista); na dúvida o código separa. Até 3
+    blocos, o código casa um bloco com o outro mesmo com a unidade escrita de jeitos diferentes
+    (`LIMITE_BLOCOS_FLEXIVEIS` = 3), porque o emparelhamento ficaria caro para um nome digitado à vontade;
   - `Smartphone Nebula X10 128GB` × `Smartphone Nebula X10 128GB 4GB RAM` não agrupam, porque a capacidade e a RAM
     caem na mesma dimensão (`gb`) e o nome com duas medidas não coincide com o de uma.
 - **Custo:** a compatibilidade é calculada por par de nomes distintos, O(n²) por categoria. É folgado para um
@@ -228,12 +240,12 @@ abaixo foi conferido no código desta versão.
 
 | Suíte | O que cobre |
 |---|---|
-| Vitest, `tests/` | Dinheiro e leitura de preço; guardas de acesso; migrations, restrições do esquema e seed num banco em memória; normalização e agrupamento (com o gabarito do seed como oráculo independente e um caso adversarial de desempenho); a regra da marca e o schema antigo; parser de CSV; validação e escrita de ofertas (o fornecedor A não altera a oferta do B); busca, filtros e ordenação; favoritos; mensagem e link do WhatsApp; este README (links e imagens existem, nada proibido no texto); o canário da guarda de lint |
-| Playwright, `e2e/` | Cada jornada em 1280 px e em 360 px: perfis e cookie adulterado; painel do fornecedor, importação de CSV e erros de formulário; comparação e agrupamento do seed; busca, filtros, favoritos e WhatsApp (inclusive com JavaScript desligado e a 257 px, que é 360 px com a letra a 140%); ausência de rolagem horizontal |
+| Vitest, `tests/` | Dinheiro e leitura de preço; guardas de acesso; migrations, restrições do esquema e seed num banco em memória; normalização e agrupamento (com o gabarito do seed como oráculo independente e um caso adversarial de desempenho); a regra da marca e o schema antigo; parser de CSV; validação e escrita de ofertas (o fornecedor A não altera a oferta do B); busca, filtros e ordenação; favoritos; o modo somente leitura (cada escrita barrada com o modo ligado e liberada com ele desligado); mensagem e link do WhatsApp; este README (links e imagens existem, nada proibido no texto); o canário da guarda de lint |
+| Playwright, `e2e/` | Cada jornada em 1280 px e em 360 px: perfis e cookie adulterado; painel do fornecedor, importação de CSV e erros de formulário; comparação e agrupamento do seed; busca, filtros, favoritos e WhatsApp (inclusive com JavaScript desligado e a 257 px, que é 360 px com a letra a 140%); ausência de rolagem horizontal. Um projeto à parte, `demo-somente-leitura`, roda contra um servidor com `DEMO_SOMENTE_LEITURA=1` e confere a faixa, a mensagem e que nada foi gravado |
 
-Números medidos em 04-12-2026, no commit `76eb7fb` (depois dele mudaram só o texto do README e o nome de um teste dele, sem alterar a contagem), Node 24, cada portão rodado separado: **306 testes unitários**
-em 19 arquivos e **64 testes e2e** (32 cenários × 2 tamanhos de tela). `lint` com saída vazia e
-`typecheck` com código 0.
+Números medidos em 04-12-2026, no commit `5a8f223` (o commit seguinte só muda este README), Node 24, cada portão
+rodado separado: **319 testes unitários** em 20 arquivos e **69 testes e2e** (32 cenários × 2 tamanhos de tela, mais 5
+da demonstração somente leitura). `lint` com saída vazia e `typecheck` com código 0.
 
 ## O que ficaria para a versão completa
 
@@ -252,6 +264,6 @@ em 19 arquivos e **64 testes e2e** (32 cenários × 2 tamanhos de tela). `lint` 
 
 ## Aviso
 
-Este é um projeto de demonstração. Empresas, pessoas, produtos, preços, marcas e telefones são inventados e não
+Este é um projeto de demonstração, e a versão publicada só lê. Empresas, pessoas, produtos, preços, marcas e telefones são inventados e não
 correspondem a nenhuma pessoa ou empresa real. Os telefones usam um DDD (`00`) que nenhuma operadora usa, para que
 o botão do WhatsApp nunca chegue a alguém.
