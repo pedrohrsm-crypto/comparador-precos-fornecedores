@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useRef, useState } from 'react'
 import { formatarCentavos } from '@/lib/dinheiro'
-import { erroDeTamanho, LIMITE_LINHAS } from '@/lib/csv/ofertas'
+import { CABECALHO_COM_MARCA, erroDeTamanho, LIMITE_LINHAS } from '@/lib/csv/ofertas'
 import estilos from '../fornecedor.module.css'
 import { importarCsv } from './acoes'
 import { ESTADO_INICIAL } from './estado'
@@ -59,7 +59,7 @@ export function ImportarCsv() {
             aria-invalid={erroDoArquivo ? true : undefined}
           />
           <p id="dica-arquivo" className={estilos.dica}>
-            Até 1 MB e {LIMITE_LINHAS.toLocaleString('pt-BR')} linhas. Cabeçalho: <code>nome;categoria;unidade;preco;estoque</code>.
+            Até 1 MB e {LIMITE_LINHAS.toLocaleString('pt-BR')} linhas. Cabeçalho: <code>{CABECALHO_COM_MARCA}</code> (a coluna marca é opcional).
             Aceita <code>;</code> ou <code>,</code> como separador e preço <code>12,90</code> ou <code>12.90</code>.
           </p>
           {erroDoArquivo && <p className={estilos.erro}>{erroDoArquivo}</p>}
