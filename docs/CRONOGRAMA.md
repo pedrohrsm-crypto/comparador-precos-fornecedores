@@ -11,10 +11,10 @@
 | Etapa | Data prevista | Data real | Desvio e motivo |
 |---|---|---|---|
 | Base do repositório (M0) | 2026-12-03 | 2026-12-03 | |
-| Frente 1 — fundação (M1) | 2026-12-05 | 2026-12-03 | |
-| Frentes 2 e 3 — painel do fornecedor e comparação | 2026-12-09 | 2026-12-04 | |
-| Frente 4 — busca, filtros, favoritos e WhatsApp (M2) | 2026-12-11 | 2026-12-04 | |
-| Frente 5 — README, prints, GIF e demo | 2026-12-15 | 2026-12-04 | |
+| Frente 1 — fundação (M1) | 2026-12-05 | 2026-12-03 | antecipada: as frentes levaram de 14 min a ~1 h de sessão cada (`get_session`), contra a estimativa de 3 a 5 h dos briefs |
+| Frentes 2 e 3 — painel do fornecedor e comparação | 2026-12-09 | 2026-12-04 | antecipada: as frentes levaram de 14 min a ~1 h de sessão cada (`get_session`), contra a estimativa de 3 a 5 h dos briefs |
+| Frente 4 — busca, filtros, favoritos e WhatsApp (M2) | 2026-12-11 | 2026-12-04 | antecipada: as frentes levaram de 14 min a ~1 h de sessão cada (`get_session`), contra a estimativa de 3 a 5 h dos briefs |
+| Frente 5 — README, prints, GIF e demo | 2026-12-15 | 2026-12-04 | antecipada: as frentes levaram de 14 min a ~1 h de sessão cada (`get_session`), contra a estimativa de 3 a 5 h dos briefs |
 | MVP pronto (M3) | 2026-12-17 | 2026-12-04 | 13 dias antes; frente extra "marca" (#15) entrou pela decisão #14 |
 
 ## 3. Premissas do calendário
@@ -24,4 +24,4 @@
 
 ## 4. Na retro
 - [x] Coluna "Data real" preenchida
-- [ ] Desvios de mais de 20% explicados
+- [x] Desvios de mais de 20% explicados

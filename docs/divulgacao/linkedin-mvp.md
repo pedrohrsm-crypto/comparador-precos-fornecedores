@@ -22,7 +22,7 @@ O que mais me ensinou foi testar o que pode dar errado, não só o que deve dar 
 
 Stack: Next.js + TypeScript, SQLite pelo módulo nativo do Node (sem dependência binária), Vitest, Playwright e GitHub Actions.
 
-🔗 Demo (dados fictícios): https://comparador-precos-fornecedores.vercel.app
+🔗 Demo somente leitura (dados fictícios): https://comparador-precos-fornecedores.vercel.app
 💻 Código: https://github.com/pedrohrsm-crypto/comparador-precos-fornecedores
 
 #portfolio #nextjs #typescript #desenvolvimentoweb
@@ -32,6 +32,6 @@ Stack: Next.js + TypeScript, SQLite pelo módulo nativo do Node (sem dependênci
 ## Fontes dos números
 | Número | Fonte |
 |---|---|
-| 75,9 s → 0,2 ms (2 nomes de 57 caracteres) | revisões do PR #17 (rodadas 1 e 2, 2026-12-04), sonda do `pm-revisor` |
+| 75,9 s → 0,2 ms (2 nomes de 57 caracteres) | sonda do `pm-revisor` nas revisões do PR #17: 75,9 s em 94705e3 (rodada 1) e 0,2 ms em 8337429 (rodada 2, versão final). Os 0,3 ms da lição 2 do relatório são do código antes da frente (c8afd1c). |
 | Zero grupos com marcas misturadas | revisão do PR #17 @ 8337429: 0 mistos em 48 grupos (seed + CSV de exemplo) |
 | Casos negativos | `tests/` da comparação (PR #10) e issue #2 |
