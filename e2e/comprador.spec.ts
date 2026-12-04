@@ -115,10 +115,20 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await semFavoritos(page)
     await page.goto('/comparar?q=nebula')
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
+    // `aria-pressed` diz ao leitor de tela o estado do botão, além do texto.
+    await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
     await linha.getByRole('button', { name: /^Favoritar/ }).click()
-    await expect(linha.getByRole('button', { name: /^Favoritada/ })).toBeVisible()
+    await expect(linha.getByRole('button', { name: /^Favoritada/, pressed: true })).toBeVisible()
     await linha.getByRole('button', { name: /^Favoritada/ }).click()
-    await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/ })).toBeVisible()
+    await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
+  })
+
+  test('visitante: o link "Entre como comprador para favoritar" tem alvo de toque de 44 px', async ({ page }) => {
+    await page.goto('/comparar?q=nebula')
+    const link = page.getByRole('link', { name: 'Entre como comprador para favoritar' }).first()
+    await expect(link).toBeVisible()
+    const caixa = (await link.boundingBox())!
+    expect(caixa.height, 'altura do alvo, em px de CSS').toBeGreaterThanOrEqual(44)
   })
 
   test('sem JavaScript, a busca e o favoritar funcionam (formulário comum)', async ({ browser }) => {

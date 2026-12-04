@@ -28,7 +28,7 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
     <div className={estilos.acoes}>
       {contexto.podeFavoritar ? (
         <form action={alternarFavoritoAcao.bind(null, oferta.id)}>
-          <button type="submit" className="botao botao-secundario">
+          <button type="submit" className="botao botao-secundario" aria-pressed={somenteRemover ? undefined : favorita}>
             {favorita ? (somenteRemover ? 'Remover' : 'Favoritada') : 'Favoritar'}
             <span className={estilos.visualmenteOculto}>
               {favorita && !somenteRemover ? ' (clique para remover dos favoritos)' : ''}: {quem}
