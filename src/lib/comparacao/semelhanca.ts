@@ -1,15 +1,6 @@
 // Semelhança entre dois nomes já normalizados. Módulo puro.
 import type { Especificacao } from './normalizar.ts'
 
-/** Coeficiente de Dice entre dois conjuntos: 2·|A∩B| / (|A|+|B|), de 0 a 1. Dois vazios não são parecidos: 0. */
-export function dice<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): number {
-  if (a.size === 0 && b.size === 0) return 0
-  let comuns = 0
-  const [menor, maior] = a.size <= b.size ? [a, b] : [b, a]
-  for (const item of menor) if (maior.has(item)) comuns++
-  return (2 * comuns) / (a.size + b.size)
-}
-
 /** Trigramas de caracteres de cada termo, com borda ("nebula" → " ne", "neb", …, "la "). */
 export function trigramas(listaDeTermos: readonly string[]): Set<string> {
   const saida = new Set<string>()
@@ -20,48 +11,100 @@ export function trigramas(listaDeTermos: readonly string[]): Set<string> {
   return saida
 }
 
-/** O que a semelhança precisa de cada nome; calculado uma vez por oferta. */
-export type Assinatura = {
-  termos: ReadonlySet<string>
-  trigramas: ReadonlySet<string>
-  /** O que precisa coincidir (ver `especificacao`). */
-  especificacao: Especificacao
-}
-
 /** Peso dos termos inteiros na nota; o resto vem dos trigramas (que toleram erro de digitação). */
 export const PESO_TERMOS = 0.5
 
-/** Nota de 0 a 1: média ponderada do Dice dos termos e do Dice dos trigramas. */
-export function nota(a: Assinatura, b: Assinatura): number {
-  return PESO_TERMOS * dice(a.termos, b.termos) + (1 - PESO_TERMOS) * dice(a.trigramas, b.trigramas)
+/** Um bloco AxBxC: em milímetros, ou sem unidade (os números como foram escritos). */
+type Bloco = { emMm: boolean; valores: readonly number[] }
+
+/**
+ * A especificação na forma que a regra dura consulta, calculada uma vez por nome (e não a cada par):
+ * medidas por dimensão, blocos AxBxC, quantidade, qualificadores e atributos por família.
+ */
+export type Perfil = {
+  /** A especificação inteira como texto: perfis com a mesma chave são compatíveis sem mais conta. */
+  chave: string
+  /** Dimensão → valores em ordem, com repetição ("gb" → "128 256"). Sem os blocos AxBxC. */
+  medidas: ReadonlyMap<string, string>
+  /** Blocos AxBxC, em ordem. */
+  blocos: readonly Bloco[]
+  /** Todas as dimensões presentes, inclusive `dimensoes` se houver bloco. */
+  dimensoes: ReadonlySet<string>
+  quantidades: string
+  qualificadores: string
+  atributos: ReadonlyMap<string, ReadonlySet<string>>
 }
 
-/** Medidas por dimensão: `dimensão → valores em ordem, com repetição` ("gb" → "128 256"). */
-function porDimensao(medidas: readonly string[]): Map<string, string> {
+const numero = (texto: string) => Number(texto.replace(',', '.'))
+
+export function perfil(e: Especificacao): Perfil {
   const listas = new Map<string, string[]>()
-  for (const medida of medidas) {
+  const blocos: Bloco[] = []
+  for (const medida of e.medidas) {
     const separador = medida.indexOf(':')
     const dimensao = medida.slice(0, separador)
+    const valor = medida.slice(separador + 1)
+    if (dimensao === 'dimensoes') {
+      const [unidade, numeros = ''] = valor.split(':')
+      blocos.push({ emMm: unidade === 'mm', valores: numeros.split('x').map(numero) })
+      continue
+    }
     const lista = listas.get(dimensao) ?? []
-    lista.push(medida.slice(separador + 1))
+    lista.push(valor)
     listas.set(dimensao, lista)
   }
-  return new Map([...listas].map(([dimensao, valores]) => [dimensao, valores.sort().join(' ')]))
-}
+  const medidas = new Map([...listas].map(([dimensao, valores]) => [dimensao, valores.sort().join(' ')]))
+  const dimensoes = new Set(medidas.keys())
+  if (blocos.length > 0) dimensoes.add('dimensoes')
 
-function familias(atributos: readonly string[]): Map<string, Set<string>> {
-  const mapa = new Map<string, Set<string>>()
-  for (const atributo of atributos) {
+  const atributos = new Map<string, Set<string>>()
+  for (const atributo of e.atributos) {
     const [familia, valor] = atributo.split(':') as [string, string]
-    const valores = mapa.get(familia) ?? new Set<string>()
+    const valores = atributos.get(familia) ?? new Set<string>()
     valores.add(valor)
-    mapa.set(familia, valores)
+    atributos.set(familia, valores)
   }
-  return mapa
+  return {
+    chave: [e.medidas, e.quantidades, e.qualificadores, e.atributos].map((l) => l.join(' ')).join('|'),
+    medidas,
+    blocos,
+    dimensoes,
+    quantidades: e.quantidades.join(' '),
+    qualificadores: e.qualificadores.join(' '),
+    atributos,
+  }
 }
 
-const contem = <T>(maior: ReadonlySet<T> | ReadonlyMap<T, unknown>, menor: Iterable<T>) => {
+const contem = <T>(maior: ReadonlySet<T>, menor: Iterable<T>) => {
   for (const item of menor) if (!maior.has(item)) return false
+  return true
+}
+
+/** Fatores de mm, cm e m para milímetros: a unidade que um bloco sem unidade pode ter omitido. */
+const FATORES_PARA_MM = [1, 10, 1000] as const
+const iguais = (x: number, y: number) => Math.round(x * 1e6) === Math.round(y * 1e6)
+
+/**
+ * Mesmo bloco? Dois em mm: os mesmos milímetros (`30x20x15 cm` = `300x200x150 mm`; × `30x20x15 mm`, não).
+ * Dois sem unidade: os mesmos números. Um sem unidade e um em mm: sim, se o sem unidade, lido em mm, cm
+ * ou m, der os mesmos milímetros (a unidade omitida, decisão #13). A ordem escrita conta.
+ */
+function mesmoBloco(a: Bloco, b: Bloco): boolean {
+  if (a.valores.length !== b.valores.length) return false
+  if (a.emMm === b.emMm) return a.valores.every((v, i) => iguais(v, b.valores[i]!))
+  const [semUnidade, emMm] = a.emMm ? [b, a] : [a, b]
+  return FATORES_PARA_MM.some((fator) => semUnidade.valores.every((v, i) => iguais(v * fator, emMm.valores[i]!)))
+}
+
+/** Os dois multiconjuntos de blocos se correspondem um a um (casamento guloso; na dúvida, separa). */
+function blocosCompativeis(a: readonly Bloco[], b: readonly Bloco[]): boolean {
+  if (a.length !== b.length) return false
+  const usados = new Set<number>()
+  for (const bloco of a) {
+    const k = b.findIndex((outro, i) => !usados.has(i) && mesmoBloco(bloco, outro))
+    if (k === -1) return false
+    usados.add(k)
+  }
   return true
 }
 
@@ -69,27 +112,55 @@ const contem = <T>(maior: ReadonlySet<T> | ReadonlyMap<T, unknown>, menor: Itera
  * Regra dura (issue #2, decisão #13): dois nomes só podem ser o mesmo produto se
  * 1. em toda dimensão presente nos dois (gb, ml, g, mm, w, v, dimensoes, n…), os valores forem
  *    iguais, com repetição: 128GB × 256GB, X10 × X11, 110V × 220V, 500 ml × 1 L, 2 m × 1,5 m,
- *    20x20x20 × 20x30x40 → não. Número sem unidade (`n`) é outra dimensão: não cobre medida;
+ *    20x20x20 × 20x30x40, 30x20x15 cm × 30x20x15 mm → não. Número sem unidade (`n`) é outra
+ *    dimensão: não cobre medida;
  * 2. só um dos lados omitir dimensões (regra "contida"): "Pendrive 32GB" × "Pendrive 32GB USB 3.0"
  *    → sim; cada lado com uma dimensão que o outro não tem → não;
  * 3. a quantidade da embalagem for a mesma, sem omissão ("500ml" × "500ml cx 12" → não);
  * 4. os qualificadores forem os mesmos, sem omissão ("X10" × "X10 Pro", "AA" × "AAA" → não);
  * 5. nenhum atributo da mesma família divergir (azul × preto, P × G, neutro × limão → não).
+ * A marca, que não vem do nome, é conferida à parte (`marca.ts`).
  */
-export function especificacoesCompativeis(a: Especificacao, b: Especificacao): boolean {
-  const medidasA = porDimensao(a.medidas)
-  const medidasB = porDimensao(b.medidas)
-  for (const [dimensao, valores] of medidasA) {
-    const deB = medidasB.get(dimensao)
+export function perfisCompativeis(a: Perfil, b: Perfil): boolean {
+  if (a.chave === b.chave) return true
+  if (a.quantidades !== b.quantidades || a.qualificadores !== b.qualificadores) return false
+  for (const [dimensao, valores] of a.medidas) {
+    const deB = b.medidas.get(dimensao)
     if (deB !== undefined && deB !== valores) return false
   }
-  if (!contem(medidasA, medidasB.keys()) && !contem(medidasB, medidasA.keys())) return false
-  if (a.quantidades.join(' ') !== b.quantidades.join(' ')) return false
-  if (a.qualificadores.join(' ') !== b.qualificadores.join(' ')) return false
-  const deB = familias(b.atributos)
-  for (const [familia, valoresA] of familias(a.atributos)) {
-    const valoresB = deB.get(familia)
+  if (a.blocos.length > 0 && b.blocos.length > 0 && !blocosCompativeis(a.blocos, b.blocos)) return false
+  if (!contem(a.dimensoes, b.dimensoes) && !contem(b.dimensoes, a.dimensoes)) return false
+  for (const [familia, valoresA] of a.atributos) {
+    const valoresB = b.atributos.get(familia)
     if (valoresB && (valoresA.size !== valoresB.size || !contem(valoresB, valoresA))) return false
   }
   return true
+}
+
+/** A regra dura a partir das especificações (para quem não guarda o perfil). */
+export function especificacoesCompativeis(a: Especificacao, b: Especificacao): boolean {
+  return perfisCompativeis(perfil(a), perfil(b))
+}
+
+/**
+ * Coeficiente de Dice, 2·|A∩B| / (|A|+|B|), de 0 a 1, entre duas listas de inteiros ordenadas e sem
+ * repetição (os termos e trigramas já numerados): sem consulta a tabela de hash a cada par.
+ * Dois vazios não são parecidos: 0.
+ */
+export function diceOrdenado(a: Int32Array, b: Int32Array): number {
+  if (a.length === 0 && b.length === 0) return 0
+  let comuns = 0
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    const x = a[i]!
+    const y = b[j]!
+    if (x === y) {
+      comuns++
+      i++
+      j++
+    } else if (x < y) i++
+    else j++
+  }
+  return (2 * comuns) / (a.length + b.length)
 }

@@ -133,6 +133,8 @@ const EXPRESSOES: readonly (readonly [RegExp, string])[] = [
 const STOPWORDS: ReadonlySet<string> = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'para', 'c', 'e', 'x', 'a', 'o'])
 
 const NUMERO = /^\d+(?:,\d+)?$/
+/** Bloco de medidas sem unidade colada: "30x20x15", "1,3x100". */
+const BLOCO_PURO = /^\d+(?:,\d+)?(?:x\d+(?:,\d+)?)+$/
 
 // Número de embalagem: "cx 12", "caixa c/50", "pct 25", "c/ 100", "kit 3" → "12un", "50un"…, desde que o
 // número não seja medida ("pacote 5 kg") nem já tenha unidade de contagem ("cx 12 un", "c/ 12 peças").
@@ -199,6 +201,14 @@ export function termos(nome: string): string[] {
       }
       continue
     }
+    // Bloco de medidas seguido da unidade de comprimento: "30x20x15 cm" → "30x20x15cm" e
+    // "1,3x100 m" → "1,3x100m". Sem isto a unidade se perdia e o "m" que sobrava virava o tamanho M.
+    const unidadeDoBloco = proximo === undefined ? undefined : UNIDADES.get(proximo)
+    if (BLOCO_PURO.test(atual) && unidadeDoBloco !== undefined && BASE.get(unidadeDoBloco)?.[0] === 'mm') {
+      saida.push(atual + unidadeDoBloco)
+      i++
+      continue
+    }
     const colado = /^(\d+(?:,\d+)?)([a-z]+)$/.exec(atual)
     if (colado) {
       const unidade = UNIDADES.get(colado[2]!)
@@ -221,7 +231,8 @@ export function normalizar(nome: string): string {
  * Todas as listas são multiconjuntos ordenados: a repetição conta ("20x20x20" não é "20x30x40").
  * - `medidas`: `dimensão:valor`. Com unidade, o valor vai para a unidade-base da dimensão
  *   ("1 L" → `ml:1000`, "1TB" → `gb:1000`, "32MB" → `gb:0,032`). Um bloco AxBxC é uma medida só,
- *   na ordem escrita ("30x20x15 cm" → `dimensoes:30x20x15`). Um número sem unidade fica na dimensão
+ *   na ordem escrita, em milímetros se tiver unidade ("30x20x15 cm" → `dimensoes:mm:300x200x150`;
+ *   "30x20x15" → `dimensoes:?:30x20x15`). Um número sem unidade fica na dimensão
  *   `n` ("X10" → `n:10`, "tipo 1" → `n:1`) e nunca cobre uma medida com unidade.
  * - `quantidades`: números de contagem da embalagem ("cx 12", "500 folhas", "12 peças", "12 rolos").
  * - `atributos`: `familia:valor` dos atributos que distinguem variantes ("cor:azul", "tamanho:p").
@@ -239,7 +250,7 @@ function naBase(numero: string, fator: number): string {
   return numeroCanonico(String(valor).replace('.', ','))
 }
 
-const BLOCO = /^(\d+(?:,\d+)?(?:x\d+(?:,\d+)?)+)[a-z]*$/
+const BLOCO = /^(\d+(?:,\d+)?(?:x\d+(?:,\d+)?)+)([a-z]*)$/
 
 /** Especificação a partir dos termos normalizados. Listas ordenadas, com repetição. */
 export function especificacao(listaDeTermos: readonly string[]): Especificacao {
@@ -260,7 +271,16 @@ export function especificacao(listaDeTermos: readonly string[]): Especificacao {
     if (!/\d/.test(termo)) continue
     const bloco = BLOCO.exec(termo)
     if (bloco) {
-      medidas.push(`dimensoes:${bloco[1]!.split('x').map(numeroCanonico).join('x')}`)
+      // Com unidade de comprimento, em milímetros ("30x20x15 cm" → `dimensoes:mm:300x200x150`); sem
+      // unidade, os números como foram escritos (`dimensoes:?:30x20x15`), que `semelhanca.ts` compara
+      // com o bloco em milímetros admitindo mm, cm ou m (a unidade omitida).
+      const base = BASE.get(bloco[2]!)
+      const valores = bloco[1]!.split('x')
+      medidas.push(
+        base !== undefined && base[0] === 'mm'
+          ? `dimensoes:mm:${valores.map((v) => naBase(v, base[1])).join('x')}`
+          : `dimensoes:?:${valores.map(numeroCanonico).join('x')}`,
+      )
       continue
     }
     const comUnidade = /^(\d+(?:,\d+)?)([a-z]+)$/.exec(termo)
