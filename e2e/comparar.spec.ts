@@ -98,6 +98,13 @@ test('comprador com perfil vê a mesma comparação', async ({ page }) => {
   await page.getByRole('button', { name: /Entrar como Marina Teixeira/ }).click()
   await expect(page).toHaveURL(/\/comparar$/)
   await expect(grupoCom(page, 'NEBULA X-10 128GB PRETO')).toHaveCount(1)
-  const quantos = new Set(OFERTAS.map((o) => o.produto)).size
-  await expect(page.getByTestId('grupo')).toHaveCount(quantos)
+  // O banco do e2e é compartilhado com a frente do fornecedor, que cria e importa ofertas em paralelo:
+  // não conte os grupos da página; confira que cada produto do seed tem todas as grafias num grupo só.
+  for (const produto of new Set(OFERTAS.map((o) => o.produto))) {
+    const nomes = doProduto(produto).map((o) => o.nome)
+    const grupo = grupoCom(page, nomes[0]!)
+    await expect(grupo, produto).toHaveCount(1)
+    const noGrupo = (await grupo.getByTestId('nome-oferta').allTextContents()).map((n) => n.trim())
+    expect(noGrupo, produto).toEqual(expect.arrayContaining(nomes))
+  }
 })
