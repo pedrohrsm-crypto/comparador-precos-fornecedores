@@ -1,7 +1,7 @@
 # Board — comparador-precos-fornecedores
 
 > Único escritor: o PM. Atualizado em 2026-12-04. Sprint atual: **2026-S49** (milestone no GitHub).
-> WIP de execução: 2 (D5). Colunas do `docs/GESTAO.md` §2.
+> WIP de execução: 1 a partir de 2026-12-04 21h (orientação do Maestro, D5). Colunas do `docs/GESTAO.md` §2.
 
 | Frente | Issue | Coluna | Sessão | PR | Depende de |
 |---|---|---|---|---|---|
@@ -9,8 +9,8 @@
 | F2 · painel-fornecedor | #4 | Concluída (2026-12-04) | arquivada | #11 (merge af66b9a) | F1 ✓ |
 | F3 · comparacao | #5 | Concluída (2026-12-04, 3 rodadas de revisão) | arquivada | #10 (merge 7e9695c) | F1 ✓ |
 | F4 · comprador (busca, filtros, favoritos, WhatsApp) | #6 | Concluída (2026-12-04) | arquivada | #16 (merge c8afd1c) | F3 ✓ |
-| F6 · marca (regra dura por marca + endurecimento) | #15 | Execução (PR #17 devolvido em 2026-12-04: custo fatorial nos blocos AxBxC) | ativa | #17 | F3 ✓ |
-| F5 · readme-demo | #7 | Execução (capturas finais depois do #17) | ativa | — | F2 ✓, F4 ✓, F6 |
+| F6 · marca (regra dura por marca + endurecimento) | #15 | Concluída (2026-12-04, 2 rodadas de revisão) | arquivada | #17 (merge e7ae42a) | F3 ✓ |
+| F5 · readme-demo | #7 | Execução (finalizando capturas e GIF) | ativa | #18 | F2 ✓, F4 ✓, F6 ✓ |
 
 ## Opções (acabamento, sem frente ainda)
 - Unificar os tokens de sucesso e destaque no `globals.css` (#10 × #11 criaram pares escuros divergentes).
