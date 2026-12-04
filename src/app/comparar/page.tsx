@@ -1,18 +1,49 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { connection } from 'next/server'
 import { CartaoGrupo } from '@/components/comparacao/CartaoGrupo'
 import estilos from '@/components/comparacao/comparacao.module.css'
+import { podeFavoritar } from '@/lib/acesso'
+import { enderecoSemFiltros, filtrarGruposPorBusca, lerConsulta, ordenarGrupos, type ParametrosDaUrl } from '@/lib/busca'
 import { agrupar } from '@/lib/comparacao'
 import { banco } from '@/lib/db'
+import { idsFavoritos } from '@/lib/favoritos'
+import { lerWhatsapps, listarUfs } from '@/lib/fornecedores'
+import { listarCategorias } from '@/lib/ofertas/escrita'
 import { lerOfertas } from '@/lib/ofertas/leitura'
+import { usuarioAtual } from '@/lib/sessao'
+import { FormularioBusca } from './FormularioBusca'
+import busca from './busca.module.css'
 
 export const metadata: Metadata = { title: 'Comparar' }
 
+type Props = { searchParams: Promise<ParametrosDaUrl> }
+
+function contagem(produtos: number, ofertas: number): string {
+  const p = `${produtos} ${produtos === 1 ? 'produto encontrado' : 'produtos encontrados'}`
+  return `${p} · ${ofertas} ${ofertas === 1 ? 'oferta' : 'ofertas'}`
+}
+
 // Aberta a qualquer perfil, inclusive visitante sem cookie: comparar não exige escolher perfil.
-export default async function CompararPage() {
+export default async function CompararPage({ searchParams }: Props) {
   // O driver do banco é síncrono: sem isto a consulta rodaria no build (pré-renderização).
   await connection()
-  const grupos = agrupar(lerOfertas(banco()))
+  const consulta = lerConsulta(await searchParams)
+  const db = banco()
+  const usuario = await usuarioAtual()
+
+  const grupos = ordenarGrupos(
+    filtrarGruposPorBusca(agrupar(lerOfertas(db, consulta.filtros)), consulta.termosDaBusca),
+    consulta.entrada.ordem,
+  )
+  const totalDeOfertas = grupos.reduce((soma, grupo) => soma + grupo.ofertas.length, 0)
+  const contexto = {
+    podeFavoritar: podeFavoritar(usuario),
+    favoritos: usuario !== null && podeFavoritar(usuario) ? idsFavoritos(db, usuario.id) : new Set<number>(),
+    whatsapps: lerWhatsapps(db),
+  }
+  const filtrando = consulta.temFiltro || consulta.termosDaBusca.length > 0
+
   return (
     <section aria-labelledby="titulo-pagina">
       <h1 id="titulo-pagina">Comparar preços</h1>
@@ -20,13 +51,40 @@ export default async function CompararPage() {
         Cada cartão reúne as ofertas do mesmo produto, mesmo quando os fornecedores escrevem o nome de jeitos
         diferentes. A primeira linha é a mais barata; as ofertas sem estoque ficam no fim.
       </p>
+
+      <FormularioBusca consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
+
+      {consulta.avisos.length > 0 && (
+        <ul role="status" className={`aviso ${busca.avisos}`}>
+          {consulta.avisos.map((aviso) => (
+            <li key={aviso}>{aviso}</li>
+          ))}
+        </ul>
+      )}
+
+      <p role="status" className={busca.contagem} data-testid="contagem">
+        {grupos.length === 0 ? 'Nenhum produto encontrado.' : contagem(grupos.length, totalDeOfertas)}
+      </p>
+
       {grupos.length === 0 ? (
-        <p className="aviso">Nenhuma oferta publicada ainda.</p>
+        <p className="aviso">
+          {filtrando ? (
+            <>
+              Nenhuma oferta combina com a busca e os filtros.{' '}
+              <Link href={consulta.temFiltro ? enderecoSemFiltros(consulta.entrada) : '/comparar'}>
+                {consulta.temFiltro ? 'Limpar filtros' : 'Ver todos os produtos'}
+              </Link>
+              .
+            </>
+          ) : (
+            'Nenhuma oferta publicada ainda.'
+          )}
+        </p>
       ) : (
-        <ol className={estilos.lista} aria-label="Produtos, os com mais fornecedores primeiro">
+        <ol className={estilos.lista} aria-label="Produtos na ordem escolhida">
           {grupos.map((grupo) => (
             <li key={grupo.chave}>
-              <CartaoGrupo grupo={grupo} />
+              <CartaoGrupo grupo={grupo} contexto={contexto} />
             </li>
           ))}
         </ol>
