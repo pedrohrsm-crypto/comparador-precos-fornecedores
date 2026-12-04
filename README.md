@@ -48,7 +48,7 @@ por produto, com todas as grafias, o menor preço, o estoque e um botão para fa
 | ![Favoritos do comprador](docs/img/05-favoritos.png) | ![Painel do fornecedor](docs/img/06-painel-fornecedor.png) |
 | Favoritos | Painel do fornecedor |
 
-Importação de CSV, com uma linha de preço inválido que a pré-visualização recusa:
+Importação de CSV, com a coluna `marca` e uma linha de preço inválido que a pré-visualização recusa:
 
 ![Importação de CSV com a pré-visualização](docs/img/07-importar-csv.png)
 
@@ -173,7 +173,7 @@ Não usa IA nem biblioteca externa: é um módulo puro de TypeScript, determiní
    `smartphone`, `sem fio` → `semfio`, `preta` → `preto`) e as palavras vazias saem.
 2. **Especificação.** De cada nome o código extrai as **medidas** na unidade-base (`1 L` → `ml:1000`, `1TB` →
    `gb:1000`), a **quantidade da embalagem** (`cx 12`, `c/ 50`, `500 folhas`), os **qualificadores** (`pro`, `max`,
-   `mini`, `AA`…) e os **atributos** de variante (cor, tamanho, sabor). Um bloco `30x20x15 cm` é **uma** medida, em mm.
+   `mini`, `AA`…) e os **atributos** de variante (cor, tamanho, sabor). Um bloco `30x20x15 cm` é **uma** medida, guardada em mm (`300x200x150 mm` é o mesmo bloco).
    Um número sem unidade (`X10`) é uma dimensão própria, que nunca cobre uma medida com unidade.
 3. **Regra dura (risco nº 2 do projeto).** Antes de olhar a semelhança, duas ofertas só agrupam se forem
    compatíveis: em toda dimensão presente nos dois nomes, os valores precisam ser iguais (128GB × 256GB, X10 × X11,
@@ -213,6 +213,9 @@ abaixo foi conferido no código desta versão.
   ofertas sem marca. A ambiguidade entre duas marcas do mesmo tamanho é tratada; a palavra sozinha, não.
 - **Separa quando devia agrupar:**
   - a **ordem do bloco** conta: `20x30x40` ≠ `40x30x20`;
+  - nomes com **4 ou mais blocos** `AxBxC` só agrupam se os blocos forem escritos igual (mesma unidade, mesmos números).
+    Até 3 blocos, o código casa um bloco com outro mesmo com a unidade escrita de jeitos diferentes (`LIMITE_BLOCOS_FLEXIVEIS`);
+    acima disso o emparelhamento ficaria caro para um nome digitado à vontade, e na dúvida o código separa;
   - `Smartphone Nebula X10 128GB` × `Smartphone Nebula X10 128GB 4GB RAM` não agrupam, porque a capacidade e a RAM
     caem na mesma dimensão (`gb`) e o nome com duas medidas não coincide com o de uma.
 - **Custo:** a compatibilidade é calculada por par de nomes distintos, O(n²) por categoria. É folgado para um
