@@ -229,8 +229,8 @@ abaixo foi conferido no código desta versão.
 | Vitest, `tests/` | Dinheiro e leitura de preço; guardas de acesso; migrations, restrições do esquema e seed num banco em memória; normalização e agrupamento (com o gabarito do seed como oráculo independente e um caso adversarial de desempenho); a regra da marca e o schema antigo; parser de CSV; validação e escrita de ofertas (o fornecedor A não altera a oferta do B); busca, filtros e ordenação; favoritos; mensagem e link do WhatsApp; este README (links e imagens existem, nada proibido no texto); o canário da guarda de lint |
 | Playwright, `e2e/` | Cada jornada em 1280 px e em 360 px: perfis e cookie adulterado; painel do fornecedor, importação de CSV e erros de formulário; comparação e agrupamento do seed; busca, filtros, favoritos e WhatsApp (inclusive com JavaScript desligado e a 257 px, que é 360 px com a letra a 140%); ausência de rolagem horizontal |
 
-Números medidos em 04-12-2026, no commit `1d95ce2`, Node 24, cada portão rodado separado: **242 testes unitários**
-em 14 arquivos e **60 testes e2e** (30 cenários × 2 tamanhos de tela). `lint` com saída vazia e
+Números medidos em 04-12-2026, no commit `5b98631`, Node 24, cada portão rodado separado: **306 testes unitários**
+em 19 arquivos e **64 testes e2e** (32 cenários × 2 tamanhos de tela). `lint` com saída vazia e
 `typecheck` com código 0.
 
 ## O que ficaria para a versão completa
