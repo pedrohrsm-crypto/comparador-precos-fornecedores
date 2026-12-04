@@ -1,0 +1,184 @@
+.lista {
+  display: grid;
+  gap: var(--espaco-6);
+  margin: var(--espaco-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  overflow: hidden;
+}
+
+.cabecalho {
+  padding: var(--espaco-4);
+  background: var(--cor-superficie);
+  border-bottom: var(--borda-fina) solid var(--cor-borda);
+}
+
+.cabecalho h2 {
+  margin-bottom: var(--espaco-1);
+  overflow-wrap: anywhere;
+}
+
+.cabecalho p {
+  margin: 0;
+}
+
+.resumo {
+  margin-top: var(--espaco-2);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espaco-2) var(--espaco-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--borda-fina) solid var(--cor-borda);
+  overflow-wrap: anywhere;
+}
+
+.tabela th {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-suave);
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.fornecedor {
+  font-weight: 600;
+}
+
+.preco {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Menor preço: fundo, borda lateral, peso e selo com texto (o destaque não depende só da cor). */
+.linhaMenorPreco td {
+  background: var(--cor-destaque-fundo);
+}
+
+.linhaMenorPreco td:first-child {
+  box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+}
+
+.linhaMenorPreco .preco {
+  font-weight: 700;
+}
+
+.seloMenorPreco,
+.seloSemEstoque {
+  display: inline-block;
+  margin-left: var(--espaco-2);
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seloMenorPreco {
+  border: var(--borda-fina) solid var(--cor-destaque-borda);
+  color: var(--cor-destaque-texto);
+}
+
+.seloSemEstoque {
+  margin-left: 0;
+  background: var(--cor-aviso-fundo);
+  color: var(--cor-aviso-texto);
+}
+
+.linhaSemEstoque td {
+  color: var(--cor-texto-suave);
+}
+
+.visualmenteOculto {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  margin: -0.0625rem;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Abaixo de 40rem (640 px): cada oferta vira um cartão empilhado, com o rótulo de cada campo. */
+@media (max-width: 40rem) {
+  .tabela,
+  .tabela tbody,
+  .tabela tr,
+  .tabela td {
+    display: block;
+    width: 100%;
+  }
+
+  .cabecalhoTabela {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabela tr {
+    padding: var(--espaco-2) 0;
+    border-bottom: var(--borda-fina) solid var(--cor-borda);
+  }
+
+  .tabela tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tabela td {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+    gap: var(--espaco-2);
+    padding: var(--espaco-1) var(--espaco-4);
+    border-bottom: 0;
+    overflow-wrap: break-word;
+  }
+
+  .seloMenorPreco {
+    white-space: normal;
+  }
+
+  .tabela td::before {
+    /* O texto alternativo vazio tira o rótulo da árvore de acessibilidade: o leitor de tela já
+       associa a célula ao cabeçalho da coluna e não deve ler o rótulo duas vezes. */
+    content: attr(data-rotulo);
+    content: attr(data-rotulo) / '';
+    font-size: var(--tamanho-pequeno);
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+  }
+
+  .preco {
+    white-space: normal;
+  }
+
+  /* Empilhado, a borda lateral do destaque acompanha a oferta inteira (todas as células). */
+  .linhaMenorPreco td {
+    box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+  }
+}
+
+/* Muito estreito (360 px com zoom de 140% ≈ 16rem): rótulo em cima do valor, sem quebrar palavra. */
+@media (max-width: 22rem) {
+  .tabela td {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
