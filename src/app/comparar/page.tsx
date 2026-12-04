@@ -33,7 +33,7 @@ export default async function CompararPage({ searchParams }: Props) {
   const usuario = await usuarioAtual()
 
   const grupos = ordenarGrupos(
-    filtrarGruposPorBusca(agrupar(lerOfertas(db, consulta.filtros)), consulta.termosDaBusca),
+    filtrarGruposPorBusca(agrupar(lerOfertas(db, consulta.filtros)), consulta.busca),
     consulta.entrada.ordem,
   )
   const totalDeOfertas = grupos.reduce((soma, grupo) => soma + grupo.ofertas.length, 0)
@@ -42,7 +42,7 @@ export default async function CompararPage({ searchParams }: Props) {
     favoritos: usuario !== null && podeFavoritar(usuario) ? idsFavoritos(db, usuario.id) : new Set<number>(),
     whatsapps: lerWhatsapps(db),
   }
-  const filtrando = consulta.temFiltro || consulta.termosDaBusca.length > 0
+  const filtrando = consulta.temFiltro || consulta.busca.termos.length > 0
 
   return (
     <section aria-labelledby="titulo-pagina">
@@ -55,7 +55,7 @@ export default async function CompararPage({ searchParams }: Props) {
       <FormularioBusca consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
 
       {consulta.avisos.length > 0 && (
-        <ul role="status" className={`aviso ${busca.avisos}`}>
+        <ul className={`aviso ${busca.avisos}`}>
           {consulta.avisos.map((aviso) => (
             <li key={aviso}>{aviso}</li>
           ))}

@@ -86,7 +86,7 @@ describe('filtros combinados (lerOfertas)', () => {
 })
 
 describe('busca normalizada', () => {
-  const achados = (q: string) => filtrarGruposPorBusca(grupos, lerConsulta({ q }).termosDaBusca)
+  const achados = (q: string) => filtrarGruposPorBusca(grupos, lerConsulta({ q }).busca)
   const nomes = (q: string) => achados(q).flatMap((g) => g.ofertas.map((o) => o.nome))
 
   it('"nebula x10" acha as grafias com acento, hífen e maiúsculas', () => {
@@ -119,9 +119,15 @@ describe('busca normalizada', () => {
     expect(achados('   ')).toHaveLength(grupos.length)
   })
 
+  it('o começo de uma palavra que a normalização reescreve ("celu") também acha', () => {
+    expect(nomes('celu nebula')).toContain('Celular Nebula X10 128 GB - preto')
+    expect(nomes('celular nebula')).toContain('Smartphone Nébula X10 128GB Preto')
+    expect(achados('celu zzzz')).toEqual([])
+  })
+
   it('nomeCasaBusca exige todos os termos', () => {
-    expect(nomeCasaBusca(['nebula', 'x11'], 'Smartphone Nébula X10 128GB')).toBe(false)
-    expect(nomeCasaBusca(['nebula', 'x10'], 'Smartphone Nébula X10 128GB')).toBe(true)
+    expect(nomeCasaBusca(lerConsulta({ q: 'nebula x11' }).busca, 'Smartphone Nébula X10 128GB')).toBe(false)
+    expect(nomeCasaBusca(lerConsulta({ q: 'nebula x10' }).busca, 'Smartphone Nébula X10 128GB')).toBe(true)
   })
 })
 
@@ -137,7 +143,9 @@ describe('lerConsulta', () => {
   it('ignora o que é inválido e explica', () => {
     const c = lerConsulta({ min: 'abc', max: '-3', uf: 'XYZ', ordem: '__proto__', estoque: 'sim' })
     expect(c.filtros).toEqual({})
-    expect(c.temFiltro).toBe(false)
+    // Entrada inválida some do SQL, mas continua preenchida na URL: o "Limpar filtros" tem de aparecer.
+    expect(c.temFiltro).toBe(true)
+    expect(lerConsulta({ q: 'nebula' }).temFiltro).toBe(false)
     expect(c.entrada.ordem).toBe('fornecedores')
     expect(c.avisos).toHaveLength(3)
   })

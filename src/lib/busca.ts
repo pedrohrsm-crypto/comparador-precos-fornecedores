@@ -20,13 +20,16 @@ export type ParametrosDaUrl = { [chave: string]: string | string[] | undefined }
 /** O que a pessoa digitou, para repor nos campos do formulário. */
 export type Entrada = { q: string; categoria: string; min: string; max: string; uf: string; soComEstoque: boolean; ordem: Ordem }
 
+/** A busca em duas formas: termos normalizados (sinônimos trocados) e palavras cruas, só sem acento e em minúsculas. */
+export type Busca = { termos: string[]; palavras: string[] }
+
 export type Consulta = {
   entrada: Entrada
   /** Filtros que vão para o SQL (categoria, faixa de preço, estoque, UF). A busca por texto não entra aqui. */
   filtros: FiltrosOfertas
-  /** Termos normalizados da busca; vazio = sem busca. */
-  termosDaBusca: string[]
-  /** Há algum filtro (além da busca por texto) em uso? Decide se mostra "Limpar filtros". */
+  /** A busca por texto; vazia = sem busca. */
+  busca: Busca
+  /** Há algum filtro (além da busca por texto) preenchido na URL, mesmo inválido? Decide se mostra "Limpar filtros". */
   temFiltro: boolean
   /** Entradas recusadas ou incoerentes, para a tela explicar em vez de ignorar em silêncio. */
   avisos: string[]
@@ -72,27 +75,41 @@ export function lerConsulta(params: ParametrosDaUrl): Consulta {
   return {
     entrada: { q, categoria, min, max, uf, soComEstoque, ordem },
     filtros,
-    termosDaBusca: termos(q),
-    temFiltro: Object.keys(filtros).length > 0,
+    busca: { termos: termos(q), palavras: palavrasCruas(q) },
+    temFiltro: categoria !== '' || uf !== '' || min !== '' || max !== '' || soComEstoque,
     avisos,
   }
 }
 
+function palavrasCruas(texto: string): string[] {
+  return texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((palavra) => palavra !== '')
+}
+
 /**
- * O nome casa com a busca? Cada termo da busca precisa ser o começo de algum termo do nome, depois de
- * os dois passarem pela normalização da comparação ("celular nebula" acha "Smartphone Nébula X10";
- * "neb" acha "Nebula"). Busca sem termos casa com tudo.
+ * O nome casa com a busca? Dois caminhos, o primeiro que servir vale:
+ * 1. Normalizado: cada termo da busca é o começo de algum termo do nome, depois de os dois passarem pela
+ *    normalização da comparação ("celular nebula" acha "Smartphone Nébula X10", "neb" acha "Nebula").
+ * 2. Cru: cada palavra da busca é o começo de alguma palavra do nome, sem acento nem maiúsculas. Cobre o
+ *    que a normalização reescreve ("celu" não vira "smartphone", mas acha "Celular Nebula").
+ * Busca sem termos casa com tudo.
  */
-export function nomeCasaBusca(termosDaBusca: readonly string[], nome: string): boolean {
-  if (termosDaBusca.length === 0) return true
+export function nomeCasaBusca(busca: Busca, nome: string): boolean {
+  if (busca.termos.length === 0) return true
   const doNome = termos(nome)
-  return termosDaBusca.every((busca) => doNome.some((termo) => termo.startsWith(busca)))
+  if (busca.termos.every((termo) => doNome.some((candidato) => candidato.startsWith(termo)))) return true
+  const palavrasDoNome = palavrasCruas(nome)
+  return busca.palavras.length > 0 && busca.palavras.every((palavra) => palavrasDoNome.some((candidata) => candidata.startsWith(palavra)))
 }
 
 /** Mantém os grupos em que alguma oferta casa com a busca. O grupo continua inteiro (todas as ofertas dele). */
-export function filtrarGruposPorBusca<T extends OfertaBase>(grupos: readonly Grupo<T>[], termosDaBusca: readonly string[]): Grupo<T>[] {
-  if (termosDaBusca.length === 0) return [...grupos]
-  return grupos.filter((grupo) => grupo.ofertas.some((oferta) => nomeCasaBusca(termosDaBusca, oferta.nome)))
+export function filtrarGruposPorBusca<T extends OfertaBase>(grupos: readonly Grupo<T>[], busca: Busca): Grupo<T>[] {
+  if (busca.termos.length === 0) return [...grupos]
+  return grupos.filter((grupo) => grupo.ofertas.some((oferta) => nomeCasaBusca(busca, oferta.nome)))
 }
 
 /** Ordena os grupos; empate mantém a ordem que já tinham (a ordem sort é estável). */
