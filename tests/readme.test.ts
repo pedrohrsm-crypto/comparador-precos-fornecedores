@@ -43,8 +43,9 @@ describe('README: arquivos locais', () => {
 })
 
 describe('README: conteúdo', () => {
-  it('mantém o marcador do link da demonstração, que o PM preenche depois do deploy', () => {
-    expect(readme).toContain('<!-- DEMO -->')
+  it('traz o link da demonstração publicada e não deixa o marcador que o PM preenchia', () => {
+    expect(readme).toContain('https://comparador-precos-fornecedores.vercel.app')
+    expect(readme).not.toContain('<!-- DEMO -->')
   })
 
   it('não cita identificador de modelo de IA', () => {

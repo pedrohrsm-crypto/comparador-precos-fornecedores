@@ -4,7 +4,9 @@ Cada fornecedor escreve o nome do produto do seu jeito. Este comparador junta as
 mesmo escritas de formas diferentes, e mostra do menor para o maior preço. É um MVP de portfólio: Next.js,
 SQLite e nenhum serviço externo.
 
-**Demonstração:** <!-- DEMO -->
+**Demonstração:** <https://comparador-precos-fornecedores.vercel.app>. Os dados voltam ao início de tempos em tempos
+(o banco é semeado de novo quando o servidor reinicia), então o que você cadastrar lá pode sumir. Todos os dados são
+fictícios.
 
 > Todos os nomes de empresa, produto, pessoa e telefone são fictícios. Não há login real, pagamento nem dado
 > pessoal. Na demonstração publicada o banco fica em área temporária do servidor: o que for cadastrado lá
@@ -229,7 +231,7 @@ abaixo foi conferido no código desta versão.
 | Vitest, `tests/` | Dinheiro e leitura de preço; guardas de acesso; migrations, restrições do esquema e seed num banco em memória; normalização e agrupamento (com o gabarito do seed como oráculo independente e um caso adversarial de desempenho); a regra da marca e o schema antigo; parser de CSV; validação e escrita de ofertas (o fornecedor A não altera a oferta do B); busca, filtros e ordenação; favoritos; mensagem e link do WhatsApp; este README (links e imagens existem, nada proibido no texto); o canário da guarda de lint |
 | Playwright, `e2e/` | Cada jornada em 1280 px e em 360 px: perfis e cookie adulterado; painel do fornecedor, importação de CSV e erros de formulário; comparação e agrupamento do seed; busca, filtros, favoritos e WhatsApp (inclusive com JavaScript desligado e a 257 px, que é 360 px com a letra a 140%); ausência de rolagem horizontal |
 
-Números medidos em 04-12-2026, no commit `76eb7fb` (o commit seguinte só troca este parágrafo), Node 24, cada portão rodado separado: **306 testes unitários**
+Números medidos em 04-12-2026, no commit `76eb7fb` (depois dele mudaram só o texto do README e o nome de um teste dele, sem alterar a contagem), Node 24, cada portão rodado separado: **306 testes unitários**
 em 19 arquivos e **64 testes e2e** (32 cenários × 2 tamanhos de tela). `lint` com saída vazia e
 `typecheck` com código 0.
 
