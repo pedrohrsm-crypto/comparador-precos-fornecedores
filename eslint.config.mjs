@@ -5,16 +5,25 @@ import nextTs from 'eslint-config-next/typescript'
 const MENSAGEM_8_5 =
   'Tabela com chave string consultada com texto externo: use Map, ou Object.hasOwn antes de ler (04 8.5).'
 const RECORD_DE_STRING = "TSTypeReference[typeName.name='Record'][typeArguments.params.0.type='TSStringKeyword']"
+/** Record<string, X> direto ou embrulhado: Readonly<…>, Partial<…>, Required<…>. */
+const tiposDeTabela = (onde) => [
+  `${onde} > ${RECORD_DE_STRING}`,
+  `${onde} > TSTypeReference[typeName.name=/^(Readonly|Partial|Required)$/] > TSTypeParameterInstantiation > ${RECORD_DE_STRING}`,
+]
 
 /** Variantes da mesma classe de defeito (04 8.5); o canário em tests/lint-guarda.test.ts prova cada uma. */
 const TABELA_COM_CHAVE_STRING = [
-  // const T: Record<string, X> = { ... }
-  { selector: `VariableDeclarator[init.type='ObjectExpression'] > Identifier > TSTypeAnnotation > ${RECORD_DE_STRING}`, message: MENSAGEM_8_5 },
+  // const T: Record<string, X> = { ... } (também Readonly/Partial/Required)
+  ...tiposDeTabela("VariableDeclarator[init.type='ObjectExpression'] > Identifier > TSTypeAnnotation"),
   // { ... } satisfies Record<string, X>   e   { ... } as Record<string, X>
-  { selector: `:matches(TSSatisfiesExpression, TSAsExpression)[expression.type='ObjectExpression'] > ${RECORD_DE_STRING}`, message: MENSAGEM_8_5 },
+  ...tiposDeTabela(":matches(TSSatisfiesExpression, TSAsExpression)[expression.type='ObjectExpression']"),
+  // type Tabela = Record<string, X>: o alias serve para anotar tabela em outro lugar
+  ...tiposDeTabela('TSTypeAliasDeclaration'),
+  // T[chave as keyof typeof T]: a conversão esconde a consulta com texto externo
+  "MemberExpression[computed=true] > TSAsExpression > TSTypeOperator[operator='keyof']",
   // { [chave: string]: X }, em qualquer lugar (anotação, alias de tipo, interface)
-  { selector: 'TSIndexSignature > Identifier > TSTypeAnnotation > TSStringKeyword', message: MENSAGEM_8_5 },
-]
+  'TSIndexSignature > Identifier > TSTypeAnnotation > TSStringKeyword',
+].map((selector) => ({ selector, message: MENSAGEM_8_5 }))
 
 export default defineConfig([
   ...nextVitals,
