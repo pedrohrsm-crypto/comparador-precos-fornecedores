@@ -59,6 +59,11 @@
   font-weight: 600;
 }
 
+/* Cidade/UF e estoque curtos: não quebram no meio ("Curitiba/P R") na tela larga. */
+.semQuebra {
+  white-space: nowrap;
+}
+
 .preco {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -165,7 +170,8 @@
     color: var(--cor-texto-suave);
   }
 
-  .preco {
+  .preco,
+  .semQuebra {
     white-space: normal;
   }
 
@@ -181,4 +187,20 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+
+/* Ações da oferta: favoritar e WhatsApp lado a lado; alvo de toque de 44 px vem do `.botao`. */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.acoes form {
+  margin: 0;
+}
+
+.entreParaFavoritar {
+  font-size: var(--tamanho-pequeno);
 }
