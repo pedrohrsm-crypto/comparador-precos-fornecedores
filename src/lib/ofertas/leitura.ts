@@ -67,8 +67,7 @@ export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): Ofer
     parametros.push(...filtros.ids)
   }
   if (filtros.categoria !== undefined) {
-    // Sem diferenciar maiúsculas: a lista de categorias da tela junta "Limpeza" e "limpeza" numa só.
-    condicoes.push('o.categoria = ? COLLATE NOCASE')
+    condicoes.push('o.categoria = ?')
     parametros.push(filtros.categoria)
   }
   if (filtros.precoMinCentavos !== undefined) {

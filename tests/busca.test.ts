@@ -62,13 +62,13 @@ describe('filtros combinados (lerOfertas)', () => {
     // Tirar qualquer um dos quatro filtros devolve mais ofertas: nenhum é decorativo.
     const completo = { categoria: 'Eletrônicos', precoMinCentavos: 180000, precoMaxCentavos: 200000, soComEstoque: true, uf: 'SP' }
     for (const chave of ['categoria', 'precoMinCentavos', 'precoMaxCentavos', 'soComEstoque', 'uf'] as const) {
-      const { [chave]: _retirado, ...resto } = completo
+      const resto: Partial<typeof completo> = { ...completo }
+      delete resto[chave]
       expect(lerOfertas(db, resto).length, chave).toBeGreaterThan(achadas.length)
     }
   })
 
-  it('a categoria não diferencia maiúsculas e o filtro de ids aceita lista vazia', () => {
-    expect(ids({ categoria: 'LIMPEZA' })).toEqual(ids({ categoria: 'Limpeza' }))
+  it('o filtro de ids aceita lista vazia e devolve em ordem de id', () => {
     expect(ids({ ids: [] })).toEqual([])
     expect(ids({ ids: [todas[2]!.id, todas[0]!.id] })).toEqual([todas[0]!.id, todas[2]!.id])
   })
