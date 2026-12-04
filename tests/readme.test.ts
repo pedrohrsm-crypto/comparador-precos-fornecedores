@@ -16,7 +16,7 @@ function destinos(texto: string): string[] {
 const locais = destinos(readme).filter((d) => d !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(d))
 
 describe('README: arquivos locais', () => {
-  it('cita ao menos uma imagem e um documento', () => {
+  it('cita ao menos uma imagem', () => {
     expect(locais.some((d) => d.startsWith(`${PASTA_IMAGENS}/`))).toBe(true)
   })
 

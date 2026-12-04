@@ -2,7 +2,7 @@
 // Uso: npm run capturas            (recria data/capturas.db, faz o build, sobe o servidor e fotografa)
 //      npm run capturas -- --sem-build   (reaproveita o .next do build anterior, só para ajustar o roteiro)
 // Tudo sai do banco recém-semeado, com perfis de demonstração e dados fictícios: rodar duas vezes dá as
-// mesmas telas. O GIF é montado em JavaScript puro (scripts/gif.ts).
+// mesmas telas, salvo a coluna "Atualizado em" do painel, que mostra a hora em que o seed rodou. O GIF é montado em JavaScript puro (scripts/gif.ts).
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,6 +36,9 @@ function rodar(comando: string, argumentos: string[]) {
 }
 
 async function subirServidor(): Promise<ChildProcess> {
+  // Um servidor de outra rodada na mesma porta responderia no lugar do novo, com o banco velho: melhor parar.
+  const jaResponde = await fetch(URL_BASE).then(() => true, () => false)
+  if (jaResponde) throw new Error(`Já há um servidor respondendo em ${URL_BASE}. Encerre-o (pkill -f next-server) e rode de novo.`)
   // `detached`: o `next start` cria um processo filho, e matar só o pai deixaria o servidor velho na porta.
   const servidor = spawn('npx', ['next', 'start', '-p', String(PORTA)], { env: ENV, stdio: 'ignore', detached: true })
   for (let tentativa = 0; tentativa < 120; tentativa++) {
@@ -51,7 +54,13 @@ async function subirServidor(): Promise<ChildProcess> {
 }
 
 function derrubar(servidor: ChildProcess) {
-  if (servidor.pid !== undefined) process.kill(-servidor.pid, 'SIGTERM')
+  if (servidor.pid === undefined) return
+  try {
+    process.kill(-servidor.pid, 'SIGTERM')
+  } catch (erro) {
+    // O servidor já tinha morrido: o erro que importa é o de quem chamou, não este.
+    if ((erro as NodeJS.ErrnoException).code !== 'ESRCH') throw erro
+  }
 }
 
 async function entrarComo(page: Page, nome: string) {
@@ -140,7 +149,7 @@ async function printsDoComprador(contexto: BrowserContext): Promise<void> {
   await foto(page, '04-busca-filtros.png')
   await page.setViewportSize({ width: 1280, height: 800 })
 
-  // Favoritos: a oferta do GIF e mais duas, favoritadas pela própria tela.
+  // Favoritos: duas ofertas favoritadas pela própria tela (o GIF, que favorita a do Nébula, roda por último).
   for (const termo of ['papel a4', 'detergente']) {
     await page.goto(`/comparar?q=${encodeURIComponent(termo)}&estoque=1&ordem=preco`)
     const primeira = page.getByTestId('oferta').first()
