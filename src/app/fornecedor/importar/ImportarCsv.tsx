@@ -103,6 +103,7 @@ export function ImportarCsv() {
                     <th scope="col">Linha</th>
                     <th scope="col">Situação</th>
                     <th scope="col">Nome</th>
+                    <th scope="col">Marca</th>
                     <th scope="col">Categoria</th>
                     <th scope="col" className={estilos.numero}>
                       Preço
@@ -117,7 +118,7 @@ export function ImportarCsv() {
                     <tr key={linha.numero}>
                       <td data-rotulo="Linha">{linha.numero}</td>
                       {linha.status === 'erro' ? (
-                        <td data-rotulo="Situação" colSpan={5}>
+                        <td data-rotulo="Situação" colSpan={6}>
                           <span className={`${estilos.etiqueta} ${CLASSE_DO_STATUS.erro}`}>
                             {ROTULO_DO_STATUS.erro}: {linha.erro}
                           </span>
@@ -130,6 +131,7 @@ export function ImportarCsv() {
                             </span>
                           </td>
                           <td data-rotulo="Nome">{linha.oferta.nome}</td>
+                          <td data-rotulo="Marca">{linha.oferta.marca ?? '—'}</td>
                           <td data-rotulo="Categoria">{linha.oferta.categoria}</td>
                           <td data-rotulo="Preço" className={estilos.numero}>
                             {formatarCentavos(linha.oferta.precoCentavos)} / {linha.oferta.unidade}

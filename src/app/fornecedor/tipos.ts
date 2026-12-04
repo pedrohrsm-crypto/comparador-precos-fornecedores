@@ -9,4 +9,4 @@ export type EstadoFormulario = {
   valores: OfertaBruta
 }
 
-export const VALORES_VAZIOS: OfertaBruta = { nome: '', categoria: '', unidade: '', preco: '', estoque: '' }
+export const VALORES_VAZIOS: OfertaBruta = { nome: '', marca: '', categoria: '', unidade: '', preco: '', estoque: '' }

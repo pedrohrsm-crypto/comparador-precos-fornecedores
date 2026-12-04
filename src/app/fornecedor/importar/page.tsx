@@ -22,7 +22,10 @@ export default async function ImportarPage() {
         <strong>atualiza</strong> (mesmo nome de uma oferta sua, sem diferenciar maiúsculas nem acentos) ou <strong>erro</strong>.
       </p>
       <p>
-        Não sabe por onde começar? <a href="/exemplo-ofertas.csv" download>Baixe o arquivo de exemplo</a>.
+        As colunas são nome, marca, categoria, unidade, preco e estoque, nessa ordem. A <strong>marca</strong> é opcional: o
+        arquivo sem essa coluna também é aceito, e aí a marca já gravada de cada oferta fica como está. Não sabe por onde
+        começar?{' '}
+        <a href="/exemplo-ofertas.csv" download>Baixe o arquivo de exemplo</a>.
       </p>
       <ImportarCsv />
     </div>

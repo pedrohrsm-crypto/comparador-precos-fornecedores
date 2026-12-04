@@ -8,42 +8,57 @@ import { podeEditarOferta, type UsuarioAcesso } from '../acesso.ts'
 import type { LinhaCsv } from '../csv/ofertas.ts'
 import { emTransacao } from '../db/migrar.ts'
 import { escrever } from '../db/escrita.ts'
+import { colunasDaOferta, inteiro, paraOfertaLida, temColunaMarca, texto, type LinhaSql, type OfertaLida } from './linha.ts'
 import { normalizarNome } from './nome.ts'
 import type { OfertaValida } from './validar.ts'
 
-export type OfertaDoPainel = {
-  id: number
-  nome: string
-  categoria: string
-  unidade: string
-  precoCentavos: number
-  estoque: number
+export type OfertaDoPainel = OfertaLida & {
   /** ISO 8601 em UTC, como está no banco. */
   atualizadoEm: string
 }
 
-function paraOferta(linha: Record<string, unknown>): OfertaDoPainel {
-  return {
-    id: Number(linha.id),
-    nome: String(linha.nome),
-    categoria: String(linha.categoria),
-    unidade: String(linha.unidade),
-    precoCentavos: Number(linha.preco_centavos),
-    estoque: Number(linha.estoque),
-    atualizadoEm: String(linha.atualizado_em),
-  }
+function paraOferta(linha: LinhaSql): OfertaDoPainel {
+  return { ...paraOfertaLida(linha), atualizadoEm: texto(linha, 'atualizado_em') }
 }
 
-const COLUNAS = 'id, nome, categoria, unidade, preco_centavos, estoque, atualizado_em'
+const colunas = (db: DatabaseSync) => `${colunasDaOferta(db)}, atualizado_em`
 
-// Parâmetros do INSERT: fornecedor, nome, categoria, unidade, preço, estoque.
-const SQL_INSERIR = `INSERT INTO ofertas (fornecedor_id, nome, categoria, unidade, preco_centavos, estoque)
-                     VALUES (?, ?, ?, ?, ?, ?)`
-// Parâmetros do UPDATE: nome, categoria, unidade, preço, estoque, id, fornecedor (a segunda barreira).
-const SQL_ATUALIZAR = `UPDATE ofertas
-                          SET nome = ?, categoria = ?, unidade = ?, preco_centavos = ?, estoque = ?,
-                              atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-                        WHERE id = ? AND fornecedor_id = ?`
+/**
+ * As duas escritas da oferta, montadas para o schema que o banco tem. Sem a coluna `marca` (banco antes
+ * da migration 0002), grava sem ela; mas lança se houver marca a gravar, para não perdê-la em silêncio.
+ * Com `marca` indefinida (CSV sem a coluna), o UPDATE não mexe na marca gravada.
+ */
+function escritas(db: DatabaseSync) {
+  const comMarca = temColunaMarca(db)
+  const exigirColuna = (o: OfertaValida) => {
+    if (!comMarca && o.marca != null) {
+      throw new Error('O banco ainda não tem a coluna ofertas.marca: aplique a migration 0002 antes de gravar marca.')
+    }
+  }
+  return {
+    inserir(fornecedorId: number, o: OfertaValida) {
+      exigirColuna(o)
+      const sql = comMarca
+        ? `INSERT INTO ofertas (fornecedor_id, nome, marca, categoria, unidade, preco_centavos, estoque)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        : `INSERT INTO ofertas (fornecedor_id, nome, categoria, unidade, preco_centavos, estoque)
+           VALUES (?, ?, ?, ?, ?, ?)`
+      const marca = comMarca ? [o.marca ?? null] : []
+      return escrever(db.prepare(sql), [fornecedorId, o.nome, ...marca, o.categoria, o.unidade, o.precoCentavos, o.estoque])
+    },
+    atualizar(id: number, fornecedorId: number, o: OfertaValida) {
+      exigirColuna(o)
+      const mudaMarca = comMarca && o.marca !== undefined
+      // `fornecedor_id` no WHERE é a segunda barreira (o dono já foi conferido pela guarda).
+      const sql = `UPDATE ofertas
+                      SET nome = ?, ${mudaMarca ? 'marca = ?, ' : ''}categoria = ?, unidade = ?, preco_centavos = ?, estoque = ?,
+                          atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                    WHERE id = ? AND fornecedor_id = ?`
+      const marca = mudaMarca ? [o.marca ?? null] : []
+      return escrever(db.prepare(sql), [o.nome, ...marca, o.categoria, o.unidade, o.precoCentavos, o.estoque, id, fornecedorId])
+    },
+  }
+}
 
 /** O fornecedor do usuário, ou `null` se ele não é fornecedor. */
 export function fornecedorDoUsuario(usuario: UsuarioAcesso | null): number | null {
@@ -53,14 +68,14 @@ export function fornecedorDoUsuario(usuario: UsuarioAcesso | null): number | nul
 /** Ofertas do fornecedor, as atualizadas há menos tempo primeiro. */
 export function listarOfertasDoFornecedor(db: DatabaseSync, fornecedorId: number): OfertaDoPainel[] {
   return db
-    .prepare(`SELECT ${COLUNAS} FROM ofertas WHERE fornecedor_id = ? ORDER BY atualizado_em DESC, id DESC`)
+    .prepare(`SELECT ${colunas(db)} FROM ofertas WHERE fornecedor_id = ? ORDER BY atualizado_em DESC, id DESC`)
     .all(fornecedorId)
     .map(paraOferta)
 }
 
 /** Uma oferta do fornecedor; `null` se não existe ou é de outro fornecedor. */
 export function buscarOfertaDoFornecedor(db: DatabaseSync, fornecedorId: number, id: number): OfertaDoPainel | null {
-  const linha = db.prepare(`SELECT ${COLUNAS} FROM ofertas WHERE id = ? AND fornecedor_id = ?`).get(id, fornecedorId)
+  const linha = db.prepare(`SELECT ${colunas(db)} FROM ofertas WHERE id = ? AND fornecedor_id = ?`).get(id, fornecedorId)
   return linha ? paraOferta(linha) : null
 }
 
@@ -69,7 +84,7 @@ export function listarCategorias(db: DatabaseSync): string[] {
   return db
     .prepare('SELECT MIN(categoria) AS categoria FROM ofertas GROUP BY categoria COLLATE NOCASE ORDER BY 1 COLLATE NOCASE')
     .all()
-    .map((linha) => String(linha.categoria))
+    .map((linha) => texto(linha, 'categoria'))
 }
 
 export type ResultadoEscrita<T = Record<never, never>> =
@@ -81,8 +96,8 @@ function indicePorNome(db: DatabaseSync, fornecedorId: number): Map<string, numb
   const indice = new Map<string, number>()
   const linhas = db.prepare('SELECT id, nome FROM ofertas WHERE fornecedor_id = ? ORDER BY id').all(fornecedorId)
   for (const linha of linhas) {
-    const chave = normalizarNome(String(linha.nome))
-    if (!indice.has(chave)) indice.set(chave, Number(linha.id))
+    const chave = normalizarNome(texto(linha, 'nome'))
+    if (!indice.has(chave)) indice.set(chave, inteiro(linha, 'id'))
   }
   return indice
 }
@@ -99,10 +114,7 @@ export function criarOferta(
     if (indicePorNome(db, fornecedorId).has(normalizarNome(oferta.nome))) {
       return { ok: false, motivo: 'nome-repetido' } as const
     }
-    const { lastInsertRowid } = escrever(
-      db.prepare(SQL_INSERIR),
-      [fornecedorId, oferta.nome, oferta.categoria, oferta.unidade, oferta.precoCentavos, oferta.estoque],
-    )
+    const { lastInsertRowid } = escritas(db).inserir(fornecedorId, oferta)
     return { ok: true, id: lastInsertRowid } as const
   })
 }
@@ -125,10 +137,7 @@ export function editarOferta(
     const mesmoNome = indicePorNome(db, dono).get(normalizarNome(oferta.nome))
     if (mesmoNome !== undefined && mesmoNome !== id) return { ok: false, motivo: 'nome-repetido' } as const
 
-    escrever(
-      db.prepare(SQL_ATUALIZAR),
-      [oferta.nome, oferta.categoria, oferta.unidade, oferta.precoCentavos, oferta.estoque, id, dono],
-    )
+    escritas(db).atualizar(id, dono, oferta)
     return { ok: true } as const
   })
 }
@@ -148,7 +157,7 @@ export function excluirOferta(db: DatabaseSync, usuario: UsuarioAcesso | null, i
 
 function donoDaOferta(db: DatabaseSync, id: number): number | null {
   const linha = db.prepare('SELECT fornecedor_id FROM ofertas WHERE id = ?').get(id)
-  return linha ? Number(linha.fornecedor_id) : null
+  return linha ? inteiro(linha, 'fornecedor_id') : null
 }
 
 // ---------------------------------------------------------------- importação por CSV
@@ -214,16 +223,10 @@ export function aplicarImportacao(
 
   return emTransacao(db, () => {
     const plano = planejarImportacao(db, fornecedorId, linhas)
-    const inserir = db.prepare(SQL_INSERIR)
-    const atualizar = db.prepare(SQL_ATUALIZAR)
+    const { inserir, atualizar } = escritas(db)
     for (const linha of plano) {
-      if (linha.status === 'erro') continue
-      const o = linha.oferta
-      if (linha.status === 'nova') {
-        escrever(inserir, [fornecedorId, o.nome, o.categoria, o.unidade, o.precoCentavos, o.estoque])
-      } else {
-        escrever(atualizar, [o.nome, o.categoria, o.unidade, o.precoCentavos, o.estoque, linha.ofertaId, fornecedorId])
-      }
+      if (linha.status === 'nova') inserir(fornecedorId, linha.oferta)
+      else if (linha.status === 'atualiza') atualizar(linha.ofertaId, fornecedorId, linha.oferta)
     }
     return { ok: true, resumo: resumirImportacao(plano) } as const
   })

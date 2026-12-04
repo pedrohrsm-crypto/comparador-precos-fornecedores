@@ -22,6 +22,7 @@ describe('lerOfertas', () => {
     expect(nebula).toEqual({
       id: expect.any(Number),
       nome: 'NEBULA X-10 128GB PRETO',
+      marca: 'Nébula',
       categoria: 'Eletrônicos',
       unidade: 'un',
       precoCentavos: 179990,
