@@ -10,9 +10,14 @@ export type OfertaComFornecedor = OfertaBase & {
   uf: string
 }
 
-/** Filtros da consulta. Hoje só categoria; a frente de busca e filtros (Frente 4) acrescenta aqui. */
+/** Filtros da consulta; todos opcionais e combinados com E. Preço em centavos, limites incluídos. */
 export type FiltrosOfertas = {
+  ids?: readonly number[]
   categoria?: string
+  precoMinCentavos?: number
+  precoMaxCentavos?: number
+  soComEstoque?: boolean
+  uf?: string
 }
 
 const SELECT_OFERTAS = `
@@ -54,10 +59,30 @@ function paraOferta(linha: Record<string, unknown>): OfertaComFornecedor {
 /** Ofertas com o fornecedor, em ordem de id. */
 export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): OfertaComFornecedor[] {
   const condicoes: string[] = []
-  const parametros: string[] = []
+  const parametros: (string | number)[] = []
+  if (filtros.ids !== undefined) {
+    // Lista vazia: nenhuma oferta (e `IN ()` é erro de sintaxe no SQLite).
+    if (filtros.ids.length === 0) return []
+    condicoes.push(`o.id IN (${filtros.ids.map(() => '?').join(', ')})`)
+    parametros.push(...filtros.ids)
+  }
   if (filtros.categoria !== undefined) {
-    condicoes.push('o.categoria = ?')
+    // Sem diferenciar maiúsculas: a lista de categorias da tela junta "Limpeza" e "limpeza" numa só.
+    condicoes.push('o.categoria = ? COLLATE NOCASE')
     parametros.push(filtros.categoria)
+  }
+  if (filtros.precoMinCentavos !== undefined) {
+    condicoes.push('o.preco_centavos >= ?')
+    parametros.push(filtros.precoMinCentavos)
+  }
+  if (filtros.precoMaxCentavos !== undefined) {
+    condicoes.push('o.preco_centavos <= ?')
+    parametros.push(filtros.precoMaxCentavos)
+  }
+  if (filtros.soComEstoque) condicoes.push('o.estoque > 0')
+  if (filtros.uf !== undefined) {
+    condicoes.push('f.uf = ?')
+    parametros.push(filtros.uf)
   }
   const onde = condicoes.length > 0 ? ` WHERE ${condicoes.join(' AND ')}` : ''
   return db
