@@ -4,6 +4,7 @@ import { decodificarCsv, erroDeTamanho, lerCsvDeOfertas } from '@/lib/csv/oferta
 import { banco } from '@/lib/db'
 import { aplicarImportacao, fornecedorDoUsuario, planejarImportacao, resumirImportacao, textoDoResumo } from '@/lib/ofertas/escrita'
 import { usuarioAtual } from '@/lib/sessao'
+import { MARCA_INDISPONIVEL } from '../tipos'
 import type { EstadoImportacao } from './estado'
 
 type Usuario = Awaited<ReturnType<typeof usuarioAtual>>
@@ -47,6 +48,10 @@ function previsualizar(fornecedorId: number, linhasLidas: Linhas): EstadoImporta
 
 function confirmar(usuario: Usuario, linhasLidas: Linhas): EstadoImportacao {
   const resultado = aplicarImportacao(banco(), usuario, linhasLidas)
-  if (!resultado.ok) return { fase: 'erro', erro: 'Você não tem permissão para importar ofertas.' }
+  if (!resultado.ok) {
+    return resultado.motivo === 'marca-indisponivel'
+      ? { fase: 'erro', erro: MARCA_INDISPONIVEL }
+      : { fase: 'erro', erro: 'Você não tem permissão para importar ofertas.' }
+  }
   return { fase: 'concluida', resumo: textoDoResumo(resultado.resumo) }
 }
