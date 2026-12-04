@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { banco } from '@/lib/db'
+import { MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
 import { criarOferta, editarOferta, excluirOferta, type MotivoDaRecusa } from '@/lib/ofertas/escrita'
 import { CAMPOS, idDeOfertaValido, validarOferta, type OfertaBruta } from '@/lib/ofertas/validar'
 import { usuarioAtual } from '@/lib/sessao'
@@ -22,6 +23,7 @@ function lerCampos(formData: FormData): OfertaBruta {
 function recusa(valores: OfertaBruta, motivo: MotivoDaRecusa): EstadoFormulario {
   if (motivo === 'nome-repetido') return { erros: { nome: NOME_REPETIDO }, geral: null, valores }
   if (motivo === 'marca-indisponivel') return { erros: { marca: MARCA_INDISPONIVEL }, geral: null, valores }
+  if (motivo === 'somente-leitura') return { erros: {}, geral: MENSAGEM_SOMENTE_LEITURA, valores }
   return { erros: {}, geral: motivo === 'proibido' ? SEM_PERMISSAO : NAO_ENCONTRADA, valores }
 }
 
@@ -55,6 +57,6 @@ export async function editarOfertaAcao(id: number, _estado: EstadoFormulario, fo
 export async function excluirOfertaAcao(id: number): Promise<void> {
   if (!idDeOfertaValido(id)) redirect('/fornecedor?erro=oferta')
   const resultado = excluirOferta(banco(), await usuarioAtual(), id)
-  if (!resultado.ok) redirect('/fornecedor?erro=oferta')
+  if (!resultado.ok) redirect(resultado.motivo === 'somente-leitura' ? '/fornecedor?erro=somente-leitura' : '/fornecedor?erro=oferta')
   redirect('/fornecedor?ok=excluida')
 }

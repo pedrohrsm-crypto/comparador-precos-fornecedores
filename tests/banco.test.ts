@@ -98,7 +98,7 @@ describe('migrations', () => {
 describe('restrições do schema', () => {
   beforeEach(() => {
     migrar(db, lerMigrations(MIGRATIONS))
-    db.prepare("INSERT INTO fornecedores (id, nome, cidade, uf, whatsapp) VALUES (1, 'F', 'C', 'SP', '5511900000001')").run()
+    db.prepare("INSERT INTO fornecedores (id, nome, cidade, uf, whatsapp) VALUES (1, 'F', 'C', 'SP', '5500900000001')").run()
   })
 
   const inserirOferta = (preco: number, estoque: number) =>
@@ -125,8 +125,8 @@ describe('restrições do schema', () => {
 
   it('recusa WhatsApp com caractere que não é dígito', () => {
     const inserir = db.prepare("INSERT INTO fornecedores (nome, cidade, uf, whatsapp) VALUES ('G', 'C', 'SP', ?)")
-    expect(() => inserir.run('+5511900000002')).toThrow(/CHECK/)
-    expect(() => inserir.run('55 11 90000-0002')).toThrow(/CHECK/)
+    expect(() => inserir.run('+5500900000002')).toThrow(/CHECK/)
+    expect(() => inserir.run('55 00 90000-0002')).toThrow(/CHECK/)
   })
 
   it('recusa oferta de fornecedor inexistente (chave estrangeira)', () => {
@@ -188,7 +188,7 @@ describe('emTransacao', () => {
     const original = new Error('falha no meio')
     expect(() =>
       emTransacao(db, () => {
-        db.prepare("INSERT INTO fornecedores (nome, cidade, uf, whatsapp) VALUES ('F', 'C', 'SP', '5511900000009')").run()
+        db.prepare("INSERT INTO fornecedores (nome, cidade, uf, whatsapp) VALUES ('F', 'C', 'SP', '5500900000009')").run()
         throw original
       }),
     ).toThrow(original)

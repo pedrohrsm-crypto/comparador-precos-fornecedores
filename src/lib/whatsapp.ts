@@ -16,14 +16,13 @@ export type DadosDaMensagem = {
   fornecedorNome: string
   ofertaNome: string
   precoCentavos: number
-  unidade: string
 }
 
 /** A mensagem que o comprador envia ao fornecedor sobre uma oferta. */
-export function mensagemWhatsApp({ fornecedorNome, ofertaNome, precoCentavos, unidade }: DadosDaMensagem): string {
+export function mensagemWhatsApp({ fornecedorNome, ofertaNome, precoCentavos }: DadosDaMensagem): string {
   // O preço formatado usa espaço não separável; na mensagem, um espaço comum.
   const preco = formatarCentavos(precoCentavos).replace(/ /g, ' ')
-  return `Olá, ${fornecedorNome}! Vi a oferta "${ofertaNome}" a ${preco} no Comparador de Preços. Ainda tem ${unidade} em estoque?`
+  return `Olá, ${fornecedorNome}! Vi a oferta "${ofertaNome}" a ${preco} no Comparador de Preços. Ainda tem em estoque?`
 }
 
 /** Link `wa.me` da oferta, com a mensagem pronta. */

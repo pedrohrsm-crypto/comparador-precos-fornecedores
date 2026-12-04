@@ -115,10 +115,20 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await semFavoritos(page)
     await page.goto('/comparar?q=nebula')
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
+    // `aria-pressed` diz ao leitor de tela o estado do botão, além do texto.
+    await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
     await linha.getByRole('button', { name: /^Favoritar/ }).click()
-    await expect(linha.getByRole('button', { name: /^Favoritada/ })).toBeVisible()
+    await expect(linha.getByRole('button', { name: /^Favoritada/, pressed: true })).toBeVisible()
     await linha.getByRole('button', { name: /^Favoritada/ }).click()
-    await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/ })).toBeVisible()
+    await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
+  })
+
+  test('visitante: o link "Entre como comprador para favoritar" tem alvo de toque de 44 px', async ({ page }) => {
+    await page.goto('/comparar?q=nebula')
+    const link = page.getByRole('link', { name: 'Entre como comprador para favoritar' }).first()
+    await expect(link).toBeVisible()
+    const caixa = (await link.boundingBox())!
+    expect(caixa.height, 'altura do alvo, em px de CSS').toBeGreaterThanOrEqual(44)
   })
 
   test('sem JavaScript, a busca e o favoritar funcionam (formulário comum)', async ({ browser }) => {
@@ -131,6 +141,14 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await page.getByRole('searchbox', { name: 'Buscar produto' }).fill('nebula x10')
     await page.getByRole('searchbox', { name: 'Buscar produto' }).press('Enter')
     await expect(page).toHaveURL(/q=nebula\+x10|q=nebula%20x10/)
+
+    // O filtro também é um formulário comum: o valor vai para o endereço e volta marcado.
+    await page.getByLabel('Só com estoque').check()
+    await page.getByRole('button', { name: 'Aplicar filtros' }).click()
+    await expect(page).toHaveURL(/estoque=1/)
+    await expect(page.getByLabel('Só com estoque')).toBeChecked()
+    await expect(page.getByText('Sem estoque', { exact: true })).toHaveCount(0)
+
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
     await linha.getByRole('button', { name: /^Favoritar/ }).click()
     // A página volta no mesmo endereço, já com a oferta marcada.
@@ -143,6 +161,13 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await expect(page.getByTestId('favoritos-vazio')).toBeVisible()
     await contexto.close()
   })
+})
+
+test('fora da demonstração somente leitura, o aviso do endereço não aparece (um link copiado da demo não mente)', async ({ page }) => {
+  await page.goto('/comparar?aviso=somente-leitura')
+  await expect(page.getByTestId('contagem')).toBeVisible()
+  await expect(page.getByTestId('aviso-somente-leitura')).toHaveCount(0)
+  await expect(page.getByTestId('faixa-demo')).toHaveCount(0)
 })
 
 test.describe('filtros pelo endereço', () => {

@@ -7,6 +7,7 @@ import type { DatabaseSync, StatementSync } from 'node:sqlite'
 import { podeEditarOferta, type UsuarioAcesso } from '../acesso.ts'
 import type { LinhaCsv } from '../csv/ofertas.ts'
 import { emTransacao } from '../db/migrar.ts'
+import { modoSomenteLeitura } from '../demo.ts'
 import { escrever } from '../db/escrita.ts'
 import { colunasDaOferta, inteiro, paraOfertaLida, temColunaMarca, texto, type LinhaSql, type OfertaLida } from './linha.ts'
 import { normalizarNome } from './nome.ts'
@@ -105,8 +106,9 @@ export type ResultadoEscrita<T = Record<never, never>> =
 /**
  * `marca-indisponivel`: há marca a gravar, mas o banco ainda não tem a coluna (o código chegou antes da
  * migration 0002). Vira erro do campo, não erro 500, e nada é gravado sem a marca.
+ * `somente-leitura`: a demonstração pública não grava (ver `src/lib/demo.ts`); nada é gravado.
  */
-export type MotivoDaRecusa = 'proibido' | 'nao-encontrada' | 'nome-repetido' | 'marca-indisponivel'
+export type MotivoDaRecusa = 'proibido' | 'nao-encontrada' | 'nome-repetido' | 'marca-indisponivel' | 'somente-leitura'
 
 const semColunaParaMarca = (db: DatabaseSync, ofertas: readonly OfertaValida[]) =>
   ofertas.some((o) => o.marca != null) && !temColunaMarca(db)
@@ -129,6 +131,7 @@ export function criarOferta(
 ): ResultadoEscrita<{ id: number }> {
   const fornecedorId = fornecedorDoUsuario(usuario)
   if (fornecedorId === null || !podeEditarOferta(usuario, { fornecedorId })) return { ok: false, motivo: 'proibido' }
+  if (modoSomenteLeitura()) return { ok: false, motivo: 'somente-leitura' }
 
   return emTransacao(db, () => {
     if (semColunaParaMarca(db, [oferta])) return { ok: false, motivo: 'marca-indisponivel' } as const
@@ -149,6 +152,7 @@ export function editarOferta(
   // Quem não é fornecedor leva "proibido" sem nem consultar o id. Para um fornecedor, oferta que não existe e
   // oferta de outro dão a mesma resposta, para o id de terceiros não poder ser sondado.
   if (fornecedorDoUsuario(usuario) === null) return { ok: false, motivo: 'proibido' }
+  if (modoSomenteLeitura()) return { ok: false, motivo: 'somente-leitura' }
   return emTransacao(db, () => {
     const dono = donoDaOferta(db, id)
     if (dono === null || !podeEditarOferta(usuario, { fornecedorId: dono })) {
@@ -166,6 +170,7 @@ export function editarOferta(
 
 export function excluirOferta(db: DatabaseSync, usuario: UsuarioAcesso | null, id: number): ResultadoEscrita {
   if (fornecedorDoUsuario(usuario) === null) return { ok: false, motivo: 'proibido' }
+  if (modoSomenteLeitura()) return { ok: false, motivo: 'somente-leitura' }
   return emTransacao(db, () => {
     const dono = donoDaOferta(db, id)
     if (dono === null || !podeEditarOferta(usuario, { fornecedorId: dono })) {
@@ -242,6 +247,7 @@ export function aplicarImportacao(
 ): ResultadoEscrita<{ resumo: ResumoDaImportacao }> {
   const fornecedorId = fornecedorDoUsuario(usuario)
   if (fornecedorId === null || !podeEditarOferta(usuario, { fornecedorId })) return { ok: false, motivo: 'proibido' }
+  if (modoSomenteLeitura()) return { ok: false, motivo: 'somente-leitura' }
 
   return emTransacao(db, () => {
     const plano = planejarImportacao(db, fornecedorId, linhas)

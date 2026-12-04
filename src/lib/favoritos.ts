@@ -2,10 +2,11 @@
 // na camada que escreve, e não só na tela (a Server Action é um endpoint público).
 import type { DatabaseSync } from 'node:sqlite'
 import { podeFavoritar, type UsuarioAcesso } from './acesso.ts'
+import { modoSomenteLeitura } from './demo.ts'
 import { escrever } from './db/escrita.ts'
 import { lerOfertas, type OfertaComFornecedor } from './ofertas/leitura.ts'
 
-export type ResultadoFavoritar = { ok: true; favorito: boolean } | { ok: false; motivo: 'proibido' | 'nao-encontrada' }
+export type ResultadoFavoritar = { ok: true; favorito: boolean } | { ok: false; motivo: 'proibido' | 'nao-encontrada' | 'somente-leitura' }
 
 /**
  * Alterna o favorito da oferta: favorita se não era, remove se era. Só comprador; oferta que não
@@ -14,6 +15,8 @@ export type ResultadoFavoritar = { ok: true; favorito: boolean } | { ok: false; 
  */
 export function alternarFavorito(db: DatabaseSync, usuario: UsuarioAcesso | null, ofertaId: number): ResultadoFavoritar {
   if (usuario === null || !podeFavoritar(usuario)) return { ok: false, motivo: 'proibido' }
+  // Demonstração pública: favoritar e remover são escritas, e nenhuma delas passa.
+  if (modoSomenteLeitura()) return { ok: false, motivo: 'somente-leitura' }
   if (!Number.isSafeInteger(ofertaId)) return { ok: false, motivo: 'nao-encontrada' }
 
   const removidos = db.prepare('DELETE FROM favoritos WHERE usuario_id = ? AND oferta_id = ?').run(usuario.id, ofertaId)
