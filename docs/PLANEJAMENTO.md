@@ -56,7 +56,7 @@
 - Não se aplica: o MVP não cobra nem processa pagamento; o contato com o fornecedor sai pelo WhatsApp.
 
 ## 9. Privacidade e LGPD
-- **Exige:** nenhum dado pessoal real. Números de WhatsApp do seed são fictícios (faixa `+55 11 90000-00xx`), nomes de fornecedor inventados.
+- **Exige:** nenhum dado pessoal real. Números de WhatsApp do seed são fictícios e impossíveis (DDD `00`, faixa `5500900000xxx`; PR #16), nomes de fornecedor inventados.
 - **Arrisca:** alguém cadastrar dado real na demo pública → a demo da Vercel é somente leitura ou reinicia o banco; registrar no README.
 - **Fontes lidas:** brief do Maestro (D4: "sem dado pessoal").
 
