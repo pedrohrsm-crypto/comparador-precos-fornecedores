@@ -141,6 +141,14 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await page.getByRole('searchbox', { name: 'Buscar produto' }).fill('nebula x10')
     await page.getByRole('searchbox', { name: 'Buscar produto' }).press('Enter')
     await expect(page).toHaveURL(/q=nebula\+x10|q=nebula%20x10/)
+
+    // O filtro também é um formulário comum: o valor vai para o endereço e volta marcado.
+    await page.getByLabel('Só com estoque').check()
+    await page.getByRole('button', { name: 'Aplicar filtros' }).click()
+    await expect(page).toHaveURL(/estoque=1/)
+    await expect(page.getByLabel('Só com estoque')).toBeChecked()
+    await expect(page.getByText('Sem estoque', { exact: true })).toHaveCount(0)
+
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
     await linha.getByRole('button', { name: /^Favoritar/ }).click()
     // A página volta no mesmo endereço, já com a oferta marcada.
