@@ -14,8 +14,12 @@ export const ORDENS: readonly { valor: Ordem; rotulo: string }[] = [
 ]
 const ORDENS_VALIDAS: ReadonlySet<string> = new Set(ORDENS.map((o) => o.valor))
 
-/** Os parâmetros como o Next entrega: um texto, uma lista (parâmetro repetido) ou nada. */
-export type ParametrosDaUrl = { [chave: string]: string | string[] | undefined }
+/**
+ * Os parâmetros como o Next entrega: um texto, uma lista (parâmetro repetido) ou nada. Lidos só por
+ * chave fixa (`params.q`, `params.uf`), nunca com chave vinda da URL; por isso `Record`, a forma que a
+ * guarda 04 8.5 aceita para tipo de entrada (como `env` em `src/lib/db/caminho.ts`).
+ */
+export type ParametrosDaUrl = Readonly<Record<string, string | string[] | undefined>>
 
 /** O que a pessoa digitou, para repor nos campos do formulário. */
 export type Entrada = { q: string; categoria: string; min: string; max: string; uf: string; soComEstoque: boolean; ordem: Ordem }
