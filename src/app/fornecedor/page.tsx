@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { banco } from '@/lib/db'
+import { MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
 import { formatarCentavos } from '@/lib/dinheiro'
 import { fornecedorDoUsuario, listarOfertasDoFornecedor } from '@/lib/ofertas/escrita'
 import { formatarDataHora } from '@/lib/ofertas/apresentacao'
@@ -48,6 +49,11 @@ export default async function FornecedorPage({ searchParams }: Props) {
       {aviso && (
         <p role="status" className={estilos.mensagem}>
           {aviso}
+        </p>
+      )}
+      {erro === 'somente-leitura' && (
+        <p role="alert" className={estilos['mensagem-erro']}>
+          {MENSAGEM_SOMENTE_LEITURA}
         </p>
       )}
       {erro === 'oferta' && (

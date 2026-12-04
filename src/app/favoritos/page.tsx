@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import { AcoesOferta } from '@/components/comparacao/AcoesOferta'
 import { podeFavoritar } from '@/lib/acesso'
 import { banco } from '@/lib/db'
+import { AVISO_SOMENTE_LEITURA, MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
 import { formatarCentavos } from '@/lib/dinheiro'
 import { listarFavoritos } from '@/lib/favoritos'
 import { lerWhatsapps } from '@/lib/fornecedores'
@@ -15,9 +16,12 @@ export const metadata: Metadata = { title: 'Favoritos' }
 
 const quantidade = new Intl.NumberFormat('pt-BR')
 
-export default async function FavoritosPage() {
+type Props = { searchParams: Promise<{ aviso?: string | string[] }> }
+
+export default async function FavoritosPage({ searchParams }: Props) {
   // O perfil vem do cookie e o banco é síncrono: nada aqui pode ser pré-renderizado no build.
   await connection()
+  const { aviso } = await searchParams
   const usuario = await usuarioAtual()
   if (usuario === null || !podeFavoritar(usuario)) {
     return (
@@ -40,6 +44,11 @@ export default async function FavoritosPage() {
   return (
     <section aria-labelledby="titulo-pagina">
       <h1 id="titulo-pagina">Favoritos</h1>
+      {aviso === AVISO_SOMENTE_LEITURA && (
+        <p role="status" className="aviso" data-testid="aviso-somente-leitura">
+          {MENSAGEM_SOMENTE_LEITURA}
+        </p>
+      )}
       {ofertas.length === 0 ? (
         <div className={estilos.vazio} data-testid="favoritos-vazio">
           <p>Você ainda não favoritou nenhuma oferta.</p>

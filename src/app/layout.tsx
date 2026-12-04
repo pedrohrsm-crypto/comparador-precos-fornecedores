@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Cabecalho } from '@/components/Cabecalho'
+import { FaixaDemo } from '@/components/FaixaDemo'
+import { modoSomenteLeitura } from '@/lib/demo'
 import { usuarioAtual } from '@/lib/sessao'
 import './globals.css'
 
@@ -25,6 +27,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#conteudo" className="pular-para-conteudo">
           Pular para o conteúdo
         </a>
+        {modoSomenteLeitura() && <FaixaDemo />}
         <Cabecalho usuario={usuario} />
         <main id="conteudo" className="conteudo">
           {children}

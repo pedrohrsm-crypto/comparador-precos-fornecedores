@@ -2,6 +2,7 @@
 
 import { decodificarCsv, erroDeTamanho, lerCsvDeOfertas } from '@/lib/csv/ofertas'
 import { banco } from '@/lib/db'
+import { MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
 import { aplicarImportacao, fornecedorDoUsuario, planejarImportacao, resumirImportacao, textoDoResumo } from '@/lib/ofertas/escrita'
 import { usuarioAtual } from '@/lib/sessao'
 import { MARCA_INDISPONIVEL } from '../tipos'
@@ -49,6 +50,7 @@ function previsualizar(fornecedorId: number, linhasLidas: Linhas): EstadoImporta
 function confirmar(usuario: Usuario, linhasLidas: Linhas): EstadoImportacao {
   const resultado = aplicarImportacao(banco(), usuario, linhasLidas)
   if (!resultado.ok) {
+    if (resultado.motivo === 'somente-leitura') return { fase: 'erro', erro: MENSAGEM_SOMENTE_LEITURA }
     return resultado.motivo === 'marca-indisponivel'
       ? { fase: 'erro', erro: MARCA_INDISPONIVEL }
       : { fase: 'erro', erro: 'Você não tem permissão para importar ofertas.' }
