@@ -78,6 +78,7 @@ test('tabela com cabeçalho na tela larga; cartões empilhados abaixo de 640 px'
     'Como o fornecedor escreveu',
     'Preço',
     'Estoque',
+    'Ações',
   ])
   const largura = page.viewportSize()!.width
   const display = await grupo.getByTestId('oferta').first().evaluate((el) => getComputedStyle(el).display)

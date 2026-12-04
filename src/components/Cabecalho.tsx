@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { podeFavoritar } from '@/lib/acesso'
 import type { Usuario } from '@/lib/sessao'
 import estilos from './Cabecalho.module.css'
 
@@ -18,7 +19,7 @@ export function Cabecalho({ usuario }: Props) {
             <li>
               <Link href="/comparar">Comparar</Link>
             </li>
-            {usuario?.papel === 'comprador' && (
+            {podeFavoritar(usuario) && (
               <li>
                 <Link href="/favoritos">Favoritos</Link>
               </li>
