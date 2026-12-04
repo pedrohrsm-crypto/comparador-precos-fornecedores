@@ -1,5 +1,5 @@
 // Dados de demonstração. TUDO é fictício: empresas, pessoas, marcas, modelos e telefones.
-// Os WhatsApp ficam na faixa fictícia 55 11 90000-00xx.
+// Os WhatsApp usam o DDD 00, que nenhuma operadora usa: o link wa.me nunca cai numa pessoa real (55 00 90000-0xxx).
 //
 // Cada produto aparece escrito de 3 a 5 jeitos por fornecedores diferentes. A chave `produto` é o
 // gabarito do agrupamento (não vai para o banco): a frente de comparação usa para testar que junta o
@@ -21,12 +21,12 @@ export type Categoria = (typeof CATEGORIAS)[number]
 export type FornecedorSeed = { id: number; nome: string; cidade: string; uf: string; whatsapp: string }
 
 export const FORNECEDORES: readonly FornecedorSeed[] = [
-  { id: 1, nome: 'Distribuidora Horizonte', cidade: 'São Paulo', uf: 'SP', whatsapp: '5511900000001' },
-  { id: 2, nome: 'Atacado Ponte Alta', cidade: 'Belo Horizonte', uf: 'MG', whatsapp: '5511900000002' },
-  { id: 3, nome: 'Comercial Rio Sereno', cidade: 'Curitiba', uf: 'PR', whatsapp: '5511900000003' },
-  { id: 4, nome: 'Central Norte Suprimentos', cidade: 'Recife', uf: 'PE', whatsapp: '5511900000004' },
-  { id: 5, nome: 'Casa Vale Verde Atacadista', cidade: 'Goiânia', uf: 'GO', whatsapp: '5511900000005' },
-  { id: 6, nome: 'Mercantil Litoral Sul', cidade: 'Porto Alegre', uf: 'RS', whatsapp: '5511900000006' },
+  { id: 1, nome: 'Distribuidora Horizonte', cidade: 'São Paulo', uf: 'SP', whatsapp: '5500900000001' },
+  { id: 2, nome: 'Atacado Ponte Alta', cidade: 'Belo Horizonte', uf: 'MG', whatsapp: '5500900000002' },
+  { id: 3, nome: 'Comercial Rio Sereno', cidade: 'Curitiba', uf: 'PR', whatsapp: '5500900000003' },
+  { id: 4, nome: 'Central Norte Suprimentos', cidade: 'Recife', uf: 'PE', whatsapp: '5500900000004' },
+  { id: 5, nome: 'Casa Vale Verde Atacadista', cidade: 'Goiânia', uf: 'GO', whatsapp: '5500900000005' },
+  { id: 6, nome: 'Mercantil Litoral Sul', cidade: 'Porto Alegre', uf: 'RS', whatsapp: '5500900000006' },
 ]
 
 export type UsuarioSeed =
