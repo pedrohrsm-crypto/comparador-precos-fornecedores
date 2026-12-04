@@ -5,11 +5,10 @@ import { banco } from '@/lib/db'
 import { criarOferta, editarOferta, excluirOferta, type MotivoDaRecusa } from '@/lib/ofertas/escrita'
 import { CAMPOS, idDeOfertaValido, validarOferta, type OfertaBruta } from '@/lib/ofertas/validar'
 import { usuarioAtual } from '@/lib/sessao'
-import type { EstadoFormulario } from './tipos'
+import { MARCA_INDISPONIVEL, type EstadoFormulario } from './tipos'
 
 const SEM_PERMISSAO = 'Você não tem permissão para alterar esta oferta. Entre como o fornecedor dono dela.'
 const NAO_ENCONTRADA = 'Esta oferta não existe mais ou não é sua.'
-const MARCA_INDISPONIVEL = 'A marca ainda não pode ser gravada (o sistema está em atualização). Deixe o campo vazio ou tente mais tarde.'
 const NOME_REPETIDO = 'Você já tem uma oferta com este nome (a comparação não diferencia maiúsculas nem acentos).'
 
 function lerCampos(formData: FormData): OfertaBruta {
