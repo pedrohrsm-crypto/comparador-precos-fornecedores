@@ -202,5 +202,8 @@
 }
 
 .entreParaFavoritar {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
   font-size: var(--tamanho-pequeno);
 }

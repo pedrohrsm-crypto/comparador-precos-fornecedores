@@ -7,7 +7,6 @@ import type { ContextoComprador } from './tipos'
 type OfertaDasAcoes = {
   id: number
   nome: string
-  unidade: string
   precoCentavos: number
   fornecedorId: number
   fornecedorNome: string
@@ -29,7 +28,7 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
     <div className={estilos.acoes}>
       {contexto.podeFavoritar ? (
         <form action={alternarFavoritoAcao.bind(null, oferta.id)}>
-          <button type="submit" className="botao botao-secundario">
+          <button type="submit" className="botao botao-secundario" aria-pressed={somenteRemover ? undefined : favorita}>
             {favorita ? (somenteRemover ? 'Remover' : 'Favoritada') : 'Favoritar'}
             <span className={estilos.visualmenteOculto}>
               {favorita && !somenteRemover ? ' (clique para remover dos favoritos)' : ''}: {quem}
@@ -47,7 +46,6 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
             fornecedorNome: oferta.fornecedorNome,
             ofertaNome: oferta.nome,
             precoCentavos: oferta.precoCentavos,
-            unidade: oferta.unidade,
           })}
           target="_blank"
           rel="noopener noreferrer"

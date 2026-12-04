@@ -7,6 +7,7 @@ import { podeFavoritar } from '@/lib/acesso'
 import { enderecoSemFiltros, filtrarGruposPorBusca, lerConsulta, ordenarGrupos, type ParametrosDaUrl } from '@/lib/busca'
 import { agrupar } from '@/lib/comparacao'
 import { banco } from '@/lib/db'
+import { AVISO_SOMENTE_LEITURA, MENSAGEM_SOMENTE_LEITURA, modoSomenteLeitura } from '@/lib/demo'
 import { idsFavoritos } from '@/lib/favoritos'
 import { lerWhatsapps, listarUfs } from '@/lib/fornecedores'
 import { listarCategorias } from '@/lib/ofertas/escrita'
@@ -28,7 +29,8 @@ function contagem(produtos: number, ofertas: number): string {
 export default async function CompararPage({ searchParams }: Props) {
   // O driver do banco é síncrono: sem isto a consulta rodaria no build (pré-renderização).
   await connection()
-  const consulta = lerConsulta(await searchParams)
+  const parametros = await searchParams
+  const consulta = lerConsulta(parametros)
   const db = banco()
   const usuario = await usuarioAtual()
 
@@ -51,6 +53,12 @@ export default async function CompararPage({ searchParams }: Props) {
         Cada cartão reúne as ofertas do mesmo produto, mesmo quando os fornecedores escrevem o nome de jeitos
         diferentes. A primeira linha é a mais barata; as ofertas sem estoque ficam no fim.
       </p>
+
+      {parametros.aviso === AVISO_SOMENTE_LEITURA && modoSomenteLeitura() && (
+        <p role="status" className="aviso" data-testid="aviso-somente-leitura">
+          {MENSAGEM_SOMENTE_LEITURA}
+        </p>
+      )}
 
       <FormularioBusca consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
 
