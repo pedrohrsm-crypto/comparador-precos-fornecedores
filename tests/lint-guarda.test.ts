@@ -1,0 +1,38 @@
+// Canário da guarda de lint do 04 8.5 (eslint.config.mjs): cada variante de tabela com chave string
+// consultada com texto externo precisa ser barrada, e as formas seguras precisam passar.
+import { ESLint } from 'eslint'
+import { describe, expect, it } from 'vitest'
+
+const eslint = new ESLint({ cwd: process.cwd() })
+
+/** Mensagens da guarda (só `no-restricted-syntax`) para um trecho como se estivesse em `arquivo`. */
+async function barrado(codigo: string, arquivo: string): Promise<number> {
+  const [resultado] = await eslint.lintText(codigo, { filePath: arquivo })
+  return resultado!.messages.filter((m) => m.ruleId === 'no-restricted-syntax').length
+}
+
+const FORA = 'src/lib/ofertas/canario.ts'
+const COMPARACAO = 'src/lib/comparacao/canario.ts'
+const TELA = 'src/app/fornecedor/canario.tsx'
+
+describe('guarda 04 8.5: tabela com chave string', () => {
+  it.each([
+    ['Record<string, …> de objeto literal', 'export const T: Record<string, string> = { a: "b" }\n', FORA],
+    ['assinatura de índice na anotação', 'export const T: { [chave: string]: string } = { a: "b" }\n', FORA],
+    ['assinatura de índice num alias de tipo', 'export type Tabela = { [chave: string]: number }\n', FORA],
+    ['assinatura de índice numa interface', 'export interface Tabela { [chave: string]: number }\n', TELA],
+    ['satisfies Record<string, …>', 'export const T = { a: 1 } satisfies Record<string, number>\n', FORA],
+    ['as Record<string, …>', 'export const T = { a: 1 } as Record<string, number>\n', TELA],
+    ['assinatura de índice em src/lib/comparacao', 'export type T = { [k: string]: number }\n', COMPARACAO],
+  ])('barra %s', async (_, codigo, arquivo) => {
+    expect(await barrado(codigo, arquivo)).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['Map', 'export const T = new Map([["a", "b"]])\n', FORA],
+    ['Record de chave literal fora da comparação', 'export const T: Record<"a" | "b", string> = { a: "", b: "" }\n', TELA],
+    ['parâmetro Record<string, …> (não é tabela literal)', 'export const f = (env: Record<string, string | undefined>) => env\n', FORA],
+  ])('deixa passar %s', async (_, codigo, arquivo) => {
+    expect(await barrado(codigo, arquivo)).toBe(0)
+  })
+})

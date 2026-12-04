@@ -10,11 +10,12 @@ import estilos from './fornecedor.module.css'
 
 export const metadata: Metadata = { title: 'Painel do fornecedor' }
 
-const AVISOS: Record<string, string> = {
-  criada: 'Oferta criada.',
-  editada: 'Oferta atualizada.',
-  excluida: 'Oferta excluída.',
-}
+// `Map`: a chave vem da URL (`?ok=__proto__` não pode achar nada no protótipo; 04 8.5).
+const AVISOS: ReadonlyMap<string, string> = new Map([
+  ['criada', 'Oferta criada.'],
+  ['editada', 'Oferta atualizada.'],
+  ['excluida', 'Oferta excluída.'],
+])
 
 type Props = { searchParams: Promise<{ ok?: string | string[]; erro?: string | string[] }> }
 
@@ -24,8 +25,7 @@ export default async function FornecedorPage({ searchParams }: Props) {
   if (usuario === null || fornecedorId === null) return <AcessoNegado />
 
   const { ok, erro } = await searchParams
-  // `Object.hasOwn`: a chave vem da URL; sem isso `?ok=__proto__` devolveria `Object.prototype` e quebraria a página.
-  const aviso = typeof ok === 'string' && Object.hasOwn(AVISOS, ok) ? AVISOS[ok] : undefined
+  const aviso = typeof ok === 'string' ? AVISOS.get(ok) : undefined
   const ofertas = listarOfertasDoFornecedor(banco(), fornecedorId)
 
   return (
