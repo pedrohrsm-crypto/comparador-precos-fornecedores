@@ -36,32 +36,17 @@ export function nota(a: Assinatura, b: Assinatura): number {
   return PESO_TERMOS * dice(a.termos, b.termos) + (1 - PESO_TERMOS) * dice(a.trigramas, b.trigramas)
 }
 
-/** Uma medida casa com outra se as bases forem iguais; se uma das duas não tem unidade, compara o número escrito. */
-function medidasCasam(a: string, b: string): boolean {
-  const [escritoA, baseA] = a.split('|') as [string, string]
-  const [escritoB, baseB] = b.split('|') as [string, string]
-  return baseA !== '' && baseB !== '' ? baseA === baseB : escritoA === escritoB
-}
-
-/**
- * Cada medida de `menor` casa com uma medida diferente de `maior` (casamento um a um, por busca com
- * volta atrás: as listas têm poucos itens). Sem o um a um, o "1" de "tipo 1" casaria com "1 kg" e
- * o "5 kg" ficaria sem par sem ninguém perceber.
- */
-function contidas(menor: readonly string[], maior: readonly string[]): boolean {
-  if (menor.length > maior.length) return false
-  const usadas = new Array<boolean>(maior.length).fill(false)
-  const casar = (i: number): boolean => {
-    if (i === menor.length) return true
-    for (let j = 0; j < maior.length; j++) {
-      if (usadas[j] || !medidasCasam(menor[i]!, maior[j]!)) continue
-      usadas[j] = true
-      if (casar(i + 1)) return true
-      usadas[j] = false
-    }
-    return false
+/** Medidas por dimensão: `dimensão → valores em ordem, com repetição` ("gb" → "128 256"). */
+function porDimensao(medidas: readonly string[]): Map<string, string> {
+  const listas = new Map<string, string[]>()
+  for (const medida of medidas) {
+    const separador = medida.indexOf(':')
+    const dimensao = medida.slice(0, separador)
+    const lista = listas.get(dimensao) ?? []
+    lista.push(medida.slice(separador + 1))
+    listas.set(dimensao, lista)
   }
-  return casar(0)
+  return new Map([...listas].map(([dimensao, valores]) => [dimensao, valores.sort().join(' ')]))
 }
 
 function familias(atributos: readonly string[]): Map<string, Set<string>> {
@@ -75,21 +60,36 @@ function familias(atributos: readonly string[]): Map<string, Set<string>> {
   return mapa
 }
 
+const contem = <T>(maior: ReadonlySet<T> | ReadonlyMap<T, unknown>, menor: Iterable<T>) => {
+  for (const item of menor) if (!maior.has(item)) return false
+  return true
+}
+
 /**
- * Regra dura (issue #2): dois nomes só podem ser o mesmo produto se
- * 1. as medidas de um estiverem contidas nas do outro. Números iguais → compatível; um nome que
- *    omite um número ("Pendrive 32GB" × "Pendrive 32GB USB 3.0") → compatível; números diferentes
- *    dos dois lados (128GB × 256GB, X10 × X11, 110V × 220V, 500 ml × 1 L, 32GB × 32MB) → não;
- * 2. a quantidade da embalagem for a mesma, sem omissão ("500ml" × "500ml cx 12" → não);
- * 3. nenhum atributo da mesma família divergir (azul × preto, P × G, neutro × limão → não).
+ * Regra dura (issue #2, decisão #13): dois nomes só podem ser o mesmo produto se
+ * 1. em toda dimensão presente nos dois (gb, ml, g, mm, w, v, dimensoes, n…), os valores forem
+ *    iguais, com repetição: 128GB × 256GB, X10 × X11, 110V × 220V, 500 ml × 1 L, 2 m × 1,5 m,
+ *    20x20x20 × 20x30x40 → não. Número sem unidade (`n`) é outra dimensão: não cobre medida;
+ * 2. só um dos lados omitir dimensões (regra "contida"): "Pendrive 32GB" × "Pendrive 32GB USB 3.0"
+ *    → sim; cada lado com uma dimensão que o outro não tem → não;
+ * 3. a quantidade da embalagem for a mesma, sem omissão ("500ml" × "500ml cx 12" → não);
+ * 4. os qualificadores forem os mesmos, sem omissão ("X10" × "X10 Pro", "AA" × "AAA" → não);
+ * 5. nenhum atributo da mesma família divergir (azul × preto, P × G, neutro × limão → não).
  */
 export function especificacoesCompativeis(a: Especificacao, b: Especificacao): boolean {
-  if (!contidas(a.medidas, b.medidas) && !contidas(b.medidas, a.medidas)) return false
+  const medidasA = porDimensao(a.medidas)
+  const medidasB = porDimensao(b.medidas)
+  for (const [dimensao, valores] of medidasA) {
+    const deB = medidasB.get(dimensao)
+    if (deB !== undefined && deB !== valores) return false
+  }
+  if (!contem(medidasA, medidasB.keys()) && !contem(medidasB, medidasA.keys())) return false
   if (a.quantidades.join(' ') !== b.quantidades.join(' ')) return false
+  if (a.qualificadores.join(' ') !== b.qualificadores.join(' ')) return false
   const deB = familias(b.atributos)
   for (const [familia, valoresA] of familias(a.atributos)) {
     const valoresB = deB.get(familia)
-    if (valoresB && (valoresA.size !== valoresB.size || [...valoresA].some((v) => !valoresB.has(v)))) return false
+    if (valoresB && (valoresA.size !== valoresB.size || !contem(valoresB, valoresA))) return false
   }
   return true
 }
