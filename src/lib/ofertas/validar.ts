@@ -1,5 +1,6 @@
 // Validação de uma oferta digitada (formulário) ou lida do CSV. Pura: sem banco, sem cookie.
 // As regras de nome, marca, preço, estoque, categoria e unidade moram aqui e só aqui.
+import { normalizarMarca } from '../comparacao/marca.ts'
 import { lerPreco } from '../dinheiro.ts'
 
 export const CAMPOS = ['nome', 'marca', 'categoria', 'unidade', 'preco', 'estoque'] as const
@@ -54,8 +55,10 @@ export function validarOferta(bruta: OfertaBruta): ResultadoValidacao {
     erros.nome = `O nome deve ter de ${NOME_MIN} a ${NOME_MAX} caracteres.`
   }
 
-  // Marca opcional: vazia vira `null`; ausente fica `undefined` (ver `OfertaValida`).
-  const marca = bruta.marca === undefined ? undefined : limpar(bruta.marca) || null
+  // Marca opcional: vazia, ou sem letra nem dígito ("-", "®"), vira `null`, porque a comparação a leria
+  // como sem marca; ausente fica `undefined` (ver `OfertaValida`).
+  const limpa = bruta.marca === undefined ? undefined : limpar(bruta.marca)
+  const marca = limpa === undefined ? undefined : normalizarMarca(limpa) === null ? null : limpa
   if (marca && marca.length > MARCA_MAX) erros.marca = `A marca deve ter até ${MARCA_MAX} caracteres.`
 
   const categoria = limpar(bruta.categoria)

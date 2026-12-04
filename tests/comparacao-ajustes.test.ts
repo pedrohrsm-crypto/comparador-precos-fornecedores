@@ -113,3 +113,9 @@ describe('mais variantes do bloco AxBxC', () => {
     juntos('Caixa Caixalta 30cm x 20cm x 15cm', 'Caixa Caixalta 30x20x15 cm')
   })
 })
+
+describe('blocos AxBxC: casamento completo, não guloso', () => {
+  it('[1x2 sem unidade, 10x20 mm] casa com [10x20 mm, 1x2 mm]', () => {
+    juntos('Kit Caixalta 1x2 e 10x20 mm', 'Kit Caixalta 10x20 mm e 1x2 mm')
+  })
+})

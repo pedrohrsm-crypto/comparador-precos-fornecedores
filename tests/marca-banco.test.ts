@@ -168,6 +168,8 @@ describe('validação', () => {
   it('marca opcional: limpa espaços, vazia vira null, ausente fica fora, até 60 caracteres', () => {
     expect(validarOferta({ ...base, marca: '  Traço   Fino ' })).toMatchObject({ ok: true, oferta: { marca: 'Traço Fino' } })
     expect(validarOferta({ ...base, marca: '   ' })).toMatchObject({ ok: true, oferta: { marca: null } })
+    expect(validarOferta({ ...base, marca: ' - ' })).toMatchObject({ ok: true, oferta: { marca: null } })
+    expect(validarOferta({ ...base, marca: '®' })).toMatchObject({ ok: true, oferta: { marca: null } })
     const semMarca = validarOferta(base)
     expect(semMarca.ok && 'marca' in semMarca.oferta).toBe(false)
     expect(validarOferta({ ...base, marca: 'm'.repeat(MARCA_MAX) }).ok).toBe(true)

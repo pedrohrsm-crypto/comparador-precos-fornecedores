@@ -96,16 +96,25 @@ function mesmoBloco(a: Bloco, b: Bloco): boolean {
   return FATORES_PARA_MM.some((fator) => semUnidade.valores.every((v, i) => iguais(v * fator, emMm.valores[i]!)))
 }
 
-/** Os dois multiconjuntos de blocos se correspondem um a um (casamento guloso; na dúvida, separa). */
+/**
+ * Os dois multiconjuntos de blocos se correspondem um a um. Busca com retrocesso, não gulosa: um bloco
+ * sem unidade casa com mais de um bloco em mm, e a primeira escolha pode tirar o par de outro. Um nome
+ * tem poucos blocos, então o custo é desprezível.
+ */
 function blocosCompativeis(a: readonly Bloco[], b: readonly Bloco[]): boolean {
   if (a.length !== b.length) return false
-  const usados = new Set<number>()
-  for (const bloco of a) {
-    const k = b.findIndex((outro, i) => !usados.has(i) && mesmoBloco(bloco, outro))
-    if (k === -1) return false
-    usados.add(k)
+  const usados = new Array<boolean>(b.length).fill(false)
+  const casar = (i: number): boolean => {
+    if (i === a.length) return true
+    for (let k = 0; k < b.length; k++) {
+      if (usados[k] || !mesmoBloco(a[i]!, b[k]!)) continue
+      usados[k] = true
+      if (casar(i + 1)) return true
+      usados[k] = false
+    }
+    return false
   }
-  return true
+  return casar(0)
 }
 
 /**

@@ -112,3 +112,31 @@ describe('normalizarMarca e extrairMarca', () => {
     expect(extrairMarca('Kit Constructor', dicionarioDeMarcas(['constructor']))).toBe('constructor')
   })
 })
+
+describe('achados do segundo code-review', () => {
+  it('a marca ambígua no catálogo inteiro não vira marca única com o filtro', () => {
+    // "Pro" só existe fora do filtro; dentro dele há uma oferta Sonora (outro produto) e uma Kordel.
+    db.prepare(
+      `INSERT INTO ofertas (fornecedor_id, nome, marca, categoria, unidade, preco_centavos, estoque)
+       VALUES (1, 'Fone de ouvido Pro', 'Pro', 'Outros', 'un', 100, 1),
+              (2, 'Cabo auxiliar Sonora', 'Sonora', 'Áudio', 'un', 100, 1),
+              (3, 'Fone Pro Sonora', NULL, 'Áudio', 'un', 100, 1),
+              (4, 'Fone Pro Sonora', 'Kordel', 'Áudio', 'un', 100, 1)`,
+    ).run()
+    const juntosNoGrupo = (ofertas: OfertaBase[]) =>
+      agrupar(ofertas).find((g) => g.ofertas.some((o) => o.nome === 'Fone Pro Sonora'))?.ofertas.length
+    // Sem filtro, a 3 é ambígua (Pro × Sonora), não tem marca e agrupa com a 4; com o filtro, igual.
+    expect(juntosNoGrupo(lerOfertas(db))).toBe(2)
+    expect(juntosNoGrupo(lerOfertas(db, { categoria: 'Áudio' }))).toBe(2)
+  })
+
+  it('marca sem letra nem dígito ("-", "®") conta como sem marca, também na leitura', () => {
+    db.prepare(
+      `INSERT INTO ofertas (fornecedor_id, nome, marca, categoria, unidade, preco_centavos, estoque)
+       VALUES (1, 'Bloco Verdelar 50 folhas', 'Verdelar', 'Papelaria', 'un', 500, 1),
+              (2, 'Detergente Verdelar neutro 500 mL', '-', 'Limpeza', 'un', 235, 1)`,
+    ).run()
+    const detergente = lerOfertas(db, { categoria: 'Limpeza' }).find((o) => o.nome.includes('Verdelar'))
+    expect(detergente?.marcaDoNome).toBe('verdelar')
+  })
+})

@@ -17,7 +17,10 @@ export type OfertaBase = {
    * existem nos dados (ver `marca.ts`); se não acha, a marca não barra o agrupamento (decisão #13).
    */
   marca?: string | null
-  /** Marca achada no nome por quem leu do banco, com o dicionário do catálogo inteiro (`lerOfertas`). */
+  /**
+   * Marca achada no nome por quem leu do banco, com o dicionário do catálogo inteiro (`lerOfertas`).
+   * `null`: procurada e não achada (ou ambígua). `undefined`: não procurada; o agrupamento procura.
+   */
   marcaDoNome?: string | null
 }
 

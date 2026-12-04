@@ -3,7 +3,7 @@
 //   1. confere a guarda `podeEditarOferta` (o dono vem do banco, nunca do formulário);
 //   2. põe o fornecedor no WHERE do SQL (segunda barreira);
 //   3. confere as linhas afetadas (`escrever`).
-import type { DatabaseSync } from 'node:sqlite'
+import type { DatabaseSync, StatementSync } from 'node:sqlite'
 import { podeEditarOferta, type UsuarioAcesso } from '../acesso.ts'
 import type { LinhaCsv } from '../csv/ofertas.ts'
 import { emTransacao } from '../db/migrar.ts'
@@ -36,27 +36,37 @@ function escritas(db: DatabaseSync) {
       throw new Error('O banco ainda não tem a coluna ofertas.marca: aplique a migration 0002 antes de gravar marca.')
     }
   }
+  // Cada SQL é preparado uma vez por chamada de `escritas` (uma importação inteira usa os mesmos).
+  const preparados = new Map<string, StatementSync>()
+  const preparar = (sql: string) => {
+    let stmt = preparados.get(sql)
+    if (!stmt) {
+      stmt = db.prepare(sql)
+      preparados.set(sql, stmt)
+    }
+    return stmt
+  }
+  const sqlInserir = comMarca
+    ? `INSERT INTO ofertas (fornecedor_id, nome, marca, categoria, unidade, preco_centavos, estoque)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    : `INSERT INTO ofertas (fornecedor_id, nome, categoria, unidade, preco_centavos, estoque)
+       VALUES (?, ?, ?, ?, ?, ?)`
+  // `fornecedor_id` no WHERE é a segunda barreira (o dono já foi conferido pela guarda).
+  const sqlAtualizar = (mudaMarca: boolean) => `UPDATE ofertas
+                  SET nome = ?, ${mudaMarca ? 'marca = ?, ' : ''}categoria = ?, unidade = ?, preco_centavos = ?, estoque = ?,
+                      atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                WHERE id = ? AND fornecedor_id = ?`
   return {
     inserir(fornecedorId: number, o: OfertaValida) {
       exigirColuna(o)
-      const sql = comMarca
-        ? `INSERT INTO ofertas (fornecedor_id, nome, marca, categoria, unidade, preco_centavos, estoque)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
-        : `INSERT INTO ofertas (fornecedor_id, nome, categoria, unidade, preco_centavos, estoque)
-           VALUES (?, ?, ?, ?, ?, ?)`
       const marca = comMarca ? [o.marca ?? null] : []
-      return escrever(db.prepare(sql), [fornecedorId, o.nome, ...marca, o.categoria, o.unidade, o.precoCentavos, o.estoque])
+      return escrever(preparar(sqlInserir), [fornecedorId, o.nome, ...marca, o.categoria, o.unidade, o.precoCentavos, o.estoque])
     },
     atualizar(id: number, fornecedorId: number, o: OfertaValida) {
       exigirColuna(o)
       const mudaMarca = comMarca && o.marca !== undefined
-      // `fornecedor_id` no WHERE é a segunda barreira (o dono já foi conferido pela guarda).
-      const sql = `UPDATE ofertas
-                      SET nome = ?, ${mudaMarca ? 'marca = ?, ' : ''}categoria = ?, unidade = ?, preco_centavos = ?, estoque = ?,
-                          atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-                    WHERE id = ? AND fornecedor_id = ?`
       const marca = mudaMarca ? [o.marca ?? null] : []
-      return escrever(db.prepare(sql), [o.nome, ...marca, o.categoria, o.unidade, o.precoCentavos, o.estoque, id, fornecedorId])
+      return escrever(preparar(sqlAtualizar(mudaMarca)), [o.nome, ...marca, o.categoria, o.unidade, o.precoCentavos, o.estoque, id, fornecedorId])
     },
   }
 }

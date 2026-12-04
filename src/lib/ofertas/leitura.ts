@@ -2,14 +2,15 @@
 // testes (banco em memória); o app passa `banco()`. SQL só com parâmetros `?`.
 import type { DatabaseSync } from 'node:sqlite'
 import type { OfertaBase } from '../comparacao/agrupar.ts'
-import { dicionarioDeMarcas, extrairMarca } from '../comparacao/marca.ts'
+import { dicionarioDeMarcas, extrairMarca, normalizarMarca } from '../comparacao/marca.ts'
 import { colunasDaOferta, inteiro, listarMarcas, paraOfertaLida, texto, type LinhaSql, type OfertaLida } from './linha.ts'
 
 export type OfertaComFornecedor = OfertaBase &
   OfertaLida & {
     /**
      * Sem marca informada: a marca achada no nome pelas marcas do catálogo inteiro, já normalizada
-     * ("grao serrano"); `null` se não achou ou se a marca foi informada. `marca` fica como o fornecedor deixou.
+     * ("grao serrano"); `null` se não achou, se achou ambígua ou se a marca foi informada (então a
+     * comparação usa a informada). `marca` fica como o fornecedor deixou.
      */
     marcaDoNome: string | null
     fornecedorNome: string
@@ -80,7 +81,9 @@ export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): Ofer
     .prepare(`${selectOfertas(db)}${onde} ORDER BY o.id`)
     .all(...parametros)
     .map(paraOferta)
-  if (ofertas.every((o) => o.marca !== null)) return ofertas
+  // "Informada" é a que sobra depois de normalizar: "-" ou "®" no banco contam como sem marca.
+  const semMarca = (o: OfertaComFornecedor) => normalizarMarca(o.marca) === null
+  if (!ofertas.some(semMarca)) return ofertas
   const dicionario = dicionarioDeMarcas(listarMarcas(db))
-  return ofertas.map((o) => (o.marca !== null ? o : { ...o, marcaDoNome: extrairMarca(o.nome, dicionario) }))
+  return ofertas.map((o) => (semMarca(o) ? { ...o, marcaDoNome: extrairMarca(o.nome, dicionario) } : o))
 }

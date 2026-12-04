@@ -75,14 +75,18 @@ export function extrairMarca(nome: string, dicionario: DicionarioDeMarcas): stri
 }
 
 /**
- * A marca que a comparação usa: a informada (normalizada); se vazia, a já achada no nome por quem leu
- * do banco (`marcaDoNome`); senão, a achada agora pelo dicionário.
+ * A marca que a comparação usa: a informada (normalizada). Se vazia: a que quem leu do banco já procurou
+ * no nome (`marcaDoNome`; `null` = procurou e não achou, ou achou ambígua), sem procurar de novo num
+ * dicionário menor; se ninguém procurou (`undefined`), a achada agora pelo dicionário.
  */
 export function marcaDaOferta(
   oferta: { nome: string; marca?: string | null; marcaDoNome?: string | null },
   dicionario: DicionarioDeMarcas,
 ): string | null {
-  return normalizarMarca(oferta.marca) ?? normalizarMarca(oferta.marcaDoNome) ?? extrairMarca(oferta.nome, dicionario)
+  const informada = normalizarMarca(oferta.marca)
+  if (informada !== null) return informada
+  if (oferta.marcaDoNome !== undefined) return normalizarMarca(oferta.marcaDoNome)
+  return extrairMarca(oferta.nome, dicionario)
 }
 
 /** Regra dura da marca: só barra quando as duas ofertas têm marca e elas diferem. */
