@@ -25,7 +25,9 @@ export function enderecoComAviso(referer: string | null, host: string | null, pa
   if (referer === null || host === null) return comAviso(new URL(padrao, 'http://local'))
   try {
     const url = new URL(referer)
-    return url.host === host ? comAviso(url) : comAviso(new URL(padrao, 'http://local'))
+    // `//x` e `/\x` são endereços de outro site para o navegador: só vale caminho que começa com uma barra e um caractere comum.
+    const caminhoLocal = /^\/(?![/\\])/.test(url.pathname)
+    return url.host === host && caminhoLocal ? comAviso(url) : comAviso(new URL(padrao, 'http://local'))
   } catch {
     return comAviso(new URL(padrao, 'http://local'))
   }

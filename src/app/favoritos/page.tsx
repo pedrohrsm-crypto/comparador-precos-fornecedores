@@ -4,7 +4,7 @@ import { connection } from 'next/server'
 import { AcoesOferta } from '@/components/comparacao/AcoesOferta'
 import { podeFavoritar } from '@/lib/acesso'
 import { banco } from '@/lib/db'
-import { AVISO_SOMENTE_LEITURA, MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
+import { AVISO_SOMENTE_LEITURA, MENSAGEM_SOMENTE_LEITURA, modoSomenteLeitura } from '@/lib/demo'
 import { formatarCentavos } from '@/lib/dinheiro'
 import { listarFavoritos } from '@/lib/favoritos'
 import { lerWhatsapps } from '@/lib/fornecedores'
@@ -44,7 +44,7 @@ export default async function FavoritosPage({ searchParams }: Props) {
   return (
     <section aria-labelledby="titulo-pagina">
       <h1 id="titulo-pagina">Favoritos</h1>
-      {aviso === AVISO_SOMENTE_LEITURA && (
+      {aviso === AVISO_SOMENTE_LEITURA && modoSomenteLeitura() && (
         <p role="status" className="aviso" data-testid="aviso-somente-leitura">
           {MENSAGEM_SOMENTE_LEITURA}
         </p>

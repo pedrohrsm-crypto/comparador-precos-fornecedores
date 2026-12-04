@@ -163,6 +163,13 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
   })
 })
 
+test('fora da demonstração somente leitura, o aviso do endereço não aparece (um link copiado da demo não mente)', async ({ page }) => {
+  await page.goto('/comparar?aviso=somente-leitura')
+  await expect(page.getByTestId('contagem')).toBeVisible()
+  await expect(page.getByTestId('aviso-somente-leitura')).toHaveCount(0)
+  await expect(page.getByTestId('faixa-demo')).toHaveCount(0)
+})
+
 test.describe('filtros pelo endereço', () => {
   test('o link com faixa, estoque, UF e ordem mostra só o que combina, sem apagar o que foi pedido', async ({ page }) => {
     await page.goto('/comparar?q=nebula&min=1.800,00&max=2.300&estoque=1&uf=SP&ordem=preco')

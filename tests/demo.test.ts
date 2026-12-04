@@ -147,4 +147,10 @@ describe('enderecoComAviso', () => {
     expect(enderecoComAviso('isto não é um endereço', 'demo.exemplo', '/comparar')).toBe(padrao)
     expect(enderecoComAviso('https://demo.exemplo/x', null, '/comparar')).toBe(padrao)
   })
+
+  it('caminho que começa com // ou /\\ seria outro site para o navegador: vale o padrão', () => {
+    const padrao = `/comparar?aviso=${AVISO_SOMENTE_LEITURA}`
+    expect(enderecoComAviso('https://demo.exemplo//outro.exemplo/x', 'demo.exemplo', '/comparar')).toBe(padrao)
+    expect(enderecoComAviso('https://demo.exemplo/\\outro.exemplo/x', 'demo.exemplo', '/comparar')).toBe(padrao)
+  })
 })

@@ -7,7 +7,7 @@ import { podeFavoritar } from '@/lib/acesso'
 import { enderecoSemFiltros, filtrarGruposPorBusca, lerConsulta, ordenarGrupos, type ParametrosDaUrl } from '@/lib/busca'
 import { agrupar } from '@/lib/comparacao'
 import { banco } from '@/lib/db'
-import { AVISO_SOMENTE_LEITURA, MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
+import { AVISO_SOMENTE_LEITURA, MENSAGEM_SOMENTE_LEITURA, modoSomenteLeitura } from '@/lib/demo'
 import { idsFavoritos } from '@/lib/favoritos'
 import { lerWhatsapps, listarUfs } from '@/lib/fornecedores'
 import { listarCategorias } from '@/lib/ofertas/escrita'
@@ -54,7 +54,7 @@ export default async function CompararPage({ searchParams }: Props) {
         diferentes. A primeira linha é a mais barata; as ofertas sem estoque ficam no fim.
       </p>
 
-      {parametros.aviso === AVISO_SOMENTE_LEITURA && (
+      {parametros.aviso === AVISO_SOMENTE_LEITURA && modoSomenteLeitura() && (
         <p role="status" className="aviso" data-testid="aviso-somente-leitura">
           {MENSAGEM_SOMENTE_LEITURA}
         </p>

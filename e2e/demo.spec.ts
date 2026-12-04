@@ -19,6 +19,22 @@ test('uma faixa no topo avisa que a demonstração só lê', async ({ page }) =>
   await expect(page.getByTestId('faixa-demo')).toBeVisible()
 })
 
+test('a faixa e o aviso não criam rolagem horizontal em 360 px nem a 140% (257 px), nos dois temas', async ({ page }) => {
+  for (const esquema of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: esquema })
+    for (const largura of [360, 257]) {
+      await page.setViewportSize({ width: largura, height: 740 })
+      await page.goto('/comparar?aviso=somente-leitura')
+      await expect(page.getByTestId('aviso-somente-leitura')).toBeVisible()
+      const { rolagem, visivel } = await page.evaluate(() => ({
+        rolagem: document.documentElement.scrollWidth,
+        visivel: document.documentElement.clientWidth,
+      }))
+      expect(rolagem, `${esquema}, ${largura} px`).toBeLessThanOrEqual(visivel)
+    }
+  }
+})
+
 test('comprador: favoritar mostra a mensagem, mantém a busca e não grava o favorito', async ({ page }) => {
   await entrarComo(page, 'Marina Teixeira')
   await page.goto('/comparar?q=nebula')
