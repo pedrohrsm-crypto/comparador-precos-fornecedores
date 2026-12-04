@@ -15,7 +15,15 @@ export function trigramas(listaDeTermos: readonly string[]): Set<string> {
 export const PESO_TERMOS = 0.5
 
 /** Um bloco AxBxC: em milímetros, ou sem unidade (os números como foram escritos). */
-type Bloco = { emMm: boolean; valores: readonly number[] }
+type Bloco = {
+  emMm: boolean
+  valores: readonly number[]
+  /**
+   * Leituras em mm como texto, calculadas uma vez: o bloco em mm tem uma; o sem unidade tem três (lido
+   * em mm, cm ou m). A primeira é sempre os números como estão.
+   */
+  leituras: readonly string[]
+}
 
 /**
  * A especificação na forma que a regra dura consulta, calculada uma vez por nome (e não a cada par):
@@ -28,6 +36,8 @@ export type Perfil = {
   medidas: ReadonlyMap<string, string>
   /** Blocos AxBxC, em ordem. */
   blocos: readonly Bloco[]
+  /** As grafias dos blocos, ordenadas ("mm:300x200x150 ?:30x20x15"): a mesma lista é o mesmo multiconjunto. */
+  grafiasDosBlocos: string
   /** Todas as dimensões presentes, inclusive `dimensoes` se houver bloco. */
   dimensoes: ReadonlySet<string>
   quantidades: string
@@ -36,6 +46,12 @@ export type Perfil = {
 }
 
 const numero = (texto: string) => Number(texto.replace(',', '.'))
+
+/** Fatores de mm, cm e m para milímetros: a unidade que um bloco sem unidade pode ter omitido. */
+const FATORES_PARA_MM = [1, 10, 1000] as const
+
+/** Bloco como texto ("mm:300x200x150", "?:30x20x15"): a mesma grafia é o mesmo bloco. */
+const textoDoBloco = (bloco: Bloco) => `${bloco.emMm ? 'mm' : '?'}:${bloco.valores.join('x')}`
 
 export function perfil(e: Especificacao): Perfil {
   const listas = new Map<string, string[]>()
@@ -46,7 +62,10 @@ export function perfil(e: Especificacao): Perfil {
     const valor = medida.slice(separador + 1)
     if (dimensao === 'dimensoes') {
       const [unidade, numeros = ''] = valor.split(':')
-      blocos.push({ emMm: unidade === 'mm', valores: numeros.split('x').map(numero) })
+      const valores = numeros.split('x').map(numero)
+      const emMm = unidade === 'mm'
+      const leitura = (fator: number) => valores.map((v) => Math.round(v * fator * 1e6)).join('x')
+      blocos.push({ emMm, valores, leituras: emMm ? [leitura(1)] : FATORES_PARA_MM.map(leitura) })
       continue
     }
     const lista = listas.get(dimensao) ?? []
@@ -68,6 +87,7 @@ export function perfil(e: Especificacao): Perfil {
     chave: [e.medidas, e.quantidades, e.qualificadores, e.atributos].map((l) => l.join(' ')).join('|'),
     medidas,
     blocos,
+    grafiasDosBlocos: blocos.map(textoDoBloco).sort().join(' '),
     dimensoes,
     quantidades: e.quantidades.join(' '),
     qualificadores: e.qualificadores.join(' '),
@@ -80,9 +100,6 @@ const contem = <T>(maior: ReadonlySet<T>, menor: Iterable<T>) => {
   return true
 }
 
-/** Fatores de mm, cm e m para milímetros: a unidade que um bloco sem unidade pode ter omitido. */
-const FATORES_PARA_MM = [1, 10, 1000] as const
-const iguais = (x: number, y: number) => Math.round(x * 1e6) === Math.round(y * 1e6)
 
 /**
  * Mesmo bloco? Dois em mm: os mesmos milímetros (`30x20x15 cm` = `300x200x150 mm`; × `30x20x15 mm`, não).
@@ -90,31 +107,50 @@ const iguais = (x: number, y: number) => Math.round(x * 1e6) === Math.round(y * 
  * ou m, der os mesmos milímetros (a unidade omitida, decisão #13). A ordem escrita conta.
  */
 function mesmoBloco(a: Bloco, b: Bloco): boolean {
-  if (a.valores.length !== b.valores.length) return false
-  if (a.emMm === b.emMm) return a.valores.every((v, i) => iguais(v, b.valores[i]!))
+  if (a.emMm === b.emMm) return a.leituras[0] === b.leituras[0]
   const [semUnidade, emMm] = a.emMm ? [b, a] : [a, b]
-  return FATORES_PARA_MM.some((fator) => semUnidade.valores.every((v, i) => iguais(v * fator, emMm.valores[i]!)))
+  return semUnidade.leituras.includes(emMm.leituras[0]!)
 }
 
+
 /**
- * Os dois multiconjuntos de blocos se correspondem um a um. Busca com retrocesso, não gulosa: um bloco
- * sem unidade casa com mais de um bloco em mm, e a primeira escolha pode tirar o par de outro. Um nome
- * tem poucos blocos, então o custo é desprezível.
+ * Acima disto, os blocos só casam com a mesma grafia, sem ler bloco sem unidade como mm, cm ou m
+ * (na dúvida, separa). Nome real raramente tem mais de dois blocos AxBxC; com 3, o emparelhamento faz
+ * no máximo 9 comparações de texto por par, e o custo fica limitado para qualquer nome que o fornecedor
+ * digite (medido na devolutiva do PR #17: 12 blocos levavam 71,8 s na busca com retrocesso).
  */
-function blocosCompativeis(a: readonly Bloco[], b: readonly Bloco[]): boolean {
+export const LIMITE_BLOCOS_FLEXIVEIS = 3
+
+/**
+ * Os dois multiconjuntos de blocos se correspondem um a um.
+ * 1. Mesma lista de grafias (ordenadas) → sim, sem mais conta.
+ * 2. Até `LIMITE_BLOCOS_FLEXIVEIS` blocos: emparelhamento bipartido por caminhos aumentantes (Kuhn),
+ *    polinomial, porque um bloco sem unidade casa com mais de um em mm e uma escolha gulosa pode tirar o par
+ *    de outro. A busca com retrocesso de antes era fatorial (12 blocos: 71,8 s).
+ * 3. Acima do teto: só a grafia igual (já conferida em 1) → não.
+ */
+function blocosCompativeis(pa: Perfil, pb: Perfil): boolean {
+  const a = pa.blocos
+  const b = pb.blocos
   if (a.length !== b.length) return false
-  const usados = new Array<boolean>(b.length).fill(false)
-  const casar = (i: number): boolean => {
-    if (i === a.length) return true
+  if (pa.grafiasDosBlocos === pb.grafiasDosBlocos) return true
+  if (a.length > LIMITE_BLOCOS_FLEXIVEIS) return false
+  const parDe = new Array<number>(b.length).fill(-1)
+  const aumentar = (i: number, visitados: boolean[]): boolean => {
     for (let k = 0; k < b.length; k++) {
-      if (usados[k] || !mesmoBloco(a[i]!, b[k]!)) continue
-      usados[k] = true
-      if (casar(i + 1)) return true
-      usados[k] = false
+      if (visitados[k] || !mesmoBloco(a[i]!, b[k]!)) continue
+      visitados[k] = true
+      if (parDe[k] === -1 || aumentar(parDe[k]!, visitados)) {
+        parDe[k] = i
+        return true
+      }
     }
     return false
   }
-  return casar(0)
+  for (let i = 0; i < a.length; i++) {
+    if (!aumentar(i, new Array<boolean>(b.length).fill(false))) return false
+  }
+  return true
 }
 
 /**
@@ -137,7 +173,7 @@ export function perfisCompativeis(a: Perfil, b: Perfil): boolean {
     const deB = b.medidas.get(dimensao)
     if (deB !== undefined && deB !== valores) return false
   }
-  if (a.blocos.length > 0 && b.blocos.length > 0 && !blocosCompativeis(a.blocos, b.blocos)) return false
+  if (a.blocos.length > 0 && b.blocos.length > 0 && !blocosCompativeis(a, b)) return false
   if (!contem(a.dimensoes, b.dimensoes) && !contem(b.dimensoes, a.dimensoes)) return false
   for (const [familia, valoresA] of a.atributos) {
     const valoresB = b.atributos.get(familia)

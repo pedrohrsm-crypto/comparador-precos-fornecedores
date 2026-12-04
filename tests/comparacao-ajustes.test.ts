@@ -119,3 +119,56 @@ describe('blocos AxBxC: casamento completo, não guloso', () => {
     juntos('Kit Caixalta 1x2 e 10x20 mm', 'Kit Caixalta 10x20 mm e 1x2 mm')
   })
 })
+
+describe('desempenho: muitos blocos AxBxC no mesmo nome (devolutiva do PM no PR #17)', () => {
+  const caixa = (k: number, ultimo: string) => `Caixa ${'1x1 '.repeat(k)}${ultimo}`
+
+  it.each([12, 27])('dois nomes com %i blocos "1x1" e um último diferente: < 50 ms e separados', (k) => {
+    // k = 27 é o maior que cabe no nome (NOME_MAX = 120).
+    expect(caixa(k, '2x2').length).toBeLessThanOrEqual(120)
+    const inicio = performance.now()
+    const grupos = agrupar([oferta(caixa(k, '2x2')), oferta(caixa(k, '3x3'))])
+    const ms = performance.now() - inicio
+    expect(grupos).toHaveLength(2)
+    expect(ms).toBeLessThan(50)
+  })
+
+  it('500 nomes com 12 blocos cada, numa categoria: mediana < 500 ms', () => {
+    const ofertas = Array.from({ length: 500 }, (_, i) => oferta(`${caixa(12, `${(i % 7) + 2}x${(i % 5) + 2}`)} lote ${i}`, 'Blocos'))
+    const tempos = [0, 1, 2].map(() => {
+      const inicio = performance.now()
+      agrupar(ofertas)
+      return performance.now() - inicio
+    })
+    expect(tempos.sort((a, b) => a - b)[1]!).toBeLessThan(500)
+  })
+})
+
+describe('teto do casamento flexível de blocos (LIMITE_BLOCOS_FLEXIVEIS = 3)', () => {
+  const palavra = (i: number): string => (i < 26 ? '' : palavra(Math.floor(i / 26) - 1)) + String.fromCharCode(97 + (i % 26))
+
+  it('até 3 blocos, sem unidade × em cm agrupa; acima do teto, só a mesma grafia', () => {
+    juntos('Kit Caixalta 1x1 2x2 3x3', 'Kit Caixalta 1x1 cm 2x2 cm 3x3 cm')
+    separados('Kit Caixalta 1x1 2x2 3x3 4x4', 'Kit Caixalta 1x1 cm 2x2 cm 3x3 cm 4x4 cm')
+    juntos('Kit Caixalta 1x1 cm 2x2 cm 3x3 cm 4x4 cm', 'Kit Caixalta 4x4 cm 3x3 cm 2x2 cm 1x1 cm')
+  })
+
+  it('pior caso no teto: 500 nomes distintos com 3 blocos, metade sem unidade e metade em cm: mediana < 500 ms', () => {
+    const ofertas = Array.from({ length: 500 }, (_, i) =>
+      oferta(
+        i % 2 === 0
+          ? `Kit ${'1x1 '.repeat(2)}${(i % 9) + 2}x2 lote ${palavra(i)}`
+          : `Kit ${'1x1 cm '.repeat(2)}${(i % 9) + 2}x2 cm lote ${palavra(i)}`,
+        'Kits',
+      ),
+    )
+    const tempos = [0, 1, 2].map(() => {
+      const inicio = performance.now()
+      agrupar(ofertas)
+      return performance.now() - inicio
+    })
+    const ms = tempos.sort((a, b) => a - b)[1]!
+    console.info(`pior caso no teto de blocos: mediana ${ms.toFixed(1)} ms`)
+    expect(ms).toBeLessThan(500)
+  })
+})
