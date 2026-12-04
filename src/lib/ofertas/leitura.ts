@@ -7,6 +7,11 @@ import { colunasDaOferta, inteiro, listarMarcas, paraOfertaLida, texto, type Lin
 
 export type OfertaComFornecedor = OfertaBase &
   OfertaLida & {
+    /**
+     * Sem marca informada: a marca achada no nome pelas marcas do catálogo inteiro, já normalizada
+     * ("grao serrano"); `null` se não achou ou se a marca foi informada. `marca` fica como o fornecedor deixou.
+     */
+    marcaDoNome: string | null
     fornecedorNome: string
     cidade: string
     uf: string
@@ -26,6 +31,7 @@ const selectOfertas = (db: DatabaseSync) => `
 function paraOferta(linha: LinhaSql): OfertaComFornecedor {
   return {
     ...paraOfertaLida(linha),
+    marcaDoNome: null,
     fornecedorId: inteiro(linha, 'fornecedor_id'),
     fornecedorNome: texto(linha, 'fornecedor_nome'),
     cidade: texto(linha, 'cidade'),
@@ -34,9 +40,8 @@ function paraOferta(linha: LinhaSql): OfertaComFornecedor {
 }
 
 /**
- * Ofertas com o fornecedor, em ordem de id. Quem não informou a marca recebe a marca achada no nome
- * (já normalizada, como "grao serrano")
- * pelas marcas do catálogo inteiro, não só das ofertas filtradas: com um filtro, a oferta de outra marca
+ * Ofertas com o fornecedor, em ordem de id. Quem não informou a marca recebe em `marcaDoNome` a marca
+ * achada no nome pelas marcas do catálogo inteiro, não só das ofertas filtradas: com um filtro, a oferta de outra marca
  * poderia ficar de fora do dicionário e a marca deixaria de barrar o agrupamento (decisão #14).
  */
 export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): OfertaComFornecedor[] {
@@ -53,5 +58,5 @@ export function lerOfertas(db: DatabaseSync, filtros: FiltrosOfertas = {}): Ofer
     .map(paraOferta)
   if (ofertas.every((o) => o.marca !== null)) return ofertas
   const dicionario = dicionarioDeMarcas(listarMarcas(db))
-  return ofertas.map((o) => (o.marca !== null ? o : { ...o, marca: extrairMarca(o.nome, dicionario) }))
+  return ofertas.map((o) => (o.marca !== null ? o : { ...o, marcaDoNome: extrairMarca(o.nome, dicionario) }))
 }

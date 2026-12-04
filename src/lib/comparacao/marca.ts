@@ -48,31 +48,41 @@ export function dicionarioDeMarcas(marcas: Iterable<string | null | undefined>):
 
 /**
  * A marca do dicionário que aparece no nome, palavra por palavra (já normalizada), ou `null`.
- * Se mais de uma aparece, vale a de mais palavras ("Campina Alta" antes de "Alta"); no empate, a que
- * aparece primeiro no nome.
+ * Se mais de uma aparece, vale a de mais palavras ("Campina Alta" antes de "Alta"). Duas marcas
+ * diferentes do mesmo tamanho ("Fone Pro Sonora" com as marcas Pro e Sonora) são ambíguas: `null`,
+ * e a marca não barra o agrupamento (decisão #13), em vez de barrar pelo palpite errado.
  */
 export function extrairMarca(nome: string, dicionario: DicionarioDeMarcas): string | null {
   if (dicionario.size === 0) return null
   const lista = palavras(nome)
-  let achada: readonly string[] | null = null
+  let achada: string | null = null
+  let tamanho = 0
+  let ambigua = false
   for (let i = 0; i < lista.length; i++) {
-    for (const marca of dicionario.get(lista[i]!) ?? []) {
-      if (achada !== null && marca.length <= achada.length) break
-      if (marca.every((palavra, k) => lista[i + k] === palavra)) {
-        achada = marca
-        break
-      }
+    // As marcas que começam nesta palavra vêm da mais longa para a mais curta: vale a primeira que casa.
+    const marca = (dicionario.get(lista[i]!) ?? []).find((m) => m.every((palavra, k) => lista[i + k] === palavra))
+    if (marca === undefined || marca.length < tamanho) continue
+    const texto = marca.join(' ')
+    if (marca.length > tamanho) {
+      achada = texto
+      tamanho = marca.length
+      ambigua = false
+    } else if (texto !== achada) {
+      ambigua = true
     }
   }
-  return achada === null ? null : achada.join(' ')
+  return ambigua ? null : achada
 }
 
-/** A marca que a comparação usa: a informada (normalizada) ou, se vazia, a achada no nome. */
+/**
+ * A marca que a comparação usa: a informada (normalizada); se vazia, a já achada no nome por quem leu
+ * do banco (`marcaDoNome`); senão, a achada agora pelo dicionário.
+ */
 export function marcaDaOferta(
-  oferta: { nome: string; marca?: string | null },
+  oferta: { nome: string; marca?: string | null; marcaDoNome?: string | null },
   dicionario: DicionarioDeMarcas,
 ): string | null {
-  return normalizarMarca(oferta.marca) ?? extrairMarca(oferta.nome, dicionario)
+  return normalizarMarca(oferta.marca) ?? normalizarMarca(oferta.marcaDoNome) ?? extrairMarca(oferta.nome, dicionario)
 }
 
 /** Regra dura da marca: só barra quando as duas ofertas têm marca e elas diferem. */

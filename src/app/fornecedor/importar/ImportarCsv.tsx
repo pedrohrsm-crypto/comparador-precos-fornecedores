@@ -131,7 +131,11 @@ export function ImportarCsv() {
                             </span>
                           </td>
                           <td data-rotulo="Nome">{linha.oferta.nome}</td>
-                          <td data-rotulo="Marca">{linha.oferta.marca ?? '—'}</td>
+                          <td data-rotulo="Marca">
+                            {linha.oferta.marca === undefined && linha.status === 'atualiza'
+                              ? 'mantém a atual'
+                              : (linha.oferta.marca ?? '—')}
+                          </td>
                           <td data-rotulo="Categoria">{linha.oferta.categoria}</td>
                           <td data-rotulo="Preço" className={estilos.numero}>
                             {formatarCentavos(linha.oferta.precoCentavos)} / {linha.oferta.unidade}

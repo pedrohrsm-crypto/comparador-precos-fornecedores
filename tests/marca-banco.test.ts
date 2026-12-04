@@ -72,11 +72,15 @@ describe('banco antigo, sem a coluna marca (código novo antes da migration)', (
     expect(listarMarcas(db)).toEqual([])
   })
 
-  it('a escrita sem marca continua; com marca lança em vez de perder a marca em silêncio', () => {
+  it('a escrita sem marca continua; com marca é recusada (sem perder a marca em silêncio nem dar erro 500)', () => {
     expect(criarOferta(db, bruno, { ...lampada, marca: null })).toMatchObject({ ok: true })
     expect(editarOferta(db, bruno, 1, { ...lampada, nome: 'Detergente Brilhax 1 L' })).toEqual({ ok: true })
-    expect(() => criarOferta(db, bruno, { ...lampada, nome: 'Outra lâmpada', marca: 'Lumina' })).toThrow(/migration 0002/)
-    expect(() => editarOferta(db, bruno, 1, { ...lampada, nome: 'Detergente Brilhax 2 L', marca: 'Brilhax' })).toThrow(/migration 0002/)
+    const recusa = { ok: false, motivo: 'marca-indisponivel' }
+    expect(criarOferta(db, bruno, { ...lampada, nome: 'Outra lâmpada', marca: 'Lumina' })).toEqual(recusa)
+    expect(editarOferta(db, bruno, 1, { ...lampada, nome: 'Detergente Brilhax 2 L', marca: 'Brilhax' })).toEqual(recusa)
+    const csv = `${CABECALHO_COM_MARCA}\nLâmpada nova;Lumina;Eletrônicos;un;1;1\n`
+    expect(aplicarImportacao(db, bruno, linhas(csv))).toEqual(recusa)
+    expect(db.prepare('SELECT count(*) AS n FROM ofertas').get()?.n).toBe(2)
   })
 
   it('depois da migration, as ofertas antigas ficam com marca nula', () => {

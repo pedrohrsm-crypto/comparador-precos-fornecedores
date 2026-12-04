@@ -23,7 +23,9 @@ describe('lerOfertas e a marca', () => {
               (2, 'Detergente Verdelar neutro 500 mL', NULL, 'Limpeza', 'un', 235, 1)`,
     ).run()
     const limpeza = lerOfertas(db, { categoria: 'Limpeza' })
-    expect(limpeza.find((o) => o.nome === 'Detergente Verdelar neutro 500 mL')?.marca).toBe('verdelar')
+    const detergente = limpeza.find((o) => o.nome === 'Detergente Verdelar neutro 500 mL')
+    // A marca informada fica como o fornecedor deixou (nula); a achada no nome vai em campo próprio.
+    expect(detergente).toMatchObject({ marca: null, marcaDoNome: 'verdelar' })
     const doDetergente = agrupar(limpeza).find((g) => g.ofertas.some((o) => o.nome.includes('Verdelar')))
     expect(doDetergente?.ofertas.map((o) => o.nome)).toEqual(['Detergente Verdelar neutro 500 mL'])
   })
@@ -95,6 +97,13 @@ describe('normalizarMarca e extrairMarca', () => {
     expect(extrairMarca('Mouse Kordelix M3', dicionario)).toBeNull()
     expect(extrairMarca('Mouse sem fio M3', dicionario)).toBeNull()
     expect(extrairMarca('Qualquer nome', dicionarioDeMarcas([]))).toBeNull()
+  })
+
+  it('duas marcas do mesmo tamanho no nome: ambíguo, nenhuma é escolhida', () => {
+    const dicionario = dicionarioDeMarcas(['Pro', 'Sonora', 'Campina Alta'])
+    expect(extrairMarca('Fone Pro Sonora', dicionario)).toBeNull()
+    expect(extrairMarca('Óleo Campina Alta Pro', dicionario)).toBe('campina alta')
+    expect(extrairMarca('Fone Sonora Sonora', dicionario)).toBe('sonora')
   })
 
   it('nome com palavra que coincide com propriedade de objeto não quebra (04 8.5)', () => {

@@ -30,6 +30,7 @@ const colunas = (db: DatabaseSync) => `${colunasDaOferta(db)}, atualizado_em`
  */
 function escritas(db: DatabaseSync) {
   const comMarca = temColunaMarca(db)
+  // Segunda barreira: quem chama já devolveu `marca-indisponivel`; aqui só se chega por erro de programa.
   const exigirColuna = (o: OfertaValida) => {
     if (!comMarca && o.marca != null) {
       throw new Error('O banco ainda não tem a coluna ofertas.marca: aplique a migration 0002 antes de gravar marca.')
@@ -89,7 +90,16 @@ export function listarCategorias(db: DatabaseSync): string[] {
 
 export type ResultadoEscrita<T = Record<never, never>> =
   | ({ ok: true } & T)
-  | { ok: false; motivo: 'proibido' | 'nao-encontrada' | 'nome-repetido' }
+  | { ok: false; motivo: MotivoDaRecusa }
+
+/**
+ * `marca-indisponivel`: há marca a gravar, mas o banco ainda não tem a coluna (o código chegou antes da
+ * migration 0002). Vira erro do campo, não erro 500, e nada é gravado sem a marca.
+ */
+export type MotivoDaRecusa = 'proibido' | 'nao-encontrada' | 'nome-repetido' | 'marca-indisponivel'
+
+const semColunaParaMarca = (db: DatabaseSync, ofertas: readonly OfertaValida[]) =>
+  ofertas.some((o) => o.marca != null) && !temColunaMarca(db)
 
 /** Ofertas do fornecedor por nome normalizado. Se houver nomes repetidos no banco, vale a mais antiga. */
 function indicePorNome(db: DatabaseSync, fornecedorId: number): Map<string, number> {
@@ -111,6 +121,7 @@ export function criarOferta(
   if (fornecedorId === null || !podeEditarOferta(usuario, { fornecedorId })) return { ok: false, motivo: 'proibido' }
 
   return emTransacao(db, () => {
+    if (semColunaParaMarca(db, [oferta])) return { ok: false, motivo: 'marca-indisponivel' } as const
     if (indicePorNome(db, fornecedorId).has(normalizarNome(oferta.nome))) {
       return { ok: false, motivo: 'nome-repetido' } as const
     }
@@ -134,6 +145,7 @@ export function editarOferta(
       return { ok: false, motivo: 'nao-encontrada' } as const
     }
 
+    if (semColunaParaMarca(db, [oferta])) return { ok: false, motivo: 'marca-indisponivel' } as const
     const mesmoNome = indicePorNome(db, dono).get(normalizarNome(oferta.nome))
     if (mesmoNome !== undefined && mesmoNome !== id) return { ok: false, motivo: 'nome-repetido' } as const
 
@@ -223,6 +235,8 @@ export function aplicarImportacao(
 
   return emTransacao(db, () => {
     const plano = planejarImportacao(db, fornecedorId, linhas)
+    const aGravar = plano.flatMap((l) => (l.status === 'erro' ? [] : [l.oferta]))
+    if (semColunaParaMarca(db, aGravar)) return { ok: false, motivo: 'marca-indisponivel' } as const
     const { inserir, atualizar } = escritas(db)
     for (const linha of plano) {
       if (linha.status === 'nova') inserir(fornecedorId, linha.oferta)
