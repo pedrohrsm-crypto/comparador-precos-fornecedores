@@ -17,6 +17,8 @@ export type OfertaBase = {
    * existem nos dados (ver `marca.ts`); se não acha, a marca não barra o agrupamento (decisão #13).
    */
   marca?: string | null
+  /** Marca achada no nome por quem leu do banco, com o dicionário do catálogo inteiro (`lerOfertas`). */
+  marcaDoNome?: string | null
 }
 
 export type Grupo<T extends OfertaBase> = {
@@ -278,6 +280,7 @@ export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: Opc
   })
 
   // Nome sem nenhum termo útil (só pontuação ou stopwords) não é parecido com nada, nem com o mesmo nome.
+  // `k` é índice de assinatura; `unirNos` recebe a versão por oferta, `util(qual[i])`.
   const util = (k: number) => assinaturas[k]!.termos.length > 0
   const compativeis = (a: Assinatura, b: Assinatura) =>
     marcasCompativeis(a.marca, b.marca) && perfisCompativeis(a.perfil, b.perfil)
@@ -303,7 +306,7 @@ export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: Opc
 
   const grupos: Grupo<T>[] = []
   for (const nos of porCategoria.values()) {
-    for (const membrosDoGrupo of unirNos(nos, (i) => assinaturas[qual[i]!]!, util, compativeis, notaDe, limiar)) {
+    for (const membrosDoGrupo of unirNos(nos, (i) => assinaturas[qual[i]!]!, (i) => util(qual[i]!), compativeis, notaDe, limiar)) {
       grupos.push(montarGrupo(membrosDoGrupo.map((k) => lista[k]!)))
     }
   }

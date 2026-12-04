@@ -88,3 +88,28 @@ describe('desempenho: caso adversarial com nomes distintos', () => {
     expect(ms).toBeLessThan(500)
   })
 })
+
+describe('nós por assinatura (achado do code-review da frente)', () => {
+  it('nomes repetidos agrupam sem quebrar, com nome parecido depois deles', () => {
+    const grupos = agrupar(['Caneta Azul', 'Caneta Azul', 'Caneta Azul', 'Caneta Azull'].map((n) => oferta(n, 'Papelaria')))
+    expect(grupos).toHaveLength(1)
+    expect(grupos[0]!.ofertas).toHaveLength(4)
+  })
+
+  it('nome sem termo útil repetido não agrupa nem quebra', () => {
+    const grupos = agrupar(['---', '---', 'Caneta Azul', 'Caneta Azul', '...'].map((n) => oferta(n, 'Papelaria')))
+    expect(grupos.map((g) => g.ofertas.length).sort()).toEqual([1, 1, 1, 2])
+  })
+})
+
+describe('mais variantes do bloco AxBxC', () => {
+  it('unidade colada ao bloco é reconhecida como a separada ("30x20x15metros" = "30x20x15 metros")', () => {
+    expect(especificacao(termos('Caixa 30x20x15metros')).medidas).toEqual(especificacao(termos('Caixa 30x20x15 metros')).medidas)
+    separados('Caixa Caixalta 30x20x15metros', 'Caixa Caixalta 30x20x15 cm')
+  })
+
+  it('unidade em cada lado ("30cm x 20cm x 15cm") é o mesmo bloco que "30x20x15 cm"', () => {
+    expect(especificacao(termos('Caixa 30cm x 20cm x 15cm')).medidas).toEqual(['dimensoes:mm:300x200x150'])
+    juntos('Caixa Caixalta 30cm x 20cm x 15cm', 'Caixa Caixalta 30x20x15 cm')
+  })
+})

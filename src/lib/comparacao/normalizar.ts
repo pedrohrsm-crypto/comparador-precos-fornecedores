@@ -171,10 +171,14 @@ export function termos(nome: string): string[] {
   // Multiplicador de embalagem: "2 x 500ml" → "2un 500ml" (antes da regra das medidas).
   texto = texto.replace(/(\d+)\s*x\s*(?=\d+(?:,\d+)?\s*(?:ml|l|lt|litros?|g|kg)(?![a-z]))/g, '$1un ')
   // Medidas com a mesma unidade dos dois lados: "1,3 m x 100 m" → "1,3x100 m" (uma medida só).
-  texto = texto.replace(
-    /(\d+(?:,\d+)?)\s*(mm|cm|m)\s*x\s*(\d+(?:,\d+)?)\s*\2(?![a-z])/g,
-    (_, a: string, unidade: string, b: string) => `${a}x${b} ${unidade}`,
-  )
+  // Repete até estabilizar, para juntar três lados ou mais: "30cm x 20cm x 15cm" → "30x20x15 cm".
+  for (let anterior = ''; anterior !== texto; ) {
+    anterior = texto
+    texto = texto.replace(
+      /(\d+(?:,\d+)?)\s*(mm|cm|m)\s*x\s*(\d+(?:,\d+)?)\s*\2(?![a-z])/g,
+      (_, a: string, unidade: string, b: string) => `${a}x${b} ${unidade}`,
+    )
+  }
   // Medidas: "30 x 20 x 15" → "30x20x15"; com unidades diferentes, separa: "48mmx100m" → "48mm 100m".
   texto = texto.replace(/(\d)\s*x\s*(?=\d)/g, '$1x')
   texto = texto.replace(/(\d(?:mm|cm|m))x(?=\d)/g, '$1 ')
@@ -274,7 +278,8 @@ export function especificacao(listaDeTermos: readonly string[]): Especificacao {
       // Com unidade de comprimento, em milímetros ("30x20x15 cm" → `dimensoes:mm:300x200x150`); sem
       // unidade, os números como foram escritos (`dimensoes:?:30x20x15`), que `semelhanca.ts` compara
       // com o bloco em milímetros admitindo mm, cm ou m (a unidade omitida).
-      const base = BASE.get(bloco[2]!)
+      // A unidade colada ao bloco ("30x20x15metros") passa pela mesma tabela que a separada.
+      const base = BASE.get(UNIDADES.get(bloco[2]!) ?? bloco[2]!)
       const valores = bloco[1]!.split('x')
       medidas.push(
         base !== undefined && base[0] === 'mm'
