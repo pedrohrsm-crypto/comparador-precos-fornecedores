@@ -7,16 +7,16 @@
 |---|---|---|---|---|---|
 | F1 · fundacao | #3 | Concluída (2026-12-03) | arquivada | #9 (merge 68cf2e9) | — |
 | F2 · painel-fornecedor | #4 | Concluída (2026-12-04) | arquivada | #11 (merge af66b9a) | F1 ✓ |
-| F3 · comparacao | #5 | Execução (devolvida em 2026-12-04, 4 bloqueantes) | ativa | #10 | F1 ✓ |
-| F4 · comprador (busca, filtros, favoritos, WhatsApp) | #6 | Pronta | — | — | F3 |
-| F5 · readme-demo | #7 | Pronta | — | — | F2, F4 |
+| F3 · comparacao | #5 | Concluída (2026-12-04, 3 rodadas de revisão) | arquivada | #10 (merge 7e9695c) | F1 ✓ |
+| F4 · comprador (busca, filtros, favoritos, WhatsApp) | #6 | Execução | ativa | — | F3 ✓ |
+| F6 · marca (regra dura por marca + endurecimento) | #15 | Execução | ativa | — | F3 ✓ |
+| F5 · readme-demo | #7 | Pronta | — | — | F2 ✓, F4, F6 |
 
 ## Opções (acabamento, sem frente ainda)
-- Validar o `id` nas Server Actions de editar e excluir oferta (`src/app/fornecedor/acoes.ts:39,50`; revisão do #11).
 - Unificar os tokens de sucesso e destaque no `globals.css` (#10 × #11 criaram pares escuros divergentes).
-- Unificar o mapeamento de linha de oferta em `src/lib/ofertas/` (`escrita.ts` × `leitura.ts`).
 
 ## Decisões
+- #14 marcas diferentes podem agrupar no MVP até a frente marca (#15); limite escrito no README.
 - #13 agrupamento aceita a omissão de especificação (regra "contida"); medida conflitante nunca agrupa.
 
 ## Riscos abertos
