@@ -15,6 +15,7 @@ type Props = {
 
 const ROTULOS: Record<CampoOferta, string> = {
   nome: 'Nome do produto',
+  marca: 'Marca (opcional)',
   categoria: 'Categoria',
   unidade: 'Unidade',
   preco: 'Preço (R$)',
@@ -68,6 +69,7 @@ export function FormularioOferta({ acao, inicial, categorias, rotuloDoBotao }: P
         </p>
       )}
       {campo('nome')}
+      {campo('marca', { dica: 'Como está na embalagem. Ofertas de marcas diferentes nunca são comparadas entre si.' })}
       {campo('categoria', { lista: 'categorias-conhecidas', dica: 'Escolha uma sugestão ou escreva a sua.' })}
       <datalist id="categorias-conhecidas">
         {categorias.map((categoria) => (

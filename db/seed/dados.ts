@@ -47,12 +47,14 @@ export const USUARIOS: readonly UsuarioSeed[] = [
 /** [fornecedorId, nome como o fornecedor escreve, preço em centavos, estoque] */
 type Variante = readonly [number, string, number, number]
 
-type ProdutoSeed = { produto: string; categoria: Categoria; unidade: string; variantes: readonly Variante[] }
+/** `marca`: a mesma de todas as variantes (fictícia, a que aparece no nome). */
+type ProdutoSeed = { produto: string; marca: string; categoria: Categoria; unidade: string; variantes: readonly Variante[] }
 
 const PRODUTOS: readonly ProdutoSeed[] = [
   // Eletrônicos
   {
     produto: 'nebula-x10-128gb-preto',
+    marca: 'Nébula',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
@@ -64,6 +66,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'nebula-x10-256gb-preto',
+    marca: 'Nébula',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
@@ -74,6 +77,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'nebula-x11-128gb-preto',
+    marca: 'Nébula',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
@@ -84,6 +88,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'fone-auritmo-b20-branco',
+    marca: 'Auritmo',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
@@ -95,6 +100,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'carregador-voltix-20w-usbc',
+    marca: 'Voltix',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
@@ -106,6 +112,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Informática
   {
     produto: 'notebook-kordel-n14-8gb-256gb',
+    marca: 'Kordel',
     categoria: 'Informática',
     unidade: 'un',
     variantes: [
@@ -116,6 +123,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'notebook-kordel-n14-16gb-512gb',
+    marca: 'Kordel',
     categoria: 'Informática',
     unidade: 'un',
     variantes: [
@@ -126,6 +134,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'mouse-kordel-m3-preto',
+    marca: 'Kordel',
     categoria: 'Informática',
     unidade: 'un',
     variantes: [
@@ -137,6 +146,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'pendrive-arquimem-32gb',
+    marca: 'Arquimem',
     categoria: 'Informática',
     unidade: 'un',
     variantes: [
@@ -147,6 +157,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'pendrive-arquimem-64gb',
+    marca: 'Arquimem',
     categoria: 'Informática',
     unidade: 'un',
     variantes: [
@@ -158,6 +169,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Papelaria
   {
     produto: 'papel-a4-folhavera-75g-500',
+    marca: 'Folhavera',
     categoria: 'Papelaria',
     unidade: 'pacote',
     variantes: [
@@ -170,6 +182,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'caneta-traco-fino-azul-cx50',
+    marca: 'Traço Fino',
     categoria: 'Papelaria',
     unidade: 'caixa',
     variantes: [
@@ -180,6 +193,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'caderno-folhavera-10-materias',
+    marca: 'Folhavera',
     categoria: 'Papelaria',
     unidade: 'un',
     variantes: [
@@ -190,6 +204,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'caderno-folhavera-1-materia',
+    marca: 'Folhavera',
     categoria: 'Papelaria',
     unidade: 'un',
     variantes: [
@@ -201,6 +216,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Limpeza
   {
     produto: 'detergente-brilhax-neutro-500ml',
+    marca: 'Brilhax',
     categoria: 'Limpeza',
     unidade: 'un',
     variantes: [
@@ -212,6 +228,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'detergente-brilhax-neutro-1l',
+    marca: 'Brilhax',
     categoria: 'Limpeza',
     unidade: 'un',
     variantes: [
@@ -222,6 +239,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'agua-sanitaria-orvalha-2l',
+    marca: 'Orvalha',
     categoria: 'Limpeza',
     unidade: 'un',
     variantes: [
@@ -232,6 +250,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'saco-lixo-brilhax-100l-pct100',
+    marca: 'Brilhax',
     categoria: 'Limpeza',
     unidade: 'pacote',
     variantes: [
@@ -243,6 +262,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Alimentos
   {
     produto: 'arroz-grao-serrano-t1-5kg',
+    marca: 'Grão Serrano',
     categoria: 'Alimentos',
     unidade: 'pacote',
     variantes: [
@@ -254,6 +274,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'arroz-grao-serrano-t1-1kg',
+    marca: 'Grão Serrano',
     categoria: 'Alimentos',
     unidade: 'pacote',
     variantes: [
@@ -264,6 +285,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'cafe-trevilha-500g',
+    marca: 'Trevilha',
     categoria: 'Alimentos',
     unidade: 'pacote',
     variantes: [
@@ -275,6 +297,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'oleo-soja-campina-alta-900ml',
+    marca: 'Campina Alta',
     categoria: 'Alimentos',
     unidade: 'un',
     variantes: [
@@ -286,6 +309,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Ferramentas
   {
     produto: 'furadeira-ferrozzo-fi650-110v',
+    marca: 'Ferrozzo',
     categoria: 'Ferramentas',
     unidade: 'un',
     variantes: [
@@ -296,6 +320,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'furadeira-ferrozzo-fi650-220v',
+    marca: 'Ferrozzo',
     categoria: 'Ferramentas',
     unidade: 'un',
     variantes: [
@@ -306,6 +331,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'jogo-chaves-ferrozzo-12pecas',
+    marca: 'Ferrozzo',
     categoria: 'Ferramentas',
     unidade: 'un',
     variantes: [
@@ -316,6 +342,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'trena-ferrozzo-5m',
+    marca: 'Ferrozzo',
     categoria: 'Ferramentas',
     unidade: 'un',
     variantes: [
@@ -327,6 +354,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Embalagens
   {
     produto: 'caixa-papelao-caixalta-30x20x15-pct25',
+    marca: 'Caixalta',
     categoria: 'Embalagens',
     unidade: 'pacote',
     variantes: [
@@ -337,6 +365,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'caixa-papelao-caixalta-40x30x20-pct25',
+    marca: 'Caixalta',
     categoria: 'Embalagens',
     unidade: 'pacote',
     variantes: [
@@ -347,6 +376,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'fita-adesiva-caixalta-48mm-100m',
+    marca: 'Caixalta',
     categoria: 'Embalagens',
     unidade: 'rolo',
     variantes: [
@@ -358,6 +388,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'plastico-bolha-caixalta-1-30x100m',
+    marca: 'Caixalta',
     categoria: 'Embalagens',
     unidade: 'rolo',
     variantes: [
@@ -369,6 +400,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   // Escritório
   {
     produto: 'grampeador-mesatec-26-6',
+    marca: 'Mesatec',
     categoria: 'Escritório',
     unidade: 'un',
     variantes: [
@@ -379,6 +411,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'cadeira-mesatec-c200-preta',
+    marca: 'Mesatec',
     categoria: 'Escritório',
     unidade: 'un',
     variantes: [
@@ -389,6 +422,7 @@ const PRODUTOS: readonly ProdutoSeed[] = [
   },
   {
     produto: 'calculadora-mesatec-12-digitos',
+    marca: 'Mesatec',
     categoria: 'Escritório',
     unidade: 'un',
     variantes: [
@@ -404,6 +438,7 @@ export type OfertaSeed = {
   produto: string
   fornecedorId: number
   nome: string
+  marca: string
   categoria: Categoria
   unidade: string
   precoCentavos: number
@@ -415,6 +450,7 @@ export const OFERTAS: readonly OfertaSeed[] = PRODUTOS.flatMap((p) =>
     produto: p.produto,
     fornecedorId,
     nome,
+    marca: p.marca,
     categoria: p.categoria,
     unidade: p.unidade,
     precoCentavos,

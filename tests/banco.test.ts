@@ -8,6 +8,7 @@ import { escrever } from '@/lib/db/escrita'
 import { abrirBanco, emTransacao, lerMigrations, migrar, prepararBanco, versoesAplicadas } from '@/lib/db/migrar'
 
 const MIGRATIONS = diretorioMigrations(process.cwd())
+const TODAS = ['0001_esquema_inicial', '0002_marca_da_oferta']
 
 let db: DatabaseSync
 beforeEach(() => {
@@ -27,8 +28,8 @@ function tabelas(): string[] {
 describe('migrations', () => {
   it('aplica todas num banco vazio e registra a versão', () => {
     const aplicadas = migrar(db, lerMigrations(MIGRATIONS))
-    expect(aplicadas).toEqual(['0001_esquema_inicial'])
-    expect(versoesAplicadas(db)).toEqual(['0001_esquema_inicial'])
+    expect(aplicadas).toEqual(TODAS)
+    expect(versoesAplicadas(db)).toEqual(TODAS)
     expect(tabelas()).toEqual(['favoritos', 'fornecedores', 'ofertas', 'schema_migrations', 'usuarios'])
   })
 
@@ -38,10 +39,10 @@ describe('migrations', () => {
   })
 
   it('migration que falha é desfeita inteira e não é registrada', () => {
-    const quebrada = { versao: '0002_quebrada', sql: 'CREATE TABLE temporaria (id INTEGER); SELECT * FROM inexistente;' }
+    const quebrada = { versao: '9001_quebrada', sql: 'CREATE TABLE temporaria (id INTEGER); SELECT * FROM inexistente;' }
     migrar(db, lerMigrations(MIGRATIONS))
     expect(() => migrar(db, [quebrada])).toThrow()
-    expect(versoesAplicadas(db)).toEqual(['0001_esquema_inicial'])
+    expect(versoesAplicadas(db)).toEqual(TODAS)
     expect(tabelas()).not.toContain('temporaria')
   })
 
@@ -50,25 +51,25 @@ describe('migrations', () => {
     const usuario = db.prepare("SELECT id FROM usuarios WHERE papel = 'comprador' LIMIT 1").get()?.id
     db.prepare('INSERT INTO favoritos (usuario_id, oferta_id) VALUES (?, 1)').run(Number(usuario))
     const reconstruir = {
-      versao: '0002_reconstroi_ofertas',
+      versao: '9001_reconstroi_ofertas',
       sql: `CREATE TABLE ofertas_nova (
               id INTEGER PRIMARY KEY, fornecedor_id INTEGER NOT NULL REFERENCES fornecedores (id),
               nome TEXT, categoria TEXT, unidade TEXT, preco_centavos INTEGER, estoque INTEGER,
-              criado_em TEXT, atualizado_em TEXT);
+              criado_em TEXT, atualizado_em TEXT, marca TEXT);
             INSERT INTO ofertas_nova SELECT * FROM ofertas;
             DROP TABLE ofertas;
             ALTER TABLE ofertas_nova RENAME TO ofertas;`,
     }
-    expect(migrar(db, [...lerMigrations(MIGRATIONS), reconstruir])).toEqual(['0002_reconstroi_ofertas'])
+    expect(migrar(db, [...lerMigrations(MIGRATIONS), reconstruir])).toEqual(['9001_reconstroi_ofertas'])
     expect(db.prepare('SELECT count(*) AS n FROM favoritos').get()?.n).toBe(1)
     expect(db.prepare('PRAGMA foreign_keys').get()?.foreign_keys).toBe(1)
   })
 
   it('migration que deixa chave estrangeira quebrada é desfeita', () => {
     prepararBanco(db, MIGRATIONS)
-    const quebra = { versao: '0002_quebra_fk', sql: 'DELETE FROM fornecedores WHERE id = 1;' }
+    const quebra = { versao: '9001_quebra_fk', sql: 'DELETE FROM fornecedores WHERE id = 1;' }
     expect(() => migrar(db, [...lerMigrations(MIGRATIONS), quebra])).toThrow(/chave\(s\) estrangeira/)
-    expect(versoesAplicadas(db)).toEqual(['0001_esquema_inicial'])
+    expect(versoesAplicadas(db)).toEqual(TODAS)
     expect(db.prepare('SELECT count(*) AS n FROM fornecedores WHERE id = 1').get()?.n).toBe(1)
   })
 
@@ -160,7 +161,7 @@ describe('escrever (confere linhas afetadas)', () => {
 
 describe('prepararBanco (auto-inicialização)', () => {
   it('num banco novo migra e semeia; na segunda vez não faz nada', () => {
-    expect(prepararBanco(db, MIGRATIONS)).toEqual({ migrou: ['0001_esquema_inicial'], semeou: true })
+    expect(prepararBanco(db, MIGRATIONS)).toEqual({ migrou: TODAS, semeou: true })
     expect(prepararBanco(db, MIGRATIONS)).toEqual({ migrou: [], semeou: false })
   })
 

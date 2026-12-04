@@ -61,11 +61,12 @@ describe('especificacao', () => {
     expect(espec('Mouse Kordel').medidas).toEqual([])
   })
 
-  it('bloco AxBxC é uma medida só, na ordem escrita, com ou sem unidade', () => {
-    expect(espec('Caixa 30 x 20 x 15 cm').medidas).toEqual(['dimensoes:30x20x15'])
-    expect(espec('CAIXA 30X20X15 C/25').medidas).toEqual(['dimensoes:30x20x15'])
-    expect(espec('Plástico bolha 1,30 m x 100 m').medidas).toEqual(['dimensoes:1,3x100'])
-    expect(espec('PLASTICO BOLHA 1,30X100M').medidas).toEqual(['dimensoes:1,3x100'])
+  it('bloco AxBxC é uma medida só, na ordem escrita, em mm quando tem unidade (frente marca, #15)', () => {
+    expect(espec('Caixa 30 x 20 x 15 cm').medidas).toEqual(['dimensoes:mm:300x200x150'])
+    expect(espec('Caixa 300x200x150 mm').medidas).toEqual(['dimensoes:mm:300x200x150'])
+    expect(espec('CAIXA 30X20X15 C/25').medidas).toEqual(['dimensoes:?:30x20x15'])
+    expect(espec('Plástico bolha 1,30 m x 100 m').medidas).toEqual(['dimensoes:mm:1300x100000'])
+    expect(espec('PLASTICO BOLHA 1,30X100M').medidas).toEqual(['dimensoes:mm:1300x100000'])
     expect(espec('Fita 48 mm x 100 m').medidas).toEqual(['mm:100000', 'mm:48'])
   })
 
