@@ -3,8 +3,9 @@ import { formatarCentavos } from '@/lib/dinheiro'
 import type { OfertaComFornecedor } from '@/lib/ofertas/leitura'
 import estilos from './comparacao.module.css'
 import { LinhaOferta } from './LinhaOferta'
+import type { ContextoComprador } from './tipos'
 
-type Props = { grupo: Grupo<OfertaComFornecedor> }
+type Props = { grupo: Grupo<OfertaComFornecedor>; contexto: ContextoComprador }
 
 function plural(n: number, singular: string, plural: string): string {
   return `${n} ${n === 1 ? singular : plural}`
@@ -16,7 +17,7 @@ function percentual(grupo: Grupo<OfertaComFornecedor>): string {
 }
 
 /** Um produto: as ofertas dos fornecedores, do menor para o maior preço, e a economia. */
-export function CartaoGrupo({ grupo }: Props) {
+export function CartaoGrupo({ grupo, contexto }: Props) {
   const idTitulo = `grupo-${grupo.chave}`
   return (
     <article className={estilos.cartao} aria-labelledby={idTitulo} data-testid="grupo">
@@ -61,14 +62,17 @@ export function CartaoGrupo({ grupo }: Props) {
             <th role="columnheader" scope="col">
               Preço
             </th>
-            <th role="columnheader" scope="col">
+            <th role="columnheader" scope="col" className={estilos.semQuebra}>
               Estoque
+            </th>
+            <th role="columnheader" scope="col">
+              Ações
             </th>
           </tr>
         </thead>
         <tbody role="rowgroup">
           {grupo.ofertas.map((oferta) => (
-            <LinhaOferta key={oferta.id} oferta={oferta} menorPreco={ehMenorPreco(grupo, oferta)} />
+            <LinhaOferta key={oferta.id} oferta={oferta} menorPreco={ehMenorPreco(grupo, oferta)} contexto={contexto} />
           ))}
         </tbody>
       </table>
