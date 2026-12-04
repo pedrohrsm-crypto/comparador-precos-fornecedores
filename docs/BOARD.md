@@ -9,8 +9,8 @@
 | F2 · painel-fornecedor | #4 | Concluída (2026-12-04) | arquivada | #11 (merge af66b9a) | F1 ✓ |
 | F3 · comparacao | #5 | Concluída (2026-12-04, 3 rodadas de revisão) | arquivada | #10 (merge 7e9695c) | F1 ✓ |
 | F4 · comprador (busca, filtros, favoritos, WhatsApp) | #6 | Concluída (2026-12-04) | arquivada | #16 (merge c8afd1c) | F3 ✓ |
-| F6 · marca (regra dura por marca + endurecimento) | #15 | Execução | ativa | — | F3 ✓ |
-| F5 · readme-demo | #7 | Pronta | — | — | F2 ✓, F4 ✓, F6 |
+| F6 · marca (regra dura por marca + endurecimento) | #15 | Execução (PR #17 devolvido em 2026-12-04: custo fatorial nos blocos AxBxC) | ativa | #17 | F3 ✓ |
+| F5 · readme-demo | #7 | Execução (capturas finais depois do #17) | ativa | — | F2 ✓, F4 ✓, F6 |
 
 ## Opções (acabamento, sem frente ainda)
 - Unificar os tokens de sucesso e destaque no `globals.css` (#10 × #11 criaram pares escuros divergentes).
