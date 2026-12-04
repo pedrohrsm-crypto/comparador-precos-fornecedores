@@ -36,8 +36,8 @@ describe('seed fictício', () => {
     expect(categorias).toEqual([...CATEGORIAS].sort((a, b) => a.localeCompare(b)))
   })
 
-  it('WhatsApp só na faixa fictícia 55119000000xx', () => {
-    for (const f of FORNECEDORES) expect(f.whatsapp).toMatch(/^55119000000\d{2}$/)
+  it('WhatsApp só no formato fictício com DDD 00 (5500900000xxx)', () => {
+    for (const f of FORNECEDORES) expect(f.whatsapp).toMatch(/^5500900000\d{3}$/)
   })
 
   it('cada produto aparece escrito de 3 a 5 jeitos, por fornecedores diferentes', () => {
