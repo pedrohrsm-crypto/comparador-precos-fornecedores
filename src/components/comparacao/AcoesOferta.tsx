@@ -7,7 +7,6 @@ import type { ContextoComprador } from './tipos'
 type OfertaDasAcoes = {
   id: number
   nome: string
-  unidade: string
   precoCentavos: number
   fornecedorId: number
   fornecedorNome: string
@@ -47,7 +46,6 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
             fornecedorNome: oferta.fornecedorNome,
             ofertaNome: oferta.nome,
             precoCentavos: oferta.precoCentavos,
-            unidade: oferta.unidade,
           })}
           target="_blank"
           rel="noopener noreferrer"
