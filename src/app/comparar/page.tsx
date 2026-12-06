@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { connection } from 'next/server'
+import { BotaoLink } from '@/components/ui/Botao'
+import { EstadoVazio } from '@/components/ui/Estados'
 import { CartaoGrupo } from '@/components/comparacao/CartaoGrupo'
 import estilos from '@/components/comparacao/comparacao.module.css'
 import { podeFavoritar } from '@/lib/acesso'
@@ -14,6 +15,7 @@ import { listarCategorias } from '@/lib/ofertas/escrita'
 import { lerOfertas } from '@/lib/ofertas/leitura'
 import { usuarioAtual } from '@/lib/sessao'
 import { FormularioBusca } from './FormularioBusca'
+import { FiltrosAplicados, PainelFiltros } from './PainelFiltros'
 import busca from './busca.module.css'
 
 export const metadata: Metadata = { title: 'Comparar' }
@@ -60,43 +62,47 @@ export default async function CompararPage({ searchParams }: Props) {
         </p>
       )}
 
-      <FormularioBusca consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
+      <FormularioBusca consulta={consulta} />
+      <FiltrosAplicados consulta={consulta} />
 
-      {consulta.avisos.length > 0 && (
-        <ul className={`aviso ${busca.avisos}`}>
-          {consulta.avisos.map((aviso) => (
-            <li key={aviso}>{aviso}</li>
-          ))}
-        </ul>
-      )}
+      <div className={busca.grade}>
+        <PainelFiltros consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
 
-      <p role="status" className={busca.contagem} data-testid="contagem">
-        {grupos.length === 0 ? 'Nenhum produto encontrado.' : contagem(grupos.length, totalDeOfertas)}
-      </p>
-
-      {grupos.length === 0 ? (
-        <p className="aviso">
-          {filtrando ? (
-            <>
-              Nenhuma oferta combina com a busca e os filtros.{' '}
-              <Link href={consulta.temFiltro ? enderecoSemFiltros(consulta.entrada) : '/comparar'}>
-                {consulta.temFiltro ? 'Limpar filtros' : 'Ver todos os produtos'}
-              </Link>
-              .
-            </>
-          ) : (
-            'Nenhuma oferta publicada ainda.'
+        <div className={busca.resultados}>
+          {consulta.avisos.length > 0 && (
+            <ul className={`aviso ${busca.avisos}`}>
+              {consulta.avisos.map((aviso) => (
+                <li key={aviso}>{aviso}</li>
+              ))}
+            </ul>
           )}
-        </p>
-      ) : (
-        <ol className={estilos.lista} aria-label="Produtos na ordem escolhida">
-          {grupos.map((grupo) => (
-            <li key={grupo.chave}>
-              <CartaoGrupo grupo={grupo} contexto={contexto} />
-            </li>
-          ))}
-        </ol>
-      )}
+
+          <p role="status" className={busca.contagem} data-testid="contagem">
+            {grupos.length === 0 ? 'Nenhum produto encontrado.' : contagem(grupos.length, totalDeOfertas)}
+          </p>
+
+          {grupos.length === 0 ? (
+            <EstadoVazio
+              titulo={filtrando ? 'Nenhuma oferta combina com a busca e os filtros.' : 'Nenhuma oferta publicada ainda.'}
+              acao={
+                filtrando ? (
+                  <BotaoLink href={consulta.temFiltro ? enderecoSemFiltros(consulta.entrada) : '/comparar'} variante="secundario">
+                    {consulta.temFiltro ? 'Limpar filtros' : 'Ver todos os produtos'}
+                  </BotaoLink>
+                ) : undefined
+              }
+            />
+          ) : (
+            <ol className={estilos.lista} aria-label="Produtos na ordem escolhida">
+              {grupos.map((grupo) => (
+                <li key={grupo.chave}>
+                  <CartaoGrupo grupo={grupo} contexto={contexto} />
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
     </section>
   )
 }

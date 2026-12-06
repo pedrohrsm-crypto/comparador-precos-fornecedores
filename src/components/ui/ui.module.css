@@ -54,3 +54,35 @@
   color: var(--cor-erro);
   font-size: var(--tamanho-pequeno);
 }
+
+/* Estados: vazio e erro (sem estado de carregando: um loading.tsx esconderia a página de quem não roda JavaScript). */
+.estado {
+  display: flex;
+  gap: var(--espaco-4);
+  align-items: flex-start;
+  padding: var(--espaco-6);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+}
+
+.estado svg {
+  flex: none;
+}
+
+.estado p {
+  margin: 0 0 var(--espaco-2);
+}
+
+.estadoTitulo {
+  font-weight: 500;
+}
+
+.estadoAcao {
+  margin-top: var(--espaco-3);
+}
+
+.iconeErro {
+  color: var(--cor-erro);
+  flex: none;
+}
