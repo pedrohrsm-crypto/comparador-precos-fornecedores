@@ -41,11 +41,11 @@ test('pré-visualização: a linha com erro leva borda vermelha de 3 px, ícone 
   const celula = erro.locator('td').first()
   const mobile = (info.project.use.viewport?.width ?? 1280) <= 720
   const alvoDaBorda = mobile ? erro : celula
+  const sombra = await estilo(alvoDaBorda, 'box-shadow')
   const borda = mobile
     ? { largura: await estilo(alvoDaBorda, 'border-left-width'), cor: await estilo(alvoDaBorda, 'border-left-color') }
-    : { largura: '3px', cor: (await estilo(alvoDaBorda, 'box-shadow')).match(/rgb\([^)]*\)/)?.[0] ?? '' }
-  if (mobile) expect(borda.largura).toBe('3px')
-  else expect(await estilo(alvoDaBorda, 'box-shadow')).toMatch(/inset/)
+    : { largura: /inset$|^rgb\([^)]*\) (-?\d+px) 0px 0px 0px inset/.exec(sombra)?.[1] ?? sombra, cor: sombra.match(/rgb\([^)]*\)/)?.[0] ?? '' }
+  expect(borda.largura).toBe('3px')
   expect(borda.cor).toBe('rgb(180, 35, 24)') // --cor-erro no tema claro
   // A linha válida fica neutra: sem borda de erro.
   const valida = page.locator('tr[data-situacao="nova"]').first()

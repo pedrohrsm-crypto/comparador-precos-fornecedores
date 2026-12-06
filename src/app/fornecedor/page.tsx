@@ -71,7 +71,7 @@ export default async function FornecedorPage({ searchParams }: Props) {
           <p>Cadastre uma oferta à mão ou importe o catálogo inteiro de uma vez por um arquivo CSV.</p>
         </EstadoVazio>
       ) : (
-        <div className={estilos.moldura}>
+        <div className={`${estilos.moldura} ${estilos.rolagem}`}>
         <table className={estilos.tabela}>
           <caption className={estilos.somenteLeitor}>Ofertas de {usuario.fornecedorNome}</caption>
           <thead>
