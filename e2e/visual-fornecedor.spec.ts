@@ -81,3 +81,13 @@ test('formulário: erro do campo com ícone, ligado ao campo, e dica também lig
   await expect(preco).toHaveAttribute('aria-describedby', 'campo-preco-erro campo-preco-dica')
   expect(await estilo(nome, 'border-top-color')).toBe('rgb(180, 35, 24)')
 })
+
+test('topo com o perfil de fornecedor (texto longo) mantém o nome do produto inteiro dentro da tela', async ({ page }, info) => {
+  await entrarComo(page, dono(info))
+  await page.goto('/fornecedor')
+  const marca = await page.getByRole('link', { name: 'Comparador de Preços' }).first().boundingBox()
+  expect(marca).not.toBeNull()
+  expect(marca!.x).toBeGreaterThanOrEqual(0)
+  const largura = info.project.use.viewport?.width ?? 1280
+  expect(marca!.x + marca!.width).toBeLessThanOrEqual(largura)
+})
