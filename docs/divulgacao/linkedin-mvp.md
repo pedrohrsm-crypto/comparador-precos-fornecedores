@@ -7,7 +7,7 @@
 
 **Comparar preço entre fornecedores parece fácil até cada um escrever o produto de um jeito.**
 
-"Smartphone Nébula X10 128GB Preto", "Celular Nebula X10 128 GB - preto", "NEBULA X-10 128GB PRETO": para quem compra, é o mesmo item. Para uma busca comum, são três produtos diferentes. E o pior caso não é deixar de juntar: é juntar o 128GB com o 256GB e mostrar como "menor preço" um produto que não é o que o comprador pediu.
+"Smartphone Kávora X10 128GB Preto", "Celular Kavora X10 128 GB - preto", "KAVORA X-10 128GB PRETO": para quem compra, é o mesmo item. Para uma busca comum, são três produtos diferentes. E o pior caso não é deixar de juntar: é juntar o 128GB com o 256GB e mostrar como "menor preço" um produto que não é o que o comprador pediu.
 
 Construí um comparador de preços B2B como projeto de portfólio para explorar exatamente esse problema:
 
