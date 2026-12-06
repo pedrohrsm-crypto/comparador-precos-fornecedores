@@ -1,6 +1,6 @@
 .home {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: var(--espaco-8) var(--espaco-12);
   align-items: center;
 }

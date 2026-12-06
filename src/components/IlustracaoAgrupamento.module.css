@@ -1,6 +1,6 @@
 .figura {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
   align-items: center;
   gap: var(--espaco-4);
   margin: 0;
@@ -74,6 +74,10 @@
   padding: var(--espaco-1) 0;
   border-top: var(--borda-fina) solid var(--cor-borda);
   font-size: var(--tamanho-pequeno);
+}
+
+.oferta > span:first-child {
+  min-width: 0;
 }
 
 .preco {

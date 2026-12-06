@@ -143,9 +143,20 @@
  */
 @media (max-width: 40rem) {
   .faixa {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--espaco-1) 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'identidade perfil'
+      'busca busca';
+    gap: var(--espaco-1) var(--espaco-3);
     padding-bottom: var(--espaco-2);
+  }
+
+  .identidade {
+    grid-area: identidade;
+  }
+
+  .busca {
+    grid-area: busca;
   }
 
   .identidade {
@@ -164,7 +175,11 @@
   }
 
   .perfil {
-    justify-content: flex-start;
+    grid-area: perfil;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    text-align: right;
   }
 
   .nav {
