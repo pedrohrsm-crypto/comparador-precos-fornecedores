@@ -11,7 +11,7 @@
   --cor-fundo: #f6f4ee; /* papel */
   --cor-superficie: #ffffff; /* cartão, tabela */
   --cor-texto: #14213d; /* tinta: 14,52:1 sobre papel; 15,97:1 sobre superfície */
-  --cor-texto-suave: #4b5563; /* 6,87:1 sobre superfície; 6,3:1 sobre papel */
+  --cor-texto-suave: #4b5563; /* 6,87:1 sobre papel; 7,56:1 sobre superfície */
   --cor-borda: #cbd5e1; /* decorativa */
   --cor-contorno-campo: #8a94a6; /* contorno de input: 3,06:1 sobre superfície */
   --cor-primaria: #14213d; /* botão e link: tinta */
@@ -85,7 +85,7 @@
     --cor-economia: #6ee7b7; /* 10,48:1 sobre fundo; 8,93:1 sobre superfície */
     --cor-selo-fundo: #6ee7b7;
     --cor-selo-texto: #14213d; /* 10,48:1 sobre selo-fundo */
-    --cor-destaque-fundo: #17403f; /* --cor-texto sobre ele: 10,5:1 */
+    --cor-destaque-fundo: #17403f; /* --cor-texto sobre ele: 10,37:1 */
     --cor-destaque-texto: #6ee7b7; /* 7,48:1 sobre destaque-fundo */
     --cor-destaque-borda: #6ee7b7; /* 10,48:1 sobre fundo */
     --cor-erro: #fca5a5; /* 8,42:1 sobre fundo; 7,17:1 sobre superfície */
