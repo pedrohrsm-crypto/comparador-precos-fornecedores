@@ -55,7 +55,7 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await expect(page.getByTestId('contagem')).toContainText('produtos encontrados')
     const nomesDosProdutos = await page.getByRole('heading', { level: 2 }).allTextContents()
     expect(nomesDosProdutos.length).toBeGreaterThanOrEqual(3)
-    expect(nomesDosProdutos.every((n) => /n[eé]bula/i.test(n))).toBe(true)
+    expect(nomesDosProdutos.every((n) => /k[aá]vora/i.test(n))).toBe(true)
 
     // Filtro "só com estoque".
     await page.getByLabel('Só com estoque').check()
