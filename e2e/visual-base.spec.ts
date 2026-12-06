@@ -65,6 +65,7 @@ test('no celular (360 px) cada link do menu inferior tem alvo de toque de 44 px'
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/entrar')
   await page.getByRole('button', { name: /Entrar como Marina Teixeira/ }).click()
+  await expect(page).toHaveURL(/\/comparar$/)
   const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link')
   expect(await links.count()).toBeGreaterThanOrEqual(3)
   for (const link of await links.all()) {
