@@ -66,9 +66,7 @@ export default async function CompararPage({ searchParams }: Props) {
       <FiltrosAplicados consulta={consulta} />
 
       <div className={busca.grade}>
-        <div className={busca.filtros}>
-          <PainelFiltros consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
-        </div>
+        <PainelFiltros consulta={consulta} categorias={listarCategorias(db)} ufs={listarUfs(db)} />
 
         <div className={busca.resultados}>
           {consulta.avisos.length > 0 && (

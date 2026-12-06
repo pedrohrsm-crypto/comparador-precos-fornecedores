@@ -55,7 +55,7 @@
   font-size: var(--tamanho-pequeno);
 }
 
-/* Estados: vazio, erro e carregando. */
+/* Estados: vazio e erro (sem estado de carregando: um loading.tsx esconderia a página de quem não roda JavaScript). */
 .estado {
   display: flex;
   gap: var(--espaco-4);

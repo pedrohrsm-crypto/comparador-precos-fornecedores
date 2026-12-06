@@ -246,7 +246,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    max-height: 85vh;
+    max-height: calc(100dvh - var(--espaco-12));
     overflow-y: auto;
     border-width: var(--borda-fina) 0 0;
     border-radius: var(--raio-cartao) var(--raio-cartao) 0 0;
@@ -277,6 +277,16 @@
   .chip label {
     min-height: var(--alvo-toque);
   }
+}
+
+.oculto {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  margin: -0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .aplicar {

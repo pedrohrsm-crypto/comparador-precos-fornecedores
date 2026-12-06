@@ -44,6 +44,14 @@ test.describe('cartão de produto', () => {
 })
 
 test.describe('filtros em chips', () => {
+  test('preço mínimo inválido na URL vira aviso, não chip nem contador de filtro aplicado', async ({ page }) => {
+    await page.goto('/comparar?min=abc')
+    await expect(page.getByText(/Preço mínimo inválido/)).toBeVisible()
+    await expect(page.getByText('a partir de R$ abc')).toHaveCount(0)
+    await expect(page.getByRole('list', { name: 'Filtros aplicados' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /^Filtros.*aplicados/ })).toHaveCount(0)
+  })
+
   test('o chip de categoria marcado fica em tinta cheio, vai para o endereço e "Limpar filtros" aparece', async ({ page }) => {
     await page.goto('/comparar')
     await expect(page.getByRole('link', { name: 'Limpar filtros' })).toHaveCount(0)

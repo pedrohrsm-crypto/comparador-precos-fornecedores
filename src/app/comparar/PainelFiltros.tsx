@@ -1,6 +1,7 @@
 import { SlidersHorizontal, X } from 'lucide-react'
 import Link from 'next/link'
 import { enderecoSemFiltros, type Consulta, ORDENS } from '@/lib/busca'
+import { formatarCentavos } from '@/lib/dinheiro'
 import estilos from './busca.module.css'
 
 /** Id do formulário de busca: os controles do painel se ligam a ele pelo atributo `form`. */
@@ -21,25 +22,33 @@ function Chip({ id, tipo, nome, valor, marcado, rotulo }: { id: string; tipo: 'r
 }
 
 /** Resumo dos filtros aplicados (fora da gaveta, para aparecer também no celular) e o "Limpar filtros". */
+/** Os filtros que valem de fato (já lidos e validados): a entrada recusada aparece nos avisos, não aqui. */
+function filtrosVigentes({ filtros }: Consulta): string[] {
+  const itens: string[] = []
+  if (filtros.categoria !== undefined) itens.push(filtros.categoria)
+  if (filtros.uf !== undefined) itens.push(`UF ${filtros.uf}`)
+  if (filtros.precoMinCentavos !== undefined) itens.push(`a partir de ${formatarCentavos(filtros.precoMinCentavos)}`)
+  if (filtros.precoMaxCentavos !== undefined) itens.push(`até ${formatarCentavos(filtros.precoMaxCentavos)}`)
+  if (filtros.soComEstoque) itens.push('com estoque')
+  return itens
+}
+
+/** Resumo dos filtros aplicados (fora da gaveta, para aparecer também no celular) e o "Limpar filtros". */
 export function FiltrosAplicados({ consulta }: { consulta: Consulta }) {
   if (!consulta.temFiltro) return null
-  const { entrada } = consulta
-  const itens: string[] = []
-  if (entrada.categoria !== '') itens.push(entrada.categoria)
-  if (entrada.uf !== '') itens.push(`UF ${entrada.uf}`)
-  if (entrada.min !== '') itens.push(`a partir de R$ ${entrada.min}`)
-  if (entrada.max !== '') itens.push(`até R$ ${entrada.max}`)
-  if (entrada.soComEstoque) itens.push('com estoque')
+  const itens = filtrosVigentes(consulta)
   return (
     <div className={estilos.aplicados}>
-      <ul aria-label="Filtros aplicados" className={estilos.listaAplicados}>
-        {itens.map((item) => (
-          <li key={item} className={estilos.aplicado}>
-            {item}
-          </li>
-        ))}
-      </ul>
-      <Link href={enderecoSemFiltros(entrada)} className={estilos.limpar}>
+      {itens.length > 0 && (
+        <ul aria-label="Filtros aplicados" className={estilos.listaAplicados}>
+          {itens.map((item) => (
+            <li key={item} className={estilos.aplicado}>
+              {item}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href={enderecoSemFiltros(consulta.entrada)} className={estilos.limpar}>
         Limpar filtros
       </Link>
     </div>
@@ -53,12 +62,18 @@ export function FiltrosAplicados({ consulta }: { consulta: Consulta }) {
  */
 export function PainelFiltros({ consulta, categorias, ufs }: Props) {
   const { entrada } = consulta
-  const aplicados = [entrada.categoria !== '', entrada.uf !== '', entrada.min !== '', entrada.max !== '', entrada.soComEstoque].filter(Boolean).length
+  const aplicados = filtrosVigentes(consulta).length
   return (
     <>
       <a href="#filtros" className={`botao botao-secundario ${estilos.abrir}`}>
         <SlidersHorizontal {...ICONE} />
-        Filtros{aplicados > 0 && <span className={estilos.contador}>{aplicados}</span>}
+        Filtros
+        {aplicados > 0 && (
+          <span className={estilos.contador}>
+            {aplicados}
+            <span className={estilos.oculto}> aplicados</span>
+          </span>
+        )}
       </a>
       <aside id="filtros" aria-label="Filtros" className={estilos.painel}>
         <a href="#fechar-filtros" className={estilos.fundo} aria-label="Fechar filtros" tabIndex={-1} />

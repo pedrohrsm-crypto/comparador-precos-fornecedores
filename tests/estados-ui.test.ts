@@ -2,7 +2,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { EstadoErro, EstadoVazio } from '../src/components/ui/Estados'
+import { EstadoErro } from '../src/components/ui/ErroDaRota'
+import { EstadoVazio } from '../src/components/ui/Estados'
 
 describe('estados da interface', () => {
   it('erro: uma frase, o botão "Tentar de novo" e anúncio imediato (role=alert)', () => {

@@ -15,6 +15,8 @@ function plural(n: number, singular: string, plural: string): string {
 /** Um produto: as ofertas dos fornecedores, do menor para o maior preço, e a economia. */
 export function CartaoGrupo({ grupo, contexto }: Props) {
   const idTitulo = `grupo-${grupo.chave}`
+  // Em empate no menor preço todas as linhas empatadas levam o selo, mas a economia aparece só na primeira.
+  const primeiraDoMenorPreco = grupo.ofertas.findIndex((oferta) => ehMenorPreco(grupo, oferta))
   return (
     <article className={estilos.cartao} aria-labelledby={idTitulo} data-testid="grupo">
       <header className={estilos.cabecalho}>
@@ -71,9 +73,9 @@ export function CartaoGrupo({ grupo, contexto }: Props) {
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {grupo.ofertas.map((oferta) => (
+          {grupo.ofertas.map((oferta, i) => (
             <LinhaOferta key={oferta.id} oferta={oferta} menorPreco={ehMenorPreco(grupo, oferta)}
-              economia={ehMenorPreco(grupo, oferta) ? economiaDaLinha(grupo) : null}
+              economia={i === primeiraDoMenorPreco ? economiaDaLinha(grupo) : null}
               contexto={contexto} />
           ))}
         </tbody>
