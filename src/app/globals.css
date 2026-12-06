@@ -29,6 +29,7 @@
   --cor-destaque-texto: #0b6e4f; /* 5,38:1 sobre destaque-fundo */
   --cor-destaque-borda: #0b6e4f; /* 5,69:1 sobre papel (mínimo 3:1) */
   --cor-erro: #b42318; /* 6,57:1 sobre superfície; 5,98:1 sobre papel */
+  --cor-escurecer: rgba(20, 33, 61, 0.55); /* fundo atrás da gaveta de filtros (sem texto sobre ele) */
 
   --sombra-cartao: 0 1px 2px rgba(20, 33, 61, 0.06), 0 4px 16px rgba(20, 33, 61, 0.08);
 
@@ -90,6 +91,7 @@
     --cor-destaque-texto: #6ee7b7; /* 7,48:1 sobre destaque-fundo */
     --cor-destaque-borda: #6ee7b7; /* 10,48:1 sobre fundo */
     --cor-erro: #fca5a5; /* 8,42:1 sobre fundo; 7,17:1 sobre superfície */
+    --cor-escurecer: rgba(0, 0, 0, 0.6);
 
     --sombra-cartao: none; /* no escuro: sem sombra, com borda */
   }

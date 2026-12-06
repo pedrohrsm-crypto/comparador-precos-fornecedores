@@ -1,38 +1,13 @@
-/* Formulário de busca e filtros de /comparar. Só tokens do globals.css; tamanhos em rem. */
+/* Busca, filtros e gaveta de /comparar. Só tokens do globals.css; tamanhos em rem. */
 .formulario {
   display: grid;
-  gap: var(--espaco-4);
+  gap: var(--espaco-2);
   margin: var(--espaco-4) 0;
-  padding: var(--espaco-4);
-  border: var(--borda-fina) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
 }
 
-.formulario label {
-  display: block;
-  margin-bottom: var(--espaco-1);
-  font-weight: 600;
-}
-
-.formulario input[type='search'],
-.formulario input[type='text'],
-.formulario select {
-  width: 100%;
-  min-height: var(--alvo-toque);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: var(--borda-fina) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  font: inherit;
-}
-
-.formulario input:focus-visible,
-.formulario select:focus-visible,
-.formulario button:focus-visible {
-  outline: var(--largura-foco) solid var(--cor-foco);
-  outline-offset: var(--borda-fina);
+.formulario label,
+.campo label {
+  font-weight: 500;
 }
 
 .linhaBusca {
@@ -43,64 +18,260 @@
 
 .linhaBusca input {
   flex: 1 1 14rem;
+}
+
+.formulario input[type='search'],
+.campo input[type='text'],
+.campo select {
+  width: 100%;
   min-width: 0;
-}
-
-.filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--espaco-3);
-  margin: 0;
-  padding: var(--espaco-3);
-  border: var(--borda-fina) solid var(--cor-borda);
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: var(--borda-fina) solid var(--cor-contorno-campo);
   border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
 }
 
-.filtros legend {
-  padding: 0 var(--espaco-2);
-  font-weight: 600;
+.formulario input[type='search']:focus-visible,
+.campo input:focus-visible,
+.campo select:focus-visible {
+  border-color: var(--cor-texto);
 }
 
 .campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
   min-width: 0;
 }
 
-.marcador {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  min-height: var(--alvo-toque);
-  align-self: end;
+/* Desktop largo: filtros numa coluna fixa de 14 rem e resultados no resto (a tabela de ofertas precisa de ~50 rem;
+   a divisão 2/6 do guia deixaria os resultados com menos que isso a 1280 px). */
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-6);
 }
 
-.marcador input {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0;
-  accent-color: var(--cor-primaria);
+@media (min-width: 75rem) {
+  .grade {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
-.marcador label {
-  margin: 0;
-}
-
-.rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--espaco-3);
-}
-
-.rodape .campo {
-  flex: 1 1 12rem;
+.resultados {
+  min-width: 0;
 }
 
 .contagem {
-  margin: var(--espaco-4) 0 0;
-  font-weight: 600;
+  margin: 0 0 var(--espaco-4);
+  font-weight: 500;
 }
 
 .avisos {
-  margin: var(--espaco-3) 0 0;
+  margin: 0 0 var(--espaco-3);
   padding-left: var(--espaco-6);
+}
+
+/* Filtros aplicados e "Limpar filtros": ficam fora da gaveta, visíveis também no celular. */
+.aplicados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0 0 var(--espaco-4);
+}
+
+.listaAplicados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aplicado {
+  padding: 0.125rem var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+}
+
+.limpar {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  font-weight: 500;
+}
+
+/* Painel de filtros (coluna no desktop, bloco no tablet, gaveta no celular). */
+.painel {
+  display: block;
+}
+
+.folha {
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-6);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.abrir,
+.fundo,
+.topoFolha {
+  display: none;
+}
+
+.grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo legend {
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+  font-weight: 500;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* Chip em pílula com contorno; o ativo fica em tinta cheio com texto papel. */
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--altura-botao);
+  padding: 0 var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-contorno-campo);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip input:checked + label {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+
+.chip input:focus-visible + label {
+  outline: var(--largura-anel) solid var(--cor-foco);
+  outline-offset: var(--largura-anel);
+  box-shadow: 0 0 0 var(--largura-anel) var(--cor-marca-texto);
+}
+
+.faixa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  font-size: var(--tamanho-pequeno);
+}
+
+/* Celular: a gaveta. Fechada por padrão; o endereço #filtros (:target) abre, sem JavaScript. */
+@media (max-width: 40rem) {
+  .abrir {
+    display: inline-flex;
+    margin: 0 0 var(--espaco-4);
+  }
+
+  .painel {
+    display: none;
+  }
+
+  .painel:target {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: block;
+  }
+
+  .fundo {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: var(--cor-escurecer);
+  }
+
+  .folha {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-width: var(--borda-fina) 0 0;
+    border-radius: var(--raio-cartao) var(--raio-cartao) 0 0;
+    padding: var(--espaco-4);
+  }
+
+  .topoFolha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tituloFolha {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: var(--tamanho-subtitulo);
+    font-weight: 600;
+  }
+
+  .fechar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    min-height: var(--alvo-toque);
+    font-weight: 500;
+  }
+
+  .chip label {
+    min-height: var(--alvo-toque);
+  }
+}
+
+.aplicar {
+  justify-self: start;
 }
