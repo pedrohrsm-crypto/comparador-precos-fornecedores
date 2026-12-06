@@ -18,11 +18,11 @@ describe('lerOfertas', () => {
     const ofertas = lerOfertas(db)
     expect(ofertas).toHaveLength(OFERTAS.length)
     expect(ofertas.map((o) => o.id)).toEqual([...ofertas.map((o) => o.id)].sort((a, b) => a - b))
-    const nebula = ofertas.find((o) => o.nome === 'NEBULA X-10 128GB PRETO')
-    expect(nebula).toEqual({
+    const kavora = ofertas.find((o) => o.nome === 'KAVORA X-10 128GB PRETO')
+    expect(kavora).toEqual({
       id: expect.any(Number),
-      nome: 'NEBULA X-10 128GB PRETO',
-      marca: 'Nébula',
+      nome: 'KAVORA X-10 128GB PRETO',
+      marca: 'Kávora',
       marcaDoNome: null,
       categoria: 'Eletrônicos',
       unidade: 'un',

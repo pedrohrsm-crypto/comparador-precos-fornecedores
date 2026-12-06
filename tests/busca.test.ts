@@ -89,23 +89,23 @@ describe('busca normalizada', () => {
   const achados = (q: string) => filtrarGruposPorBusca(grupos, lerConsulta({ q }).busca)
   const nomes = (q: string) => achados(q).flatMap((g) => g.ofertas.map((o) => o.nome))
 
-  it('"nebula x10" acha as grafias com acento, hífen e maiúsculas', () => {
-    expect(nomes('nebula x10')).toEqual(
-      expect.arrayContaining(['Smartphone Nébula X10 128GB Preto', 'NEBULA X-10 128GB PRETO', 'Celular Nebula X10 128 GB - preto']),
+  it('"kavora x10" acha as grafias com acento, hífen e maiúsculas', () => {
+    expect(nomes('kavora x10')).toEqual(
+      expect.arrayContaining(['Smartphone Kávora X10 128GB Preto', 'KAVORA X-10 128GB PRETO', 'Celular Kavora X10 128 GB - preto']),
     )
   })
 
-  it('"celular nebula" acha "Smartphone Nébula": o sinônimo vem da normalização da comparação', () => {
-    expect(nomes('celular nebula')).toContain('Smartphone Nébula X10 128GB Preto')
+  it('"celular kavora" acha "Smartphone Kávora": o sinônimo vem da normalização da comparação', () => {
+    expect(nomes('celular kavora')).toContain('Smartphone Kávora X10 128GB Preto')
   })
 
   it('prefixo, ordem dos termos e acento na busca não atrapalham', () => {
-    expect(achados('neb').length).toBeGreaterThan(0)
-    expect(achados('X-10 NÉBULA').map((g) => g.chave)).toEqual(achados('nebula x10').map((g) => g.chave))
+    expect(achados('kav').length).toBeGreaterThan(0)
+    expect(achados('X-10 KÁVORA').map((g) => g.chave)).toEqual(achados('kavora x10').map((g) => g.chave))
   })
 
-  it('não acha o que não está: o modelo X11 não aparece em "nebula x10"', () => {
-    expect(nomes('nebula x10').some((n) => /x-?11/i.test(n))).toBe(false)
+  it('não acha o que não está: o modelo X11 não aparece em "kavora x10"', () => {
+    expect(nomes('kavora x10').some((n) => /x-?11/i.test(n))).toBe(false)
     expect(achados('zzzz')).toEqual([])
   })
 
@@ -120,22 +120,22 @@ describe('busca normalizada', () => {
   })
 
   it('o começo de uma palavra que a normalização reescreve ("celu") também acha', () => {
-    expect(nomes('celu nebula')).toContain('Celular Nebula X10 128 GB - preto')
-    expect(nomes('celular nebula')).toContain('Smartphone Nébula X10 128GB Preto')
+    expect(nomes('celu kavora')).toContain('Celular Kavora X10 128 GB - preto')
+    expect(nomes('celular kavora')).toContain('Smartphone Kávora X10 128GB Preto')
     expect(achados('celu zzzz')).toEqual([])
   })
 
   it('nomeCasaBusca exige todos os termos', () => {
-    expect(nomeCasaBusca(lerConsulta({ q: 'nebula x11' }).busca, 'Smartphone Nébula X10 128GB')).toBe(false)
-    expect(nomeCasaBusca(lerConsulta({ q: 'nebula x10' }).busca, 'Smartphone Nébula X10 128GB')).toBe(true)
+    expect(nomeCasaBusca(lerConsulta({ q: 'kavora x11' }).busca, 'Smartphone Kávora X10 128GB')).toBe(false)
+    expect(nomeCasaBusca(lerConsulta({ q: 'kavora x10' }).busca, 'Smartphone Kávora X10 128GB')).toBe(true)
   })
 })
 
 describe('lerConsulta', () => {
   it('lê os filtros da URL e converte reais em centavos', () => {
-    const c = lerConsulta({ q: ' nebula ', categoria: 'Eletrônicos', min: '1.500,00', max: '2000', uf: 'sp', estoque: '1', ordem: 'preco' })
+    const c = lerConsulta({ q: ' kavora ', categoria: 'Eletrônicos', min: '1.500,00', max: '2000', uf: 'sp', estoque: '1', ordem: 'preco' })
     expect(c.filtros).toEqual({ categoria: 'Eletrônicos', precoMinCentavos: 150000, precoMaxCentavos: 200000, uf: 'SP', soComEstoque: true })
-    expect(c.entrada).toMatchObject({ q: 'nebula', ordem: 'preco', soComEstoque: true })
+    expect(c.entrada).toMatchObject({ q: 'kavora', ordem: 'preco', soComEstoque: true })
     expect(c.temFiltro).toBe(true)
     expect(c.avisos).toEqual([])
   })
@@ -145,7 +145,7 @@ describe('lerConsulta', () => {
     expect(c.filtros).toEqual({})
     // Entrada inválida some do SQL, mas continua preenchida na URL: o "Limpar filtros" tem de aparecer.
     expect(c.temFiltro).toBe(true)
-    expect(lerConsulta({ q: 'nebula' }).temFiltro).toBe(false)
+    expect(lerConsulta({ q: 'kavora' }).temFiltro).toBe(false)
     expect(c.entrada.ordem).toBe('fornecedores')
     expect(c.avisos).toHaveLength(3)
   })

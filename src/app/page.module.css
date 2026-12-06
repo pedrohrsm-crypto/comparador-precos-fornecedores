@@ -1,10 +1,32 @@
 .home {
-  max-width: 40rem;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--espaco-8) var(--espaco-12);
+  align-items: center;
+}
+
+.texto {
+  max-width: 34rem;
 }
 
 .acoes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-3);
-  margin: var(--espaco-6) 0;
+  margin: var(--espaco-6) 0 0;
+}
+
+.nota {
+  grid-column: 1 / -1;
+  max-width: 40rem;
+}
+
+.nota p {
+  margin: 0;
+}
+
+@media (max-width: 64rem) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

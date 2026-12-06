@@ -3,7 +3,7 @@ import { especificacao, normalizar, termos } from '@/lib/comparacao'
 
 describe('normalizar', () => {
   it('minúsculas, sem acento e sem pontuação', () => {
-    expect(normalizar('Smartphone Nébula X10 (128GB) Preto')).toBe('smartphone nebula x10 128gb preto')
+    expect(normalizar('Smartphone Kávora X10 (128GB) Preto')).toBe('smartphone kavora x10 128gb preto')
     expect(normalizar('Água Sanitária Orvalha!')).toBe('agua sanitaria orvalha')
   })
 
@@ -18,12 +18,12 @@ describe('normalizar', () => {
   })
 
   it('modelo sem hífen', () => {
-    expect(normalizar('NEBULA X-10')).toBe('nebula x10')
+    expect(normalizar('KAVORA X-10')).toBe('kavora x10')
     expect(normalizar('Furadeira FI-650')).toBe('furadeira fi650')
   })
 
   it('sinônimos de categoria e de abreviação viram uma palavra só', () => {
-    expect(normalizar('Celular Nebula')).toBe(normalizar('Smartphone Nebula'))
+    expect(normalizar('Celular Kavora')).toBe(normalizar('Smartphone Kavora'))
     expect(normalizar('Laptop Kordel')).toBe(normalizar('Notebook Kordel'))
     expect(normalizar('Mouse sem fio')).toBe(normalizar('Mouse S/ FIO'))
     expect(normalizar('Mouse sem fio')).toBe(normalizar('Mouse wireless'))
@@ -56,7 +56,7 @@ describe('especificacao', () => {
   const espec = (nome: string) => especificacao(termos(nome))
 
   it('medidas: dimensão e valor na unidade-base; número sem unidade na dimensão n', () => {
-    expect(espec('Smartphone Nebula X10 128GB').medidas).toEqual(['gb:128', 'n:10'])
+    expect(espec('Smartphone Kavora X10 128GB').medidas).toEqual(['gb:128', 'n:10'])
     expect(espec('Furadeira FI-650 650W 110V').medidas).toEqual(['n:650', 'v:110', 'w:650'])
     expect(espec('Mouse Kordel').medidas).toEqual([])
   })
@@ -76,9 +76,9 @@ describe('especificacao', () => {
   })
 
   it('qualificadores de modelo e de pilha', () => {
-    expect(espec('Smartphone Nebula X10 Pro Max').qualificadores).toEqual(['max', 'pro'])
+    expect(espec('Smartphone Kavora X10 Pro Max').qualificadores).toEqual(['max', 'pro'])
     expect(espec('Pilha AAA').qualificadores).toEqual(['aaa'])
-    expect(espec('Smartphone Nebula X10').qualificadores).toEqual([])
+    expect(espec('Smartphone Kavora X10').qualificadores).toEqual([])
   })
 
   it('converte dentro da mesma dimensão: litro, quilo, terabyte, metro', () => {

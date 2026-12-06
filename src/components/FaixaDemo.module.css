@@ -1,8 +1,8 @@
 .faixa {
   margin: 0;
-  padding: var(--espaco-2) var(--espaco-4);
-  background: var(--cor-aviso-fundo);
-  color: var(--cor-aviso-texto);
+  padding: var(--espaco-2) var(--margem-pagina);
+  background: var(--cor-marca-texto);
+  color: var(--cor-sobre-marca-texto);
   font-size: var(--tamanho-pequeno);
   text-align: center;
 }

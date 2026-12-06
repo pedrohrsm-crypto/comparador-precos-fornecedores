@@ -225,7 +225,7 @@ export function termos(nome: string): string[] {
   return saida
 }
 
-/** Nome normalizado, termos separados por um espaço. Ex.: "Celular Nebula X-10 128 GB" → "smartphone nebula x10 128gb". */
+/** Nome normalizado, termos separados por um espaço. Ex.: "Celular Kavora X-10 128 GB" → "smartphone kavora x10 128gb". */
 export function normalizar(nome: string): string {
   return termos(nome).join(' ')
 }

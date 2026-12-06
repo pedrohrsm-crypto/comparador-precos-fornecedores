@@ -84,7 +84,7 @@ describe('regra dura da marca', () => {
 describe('normalizarMarca e extrairMarca', () => {
   it('normaliza caixa, acento e pontuação; vazio vira null', () => {
     expect(normalizarMarca('  Grão-Serrano ')).toBe('grao serrano')
-    expect(normalizarMarca('NÉBULA')).toBe('nebula')
+    expect(normalizarMarca('KÁVORA')).toBe('kavora')
     expect(normalizarMarca(' -- ')).toBeNull()
     expect(normalizarMarca(null)).toBeNull()
     expect(normalizarMarca(undefined)).toBeNull()

@@ -245,7 +245,7 @@ function unirNos<A>(
  *    compatíveis (regra dura) e a nota de semelhança for ≥ `limiar`.
  * 3. Os candidatos são unidos (union-find) da nota maior para a menor; dois grupos só se unem se
  *    TODOS os pares entre eles tiverem especificações compatíveis. Isso impede que um nome sem
- *    capacidade ("Nebula X10") sirva de ponte entre o 128GB e o 256GB (ver `unirNos`).
+ *    capacidade ("Kavora X10") sirva de ponte entre o 128GB e o 256GB (ver `unirNos`).
  * A regra dura inclui a marca: informada, ou achada no nome pelas marcas dos dados (`marca.ts`).
  */
 export function agrupar<T extends OfertaBase>(ofertas: readonly T[], opcoes: OpcoesAgrupamento = {}): Grupo<T>[] {

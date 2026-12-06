@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { linkDaOferta, linkWhatsApp, mensagemWhatsApp } from '@/lib/whatsapp'
 
-const dados = { fornecedorNome: 'Atacado Ponte Alta', ofertaNome: 'Celular Nebula X10 128 GB - preto', precoCentavos: 184900 }
+const dados = { fornecedorNome: 'Atacado Ponte Alta', ofertaNome: 'Celular Kavora X10 128 GB - preto', precoCentavos: 184900 }
 
 describe('linkWhatsApp', () => {
   it('usa só os dígitos do telefone', () => {
@@ -33,7 +33,7 @@ describe('linkWhatsApp', () => {
 describe('mensagemWhatsApp', () => {
   it('traz fornecedor, oferta entre aspas, preço em reais e a pergunta sobre o estoque', () => {
     expect(mensagemWhatsApp(dados)).toBe(
-      'Olá, Atacado Ponte Alta! Vi a oferta "Celular Nebula X10 128 GB - preto" a R$ 1.849,00 no Comparador de Preços. Ainda tem em estoque?',
+      'Olá, Atacado Ponte Alta! Vi a oferta "Celular Kavora X10 128 GB - preto" a R$ 1.849,00 no Comparador de Preços. Ainda tem em estoque?',
     )
   })
 
