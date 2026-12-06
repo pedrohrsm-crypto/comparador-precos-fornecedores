@@ -49,6 +49,17 @@
   border-color: var(--cor-erro);
 }
 
+.dica {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.dica code {
+  font-family: var(--fonte-mono);
+  overflow-wrap: anywhere;
+}
+
 .erro {
   margin: 0;
   color: var(--cor-erro);

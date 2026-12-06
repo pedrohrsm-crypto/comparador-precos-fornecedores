@@ -52,13 +52,12 @@
   --espaco-8: 2rem;
   --espaco-12: 3rem;
   --espaco-16: 4rem;
-  --espaco-24: 6rem;
 
   --raio: 0.5rem; /* inputs e botões */
   --raio-cartao: 1rem;
   --raio-pilula: 100vmax;
   --borda-fina: 0.0625rem;
-  --largura-foco: 0.1875rem; /* legado: a barra da linha de menor preço (R2) usa esta largura */
+  --largura-barra: 0.1875rem; /* 3 px: barra lateral da linha de menor preço e da linha com erro */
   --largura-anel: 0.125rem; /* anel de foco do guia: 2 px */
   --largura-conteudo: 75rem; /* 1200 px */
   --margem-pagina: 1rem; /* 16 px; 24 px no tablet, 90 px no desktop (mais abaixo) */

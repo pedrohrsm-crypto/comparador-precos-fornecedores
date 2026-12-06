@@ -110,6 +110,10 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await expect(whatsapp).toHaveAttribute('rel', /noopener/)
     await semRolagemHorizontal(page)
 
+    // Em /favoritos a oferta já é favorita: a estrela aparece cheia ao lado de "Remover".
+    await expect(itens.first().getByRole('button', { name: /^Remover/ })).toBeVisible()
+    await expect(itens.first().getByTestId('estrela')).toHaveAttribute('data-preenchida', 'sim')
+
     // Remover leva ao estado vazio.
     await itens.first().getByRole('button', { name: /^Remover/ }).click()
     await expect(page.getByTestId('favoritos-vazio')).toBeVisible()

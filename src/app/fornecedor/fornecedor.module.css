@@ -1,28 +1,12 @@
 /*
- * Estilos do painel do fornecedor. As cores de erro e de sucesso nascem aqui, com par no tema claro e no
- * escuro (a fundação só tem as cores de aviso). Contraste (WCAG 2.x) medido em 2026-12-03 por script de
- * luminância relativa; valor ao lado de cada cor. Se outra frente precisar delas, o PM as promove para o
- * globals.css.
+ * Estilos das telas do fornecedor (painel, nova oferta, edição, importação por CSV e acesso negado), conforme o
+ * guia visual. Nenhuma cor nasce aqui: tudo vem dos tokens de globals.css, que têm par no tema escuro.
  */
 .painel {
-  --cor-erro: #a4141d; /* 7,8:1 sobre fundo; 7,1:1 sobre superfície; 6,8:1 sobre erro-fundo */
-  --cor-erro-fundo: #fdecea;
-  --cor-erro-texto: #8a1018; /* 8,5:1 sobre erro-fundo */
-  --cor-sucesso-fundo: #e3f4e8;
-  --cor-sucesso-texto: #14532d; /* 8,0:1 sobre sucesso-fundo */
+  min-width: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  .painel {
-    --cor-erro: #ff9a8f; /* 8,9:1 sobre fundo; 7,8:1 sobre superfície; 7,1:1 sobre erro-fundo */
-    --cor-erro-fundo: #4a1a1a;
-    --cor-erro-texto: #ffd9d4; /* 11,1:1 sobre erro-fundo */
-    --cor-sucesso-fundo: #14301f;
-    --cor-sucesso-texto: #b9ebc9; /* 10,7:1 sobre sucesso-fundo */
-  }
-}
-
-.somente-leitor {
+.somenteLeitor {
   position: absolute;
   width: 0.0625rem;
   height: 0.0625rem;
@@ -52,28 +36,73 @@
   gap: var(--espaco-2);
 }
 
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+}
+
+.acessoNegado {
+  display: flex;
+  gap: var(--espaco-4);
+  align-items: flex-start;
+  max-width: 40rem;
+}
+
+.acessoNegado svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+/* ---------------------------------------------------------------- respostas das ações */
 .mensagem {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: flex-start;
   padding: var(--espaco-3) var(--espaco-4);
-  border-radius: var(--raio);
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-}
-
-.mensagem-erro {
-  padding: var(--espaco-3) var(--espaco-4);
-  border-radius: var(--raio);
-  background: var(--cor-erro-fundo);
-  color: var(--cor-erro-texto);
-}
-
-.vazio {
-  padding: var(--espaco-6) var(--espaco-4);
-  border: var(--borda-fina) dashed var(--cor-borda);
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-left-width: 0.25rem;
   border-radius: var(--raio);
   background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.mensagem svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.sucesso {
+  border-left-color: var(--cor-destaque-borda);
+  background: var(--cor-destaque-fundo);
+}
+
+.sucesso svg {
+  color: var(--cor-destaque-texto);
+}
+
+.erro {
+  border-left-color: var(--cor-erro);
+}
+
+.erro svg {
+  color: var(--cor-erro);
 }
 
 /* ---------------------------------------------------------------- tabelas */
+.moldura {
+  border: var(--borda-fina) solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+  overflow: hidden;
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
 .tabela {
   width: 100%;
   border-collapse: collapse;
@@ -81,15 +110,30 @@
 
 .tabela th,
 .tabela td {
-  padding: var(--espaco-2) var(--espaco-3);
+  height: var(--alvo-toque); /* linhas de 44 px */
+  padding: var(--espaco-2) var(--espaco-4);
   border-bottom: var(--borda-fina) solid var(--cor-borda);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .tabela th {
-  background: var(--cor-superficie);
   font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+/* Dado bruto (nome da oferta, preço, estoque, linha do arquivo): monoespaçada, como a grafia no comparador. */
+.dado {
+  font-family: var(--fonte-mono);
+  font-size: var(--tamanho-dado);
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
 .numero {
@@ -97,8 +141,70 @@
   white-space: nowrap;
 }
 
+.linkTabela {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+}
+
+/* Linha com erro na pré-visualização: borda esquerda de 3 px, ícone e a mensagem na própria linha. */
+.linhaErro td:first-child {
+  box-shadow: inset var(--largura-barra) 0 0 var(--cor-erro);
+}
+
+.situacaoErro {
+  display: inline-flex;
+  gap: var(--espaco-2);
+  align-items: flex-start;
+  color: var(--cor-erro);
+  font-weight: 500;
+}
+
+.situacaoErro svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: 0.125rem var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Nova: contorno neutro (o verde só significa economia). Atualiza: marca-texto âmbar atrás de texto tinta. */
+.etiquetaNova {
+  border: var(--borda-fina) solid var(--cor-contorno-campo);
+  color: var(--cor-texto);
+}
+
+.etiquetaAtualiza {
+  border: var(--borda-fina) solid var(--cor-marca-texto);
+  background: var(--cor-marca-texto);
+  color: var(--cor-sobre-marca-texto);
+}
+
+.previa {
+  margin-top: var(--espaco-6);
+}
+
 /* Em tela estreita (ou com texto ampliado) cada linha vira um cartão com o rótulo antes do valor. */
 @media (max-width: 45rem) {
+  .moldura {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .rolagem {
+    overflow-x: visible;
+  }
+
   .tabela thead {
     position: absolute;
     width: 0.0625rem;
@@ -118,25 +224,41 @@
   .tabela tr {
     margin-bottom: var(--espaco-3);
     border: var(--borda-fina) solid var(--cor-borda);
-    border-radius: var(--raio);
+    border-radius: var(--raio-cartao);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-cartao);
+  }
+
+  .tabela tr.linhaErro {
+    border-left: var(--largura-barra) solid var(--cor-erro);
+  }
+
+  .linhaErro td:first-child {
+    box-shadow: none;
   }
 
   .tabela td {
     display: flex;
     justify-content: space-between;
     gap: var(--espaco-3);
+    height: auto;
+    min-height: var(--alvo-toque);
+    align-items: center;
     text-align: right;
     overflow-wrap: anywhere;
   }
 
-  .tabela td:last-child {
+  .tabela td:last-child,
+  .tabela tbody tr:last-child td {
     border-bottom: 0;
   }
 
   .tabela td::before {
     content: attr(data-rotulo);
     flex: none;
-    font-weight: 600;
+    font-family: var(--fonte-base);
+    font-size: var(--tamanho-pequeno);
+    font-weight: 500;
     text-align: left;
     color: var(--cor-texto-suave);
   }
@@ -148,121 +270,41 @@
 
 /* ---------------------------------------------------------------- formulário */
 .formulario {
-  display: grid;
-  gap: var(--espaco-4);
   max-width: 40rem;
 }
 
-.campo {
-  display: grid;
-  gap: var(--espaco-1);
-  min-width: 0;
-}
-
-.campo label {
-  font-weight: 600;
-}
-
-.campo input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--alvo-toque);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: var(--borda-fina) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  font: inherit;
-}
-
-.campo input[aria-invalid='true'] {
-  border-color: var(--cor-erro);
-  border-width: 0.125rem;
-}
-
-.erro {
-  margin: 0;
-  color: var(--cor-erro);
-  font-size: var(--tamanho-pequeno);
-  font-weight: 600;
-}
-
-.dica {
-  margin: 0;
-  color: var(--cor-texto-suave);
-  font-size: var(--tamanho-pequeno);
-}
-
-.dica code {
-  overflow-wrap: anywhere;
-}
-
-.campo input[type='file'] {
-  max-width: 100%;
-  min-width: 0;
-}
-
-.linha-dupla {
+/* O Campo já separa os campos (margem de baixo); a linha dupla só põe os três lado a lado quando cabem. */
+.linhaDupla {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
-  gap: var(--espaco-4);
+  column-gap: var(--espaco-4);
 }
 
 .perigo {
   margin-top: var(--espaco-8);
   padding: var(--espaco-3) var(--espaco-4);
   border: var(--borda-fina) solid var(--cor-erro);
-  border-radius: var(--raio);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
   max-width: 40rem;
 }
 
 .perigo summary {
+  display: flex;
+  gap: var(--espaco-2);
+  align-items: center;
+  min-height: var(--alvo-toque);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--cor-erro);
 }
 
-.botao-perigo {
-  background: var(--cor-erro-fundo);
+.botaoPerigo {
   border-color: var(--cor-erro);
-  color: var(--cor-erro-texto);
+  color: var(--cor-erro);
 }
 
-.botao-perigo:hover {
-  background: var(--cor-erro-fundo);
-  border-color: var(--cor-erro-texto);
-  color: var(--cor-erro-texto);
-}
-
-/* ---------------------------------------------------------------- importação */
-.etiqueta {
-  display: inline-block;
-  padding: 0 var(--espaco-2);
-  border-radius: var(--raio);
-  border: var(--borda-fina) solid currentcolor;
-  font-size: var(--tamanho-pequeno);
-  font-weight: 600;
-}
-
-.etiqueta-nova {
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-}
-
-.etiqueta-atualiza {
-  background: var(--cor-aviso-fundo);
-  color: var(--cor-aviso-texto);
-}
-
-.etiqueta-erro {
-  background: var(--cor-erro-fundo);
-  color: var(--cor-erro-texto);
-}
-
-.previa {
-  margin-top: var(--espaco-6);
-}
-
-.rolagem {
-  overflow-x: auto;
+.botaoPerigo:hover {
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
 }

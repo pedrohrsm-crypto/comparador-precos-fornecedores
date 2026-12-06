@@ -40,6 +40,10 @@ por produto, com todas as grafias, o menor preço, o estoque e um botão para fa
 
 ## Telas
 
+O visual segue a ideia "papel e tinta, com marca-texto": fundo de papel, texto em azul-marinho, o verde só para a
+economia ("Menor preço") e o âmbar como marca-texto. As grafias dos fornecedores aparecem em fonte monoespaçada
+(dado bruto) e o produto agrupado em sans (dado organizado). Há tema claro e tema escuro, escolhido pelo sistema.
+
 | | |
 |---|---|
 | ![Página inicial](docs/img/01-home.png) | ![Escolha do perfil de demonstração](docs/img/02-entrar.png) |
@@ -49,7 +53,8 @@ por produto, com todas as grafias, o menor preço, o estoque e um botão para fa
 | ![Favoritos do comprador](docs/img/05-favoritos.png) | ![Painel do fornecedor](docs/img/06-painel-fornecedor.png) |
 | Favoritos | Painel do fornecedor |
 
-Importação de CSV, com a coluna `marca` e uma linha de preço inválido que a pré-visualização recusa:
+Importação de CSV, com a coluna `marca` e uma linha de preço inválido que a pré-visualização recusa (borda vermelha
+à esquerda, ícone e o motivo na própria linha):
 
 ![Importação de CSV com a pré-visualização](docs/img/07-importar-csv.png)
 
@@ -128,7 +133,7 @@ Outros: `npm run build` e `npm start` (produção) e `npm run capturas`, que ref
 
 ```
 src/app/            rotas (App Router): /, /entrar, /comparar, /favoritos, /fornecedor (+ nova, editar, importar)
-src/components/     cartão do grupo, linha da oferta, ações (favoritar e WhatsApp)
+src/components/     cartão do grupo, linha da oferta, ações (favoritar e WhatsApp); ui/: botão, campo, cartão, estados
 src/lib/comparacao/ agrupamento por semelhança: módulo puro, sem banco e sem React
 src/lib/ofertas/    leitura, escrita e validação das ofertas (SQL parametrizado)
 src/lib/csv/        parser de CSV, puro
@@ -173,6 +178,22 @@ diferença entre comprador, fornecedor e visitante. A regra de quem pode o quê 
 passos (nada "já validado" vem do navegador). A importação só acrescenta ou atualiza (casa por nome normalizado,
 dentro do próprio fornecedor) e nunca exclui. As linhas com erro aparecem com o motivo e não são gravadas. Limites de
 1 MB e 2.000 linhas. O parser é puro e testado sem banco.
+
+**Visual: tokens, fontes e ícones.** Toda cor vem de um token em `src/app/globals.css`, com par no tema escuro, e
+`tests/tokens.test.ts` recalcula o contraste (WCAG 2.x) de cada par declarado nos dois temas. Tamanhos em `rem`, então
+a página aguenta texto a 140% sem rolar na horizontal (conferido no e2e a 257 px). As fontes (IBM Plex Sans, Inter e
+IBM Plex Mono) vêm de `next/font`, baixadas no build e servidas do próprio site: nenhuma requisição a CDN em tempo
+de execução. Os ícones são Lucide (licença ISC), genéricos: o botão de conversa leva um balão, não a marca de um
+mensageiro. A navegação vira menu inferior no celular e os filtros viram uma gaveta aberta pelo endereço (`#filtros`, com
+`:target` no CSS): os dois funcionam sem JavaScript. Os componentes de base ficam em `src/components/ui/` e as telas do comprador e do
+fornecedor os reaproveitam.
+
+**Desvios do guia visual, aceitos.** (1) O estado "carregando" não usa esqueleto: um `loading.tsx` esconderia a
+página de quem não roda JavaScript, e uma guarda em `tests/sem-javascript-guarda.test.ts` impede que ele volte.
+(2) O marca-texto âmbar nas partes divergentes de cada grafia fica para a versão completa, porque exige comparar o
+texto de cada linha com as demais; no lugar dele, a ilustração da página inicial mostra o recurso. (3) Os filtros
+ocupam uma coluna fixa de 14 rem no desktop, em vez de duas colunas da grade de seis. (4) O token `--cor-escurecer`
+(fundo atrás da gaveta de filtros) existe, com par nos dois temas, e não faz parte do guia.
 
 **Testes e CI.** Regras puras com Vitest, o banco em memória nas integrações e Playwright nos dois tamanhos de tela.
 O GitHub Actions roda os quatro portões em cada PR, e nada entra na `main` sem eles.
@@ -243,9 +264,9 @@ abaixo foi conferido no código desta versão.
 | Vitest, `tests/` | Dinheiro e leitura de preço; guardas de acesso; migrations, restrições do esquema e seed num banco em memória; normalização e agrupamento (com o gabarito do seed como oráculo independente e um caso adversarial de desempenho); a regra da marca e o schema antigo; parser de CSV; validação e escrita de ofertas (o fornecedor A não altera a oferta do B); busca, filtros e ordenação; favoritos; o modo somente leitura (cada escrita barrada com o modo ligado e liberada com ele desligado); mensagem e link do WhatsApp; este README (links e imagens existem, nada proibido no texto); o canário da guarda de lint |
 | Playwright, `e2e/` | Cada jornada em 1280 px e em 360 px: perfis e cookie adulterado; painel do fornecedor, importação de CSV e erros de formulário; comparação e agrupamento do seed; busca, filtros, favoritos e WhatsApp (inclusive com JavaScript desligado e a 257 px, que é 360 px com a letra a 140%); ausência de rolagem horizontal. Um projeto à parte, `demo-somente-leitura`, roda contra um servidor com `DEMO_SOMENTE_LEITURA=1` e confere a faixa, a mensagem e que nada foi gravado |
 
-Números medidos em 04-12-2026, no commit `0307f2e` (o commit seguinte só muda este README), Node 24, cada portão
-rodado separado: **320 testes unitários** em 20 arquivos e **72 testes e2e** (33 cenários × 2 tamanhos de tela, mais 6
-da demonstração somente leitura). `lint` com saída vazia e `typecheck` com código 0.
+Números medidos em 06-12-2026, no commit `05c253e` (o commit seguinte só muda este README), Node 24, cada portão rodado separado: **385 testes
+unitários** em 25 arquivos e **120 testes e2e** (57 cenários nos dois tamanhos de tela, mais 6 da demonstração somente
+leitura). `lint` com saída vazia e `typecheck` com código 0.
 
 ## O que ficaria para a versão completa
 

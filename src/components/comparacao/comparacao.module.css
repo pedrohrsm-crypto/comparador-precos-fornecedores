@@ -181,7 +181,7 @@
 }
 
 .linhaMenorPreco td:first-child {
-  box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+  box-shadow: inset var(--largura-barra) 0 0 var(--cor-destaque-borda);
 }
 
 .linhaMenorPreco .valor {
@@ -264,6 +264,7 @@
        associa a célula ao cabeçalho da coluna e não deve ler o rótulo duas vezes. */
     content: attr(data-rotulo);
     content: attr(data-rotulo) / '';
+    font-family: var(--fonte-base); /* a grafia da célula é mono; o rótulo não herda */
     font-size: var(--tamanho-pequeno);
     font-weight: 400;
     color: var(--cor-texto-suave);
@@ -275,7 +276,7 @@
 
   /* Empilhado, a borda lateral do destaque acompanha a oferta inteira (todas as células). */
   .linhaMenorPreco td {
-    box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+    box-shadow: inset var(--largura-barra) 0 0 var(--cor-destaque-borda);
   }
 }
 

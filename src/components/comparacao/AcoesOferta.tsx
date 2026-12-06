@@ -34,9 +34,9 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
               aria-hidden="true"
               size="1.25rem"
               strokeWidth={1.75}
-              className={favorita && !somenteRemover ? estilos.estrelaCheia : undefined}
+              className={favorita ? estilos.estrelaCheia : undefined}
               data-testid="estrela"
-              data-preenchida={favorita && !somenteRemover ? 'sim' : 'nao'}
+              data-preenchida={favorita ? 'sim' : 'nao'}
             />
             {favorita ? (somenteRemover ? 'Remover' : 'Favoritada') : 'Favoritar'}
             <span className={estilos.visualmenteOculto}>

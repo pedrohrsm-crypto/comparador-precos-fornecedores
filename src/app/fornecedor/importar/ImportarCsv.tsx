@@ -1,19 +1,33 @@
 'use client'
 
+import { CircleAlert, Plus, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { useActionState, useRef, useState } from 'react'
+import { Aviso } from '@/components/ui/Aviso'
+import { Botao } from '@/components/ui/Botao'
+import { Campo } from '@/components/ui/Campo'
 import { formatarCentavos } from '@/lib/dinheiro'
 import { CABECALHO_COM_MARCA, erroDeTamanho, LIMITE_LINHAS } from '@/lib/csv/ofertas'
 import estilos from '../fornecedor.module.css'
+import { Mensagem } from '../Mensagem'
 import { importarCsv } from './acoes'
 import { ESTADO_INICIAL } from './estado'
 
-const ROTULO_DO_STATUS = { nova: 'nova', atualiza: 'atualiza', erro: 'erro' } as const
-const CLASSE_DO_STATUS = {
-  nova: estilos['etiqueta-nova'],
-  atualiza: estilos['etiqueta-atualiza'],
-  erro: estilos['etiqueta-erro'],
+/** A situação de uma linha válida: o texto diz o que vai acontecer, o ícone repete sem depender da cor. */
+const SITUACAO = {
+  nova: { rotulo: 'nova', Icone: Plus, classe: estilos.etiquetaNova },
+  atualiza: { rotulo: 'atualiza', Icone: RefreshCw, classe: estilos.etiquetaAtualiza },
 } as const
+
+function EtiquetaDaSituacao({ status }: { status: keyof typeof SITUACAO }) {
+  const { Icone, rotulo, classe } = SITUACAO[status]
+  return (
+    <span className={`${estilos.etiqueta} ${classe}`}>
+      <Icone aria-hidden="true" size="0.875rem" strokeWidth={2} />
+      {rotulo}
+    </span>
+  )
+}
 
 export function ImportarCsv() {
   const [estado, formAction, pendente] = useActionState(importarCsv, ESTADO_INICIAL)
@@ -46,43 +60,39 @@ export function ImportarCsv() {
     <div>
       <form action={previsualizar} className={estilos.formulario}>
         <input type="hidden" name="acao" value="previsualizar" />
-        <div className={estilos.campo}>
-          <label htmlFor="campo-arquivo">Arquivo CSV</label>
-          <input
-            id="campo-arquivo"
-            name="arquivo"
-            type="file"
-            accept=".csv,text/csv"
-            required
-            onChange={aoEscolherArquivo}
-            aria-describedby="dica-arquivo"
-            aria-invalid={erroDoArquivo ? true : undefined}
-          />
-          <p id="dica-arquivo" className={estilos.dica}>
-            Até 1 MB e {LIMITE_LINHAS.toLocaleString('pt-BR')} linhas. Cabeçalho: <code>{CABECALHO_COM_MARCA}</code> (a coluna marca é opcional).
-            Aceita <code>;</code> ou <code>,</code> como separador e preço <code>12,90</code> ou <code>12.90</code>.
-          </p>
-          {erroDoArquivo && <p className={estilos.erro}>{erroDoArquivo}</p>}
-        </div>
+        <Campo
+          id="campo-arquivo"
+          name="arquivo"
+          type="file"
+          accept=".csv,text/csv"
+          required
+          onChange={aoEscolherArquivo}
+          rotulo="Arquivo CSV"
+          erro={erroDoArquivo ?? undefined}
+          dica={
+            <>
+              Até 1 MB e {LIMITE_LINHAS.toLocaleString('pt-BR')} linhas. Cabeçalho: <code>{CABECALHO_COM_MARCA}</code> (a coluna marca é opcional).
+              Aceita <code>;</code> ou <code>,</code> como separador e preço <code>12,90</code> ou <code>12.90</code>.
+            </>
+          }
+        />
         <div>
-          <button type="submit" className="botao" disabled={pendente}>
+          <Botao type="submit" disabled={pendente}>
             {pendente ? 'Lendo…' : 'Pré-visualizar'}
-          </button>
+          </Botao>
         </div>
       </form>
 
       <div aria-live="polite">
         {estado.fase === 'erro' && (
-          <p role="alert" className={`${estilos['mensagem-erro']} ${estilos.previa}`}>
-            {estado.erro}
-          </p>
+          <div className={estilos.previa}>
+            <Mensagem tipo="erro">{estado.erro}</Mensagem>
+          </div>
         )}
 
         {estado.fase === 'concluida' && (
           <div className={estilos.previa}>
-            <p role="status" className={estilos.mensagem}>
-              Importação concluída: {estado.resumo}.
-            </p>
+            <Mensagem tipo="sucesso">Importação concluída: {estado.resumo}.</Mensagem>
             <p>
               <Link href="/fornecedor">Ver minhas ofertas</Link>
             </p>
@@ -95,9 +105,9 @@ export function ImportarCsv() {
             <p>
               Resultado: <strong>{estado.resumo}</strong>. As linhas com erro não serão gravadas; nada é excluído.
             </p>
-            <div className={estilos.rolagem}>
+            <div className={`${estilos.moldura} ${estilos.rolagem}`}>
               <table className={estilos.tabela}>
-                <caption className={estilos['somente-leitor']}>O que cada linha do arquivo vai virar</caption>
+                <caption className={estilos.somenteLeitor}>O que cada linha do arquivo vai virar</caption>
                 <thead>
                   <tr>
                     <th scope="col">Linha</th>
@@ -114,39 +124,46 @@ export function ImportarCsv() {
                   </tr>
                 </thead>
                 <tbody>
-                  {estado.linhas.map((linha) => (
-                    <tr key={linha.numero}>
-                      <td data-rotulo="Linha">{linha.numero}</td>
-                      {linha.status === 'erro' ? (
+                  {estado.linhas.map((linha) =>
+                    linha.status === 'erro' ? (
+                      // Linha com erro: borda esquerda vermelha de 3 px, ícone e a mensagem na própria linha.
+                      <tr key={linha.numero} className={estilos.linhaErro} data-situacao="erro">
+                        <td data-rotulo="Linha" className={estilos.dado}>
+                          {linha.numero}
+                        </td>
                         <td data-rotulo="Situação" colSpan={6}>
-                          <span className={`${estilos.etiqueta} ${CLASSE_DO_STATUS.erro}`}>
-                            {ROTULO_DO_STATUS.erro}: {linha.erro}
+                          <span className={estilos.situacaoErro}>
+                            <CircleAlert aria-hidden="true" size="1.25rem" strokeWidth={1.75} />
+                            <span>erro: {linha.erro}</span>
                           </span>
                         </td>
-                      ) : (
-                        <>
-                          <td data-rotulo="Situação">
-                            <span className={`${estilos.etiqueta} ${CLASSE_DO_STATUS[linha.status]}`}>
-                              {ROTULO_DO_STATUS[linha.status]}
-                            </span>
-                          </td>
-                          <td data-rotulo="Nome">{linha.oferta.nome}</td>
-                          <td data-rotulo="Marca">
-                            {linha.oferta.marca === undefined && linha.status === 'atualiza'
-                              ? 'mantém a atual'
-                              : (linha.oferta.marca ?? '—')}
-                          </td>
-                          <td data-rotulo="Categoria">{linha.oferta.categoria}</td>
-                          <td data-rotulo="Preço" className={estilos.numero}>
-                            {formatarCentavos(linha.oferta.precoCentavos)} / {linha.oferta.unidade}
-                          </td>
-                          <td data-rotulo="Estoque" className={estilos.numero}>
-                            {linha.oferta.estoque}
-                          </td>
-                        </>
-                      )}
-                    </tr>
-                  ))}
+                      </tr>
+                    ) : (
+                      <tr key={linha.numero} data-situacao={linha.status}>
+                        <td data-rotulo="Linha" className={estilos.dado}>
+                          {linha.numero}
+                        </td>
+                        <td data-rotulo="Situação">
+                          <EtiquetaDaSituacao status={linha.status} />
+                        </td>
+                        <td data-rotulo="Nome" className={estilos.dado}>
+                          {linha.oferta.nome}
+                        </td>
+                        <td data-rotulo="Marca">
+                          {linha.oferta.marca === undefined && linha.status === 'atualiza'
+                            ? 'mantém a atual'
+                            : (linha.oferta.marca ?? '—')}
+                        </td>
+                        <td data-rotulo="Categoria">{linha.oferta.categoria}</td>
+                        <td data-rotulo="Preço" className={`${estilos.numero} ${estilos.dado}`}>
+                          {formatarCentavos(linha.oferta.precoCentavos)} / {linha.oferta.unidade}
+                        </td>
+                        <td data-rotulo="Estoque" className={`${estilos.numero} ${estilos.dado}`}>
+                          {linha.oferta.estoque}
+                        </td>
+                      </tr>
+                    ),
+                  )}
                 </tbody>
               </table>
             </div>
@@ -154,12 +171,12 @@ export function ImportarCsv() {
             {estado.aGravar > 0 ? (
               <form action={confirmar} className={estilos.previa}>
                 <input type="hidden" name="acao" value="confirmar" />
-                <button type="submit" className="botao" disabled={pendente}>
+                <Botao type="submit" disabled={pendente}>
                   {pendente ? 'Gravando…' : `Confirmar importação de ${estado.aGravar === 1 ? '1 linha' : `${estado.aGravar} linhas`}`}
-                </button>
+                </Botao>
               </form>
             ) : (
-              <p className="aviso">Nenhuma linha válida para gravar. Corrija o arquivo e envie de novo.</p>
+              <Aviso>Nenhuma linha válida para gravar. Corrija o arquivo e envie de novo.</Aviso>
             )}
           </section>
         )}

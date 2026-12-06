@@ -21,4 +21,10 @@ describe('estados da interface', () => {
     expect(html).toContain('href="/comparar"')
     expect(html).toContain('data-testid="vazio"')
   })
+
+  it('vazio: o ícone passado no lugar da lupa é o que aparece', () => {
+    const html = renderToStaticMarkup(createElement(EstadoVazio, { titulo: 'Sem ofertas.', icone: createElement('svg', { 'data-icone': 'caixa' }) }))
+    expect(html).toContain('data-icone="caixa"')
+    expect(html).not.toContain('lucide-search-x')
+  })
 })
