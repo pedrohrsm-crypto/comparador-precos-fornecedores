@@ -25,3 +25,10 @@
 
 ## Baseline do build (PR #9, 2026-12-03)
 6 rotas, todas dinâmicas (`ƒ`): o layout lê o cookie de perfil para o cabeçalho. Fonte: corpo do PR #9 e revisão do pm-revisor.
+
+## Redesign visual (2026-12-06)
+| Frente | Issue | Coluna | PR |
+|---|---|---|---|
+| R1 · visual-base | #20 | Concluída | #23 (5b504b6) |
+| R2 · visual-comprador | #21 | Concluída | #24 (f9ff142) |
+| R3 · visual-fornecedor | #22 | Concluída | #25 (f14fd8e) |
