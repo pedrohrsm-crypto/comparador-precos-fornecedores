@@ -181,7 +181,7 @@
 }
 
 .linhaMenorPreco td:first-child {
-  box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+  box-shadow: inset var(--largura-barra) 0 0 var(--cor-destaque-borda);
 }
 
 .linhaMenorPreco .valor {
@@ -276,7 +276,7 @@
 
   /* Empilhado, a borda lateral do destaque acompanha a oferta inteira (todas as células). */
   .linhaMenorPreco td {
-    box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+    box-shadow: inset var(--largura-barra) 0 0 var(--cor-destaque-borda);
   }
 }
 

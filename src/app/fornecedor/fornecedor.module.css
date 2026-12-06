@@ -149,7 +149,7 @@
 
 /* Linha com erro na pré-visualização: borda esquerda de 3 px, ícone e a mensagem na própria linha. */
 .linhaErro td:first-child {
-  box-shadow: inset var(--largura-foco) 0 0 var(--cor-erro);
+  box-shadow: inset var(--largura-barra) 0 0 var(--cor-erro);
 }
 
 .situacaoErro {
@@ -230,7 +230,7 @@
   }
 
   .tabela tr.linhaErro {
-    border-left: var(--largura-foco) solid var(--cor-erro);
+    border-left: var(--largura-barra) solid var(--cor-erro);
   }
 
   .linhaErro td:first-child {
