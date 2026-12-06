@@ -143,7 +143,8 @@
  */
 @media (max-width: 40rem) {
   .faixa {
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* O perfil do fornecedor tem texto longo ("Fornecedor: nome · empresa"): sem teto (60%), ele empurra a marca para fora da tela. */
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
     grid-template-areas:
       'identidade perfil'
       'busca busca';
@@ -160,6 +161,7 @@
   }
 
   .identidade {
+    min-width: 0;
     min-height: 0;
     flex-direction: row;
     align-items: baseline;

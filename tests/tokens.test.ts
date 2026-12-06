@@ -43,9 +43,12 @@ const PARES: readonly (readonly [string, string, number])[] = [
   ['--cor-selo-texto', '--cor-selo-fundo', 4.5],
   ['--cor-texto', '--cor-destaque-fundo', 4.5],
   ['--cor-destaque-texto', '--cor-destaque-fundo', 4.5],
+  ['--cor-economia', '--cor-destaque-fundo', 4.5], // a economia "− R$ X (Y%)" fica na linha de menor preço
+  ['--cor-selo-fundo', '--cor-destaque-fundo', 3], // o selo "Menor preço" se destaca da linha
   ['--cor-erro', '--cor-fundo', 4.5],
   ['--cor-erro', '--cor-superficie', 4.5],
   ['--cor-contorno-campo', '--cor-superficie', 3],
+  ['--cor-contorno-campo', '--cor-fundo', 3], // a busca do topo fica sobre o papel
   ['--cor-destaque-borda', '--cor-fundo', 3],
   ['--cor-foco', '--cor-fundo', 3],
 ]

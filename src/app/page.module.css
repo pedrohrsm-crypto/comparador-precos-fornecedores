@@ -16,6 +16,10 @@
   margin: var(--espaco-6) 0 0;
 }
 
+.ilustracao {
+  min-width: 0; /* a ilustração encolhe com a coluna em vez de alargar a página */
+}
+
 .nota {
   grid-column: 1 / -1;
   max-width: 40rem;

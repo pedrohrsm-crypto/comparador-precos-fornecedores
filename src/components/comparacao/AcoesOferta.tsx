@@ -1,3 +1,4 @@
+import { MessageCircle, Star } from 'lucide-react'
 import Link from 'next/link'
 import { alternarFavoritoAcao } from '@/app/favoritos/acoes'
 import { linkDaOferta } from '@/lib/whatsapp'
@@ -29,6 +30,14 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
       {contexto.podeFavoritar ? (
         <form action={alternarFavoritoAcao.bind(null, oferta.id)}>
           <button type="submit" className="botao botao-secundario" aria-pressed={somenteRemover ? undefined : favorita}>
+            <Star
+              aria-hidden="true"
+              size="1.25rem"
+              strokeWidth={1.75}
+              className={favorita ? estilos.estrelaCheia : undefined}
+              data-testid="estrela"
+              data-preenchida={favorita ? 'sim' : 'nao'}
+            />
             {favorita ? (somenteRemover ? 'Remover' : 'Favoritada') : 'Favoritar'}
             <span className={estilos.visualmenteOculto}>
               {favorita && !somenteRemover ? ' (clique para remover dos favoritos)' : ''}: {quem}
@@ -51,6 +60,7 @@ export function AcoesOferta({ oferta, contexto, somenteRemover = false }: Props)
           rel="noopener noreferrer"
           className="botao botao-secundario"
         >
+          <MessageCircle aria-hidden="true" size="1.25rem" strokeWidth={1.75} />
           Falar no WhatsApp
           <span className={estilos.visualmenteOculto}> com {oferta.fornecedorNome} (abre em nova aba)</span>
         </a>

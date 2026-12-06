@@ -6,21 +6,41 @@
   list-style: none;
 }
 
+/* Cartão de produto (componente-assinatura): moldura de 16 px, sombra suave no claro e borda no escuro. */
+.lista > li {
+  min-width: 0;
+}
+
 .cartao {
   border: var(--borda-fina) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-fundo);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
   overflow: hidden;
 }
 
 .cabecalho {
-  padding: var(--espaco-4);
-  background: var(--cor-superficie);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-6);
+  padding: var(--espaco-6) var(--espaco-6) var(--espaco-4);
   border-bottom: var(--borda-fina) solid var(--cor-borda);
 }
 
+.titulo {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* O produto agrupado, em sans (dado organizado): Inter 500. */
 .cabecalho h2 {
-  margin-bottom: var(--espaco-1);
+  margin: 0 0 var(--espaco-1);
+  font-family: var(--fonte-base);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: 500;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -29,7 +49,43 @@
 }
 
 .resumo {
-  margin-top: var(--espaco-2);
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  min-width: 0;
+}
+
+@media (min-width: 40.0625rem) {
+  .resumo {
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+.aPartirDe {
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+/* Display: o menor preço do produto, em mono com algarismos tabulares. */
+.display {
+  font-family: var(--fonte-mono);
+  font-size: var(--tamanho-display);
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.explicacao {
+  margin-top: var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+  line-height: 1.45;
+}
+
+.explicacao:empty {
+  display: none;
 }
 
 .tabela {
@@ -39,16 +95,27 @@
 
 .tabela th,
 .tabela td {
-  padding: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-2);
   text-align: left;
   vertical-align: top;
   border-bottom: var(--borda-fina) solid var(--cor-borda);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .tabela th {
   font-size: var(--tamanho-pequeno);
+  font-weight: 500;
   color: var(--cor-texto-suave);
+}
+
+.tabela th:first-child,
+.tabela td:first-child {
+  padding-left: var(--espaco-4);
+}
+
+.tabela th:last-child,
+.tabela td:last-child {
+  padding-right: var(--espaco-4);
 }
 
 .tabela tbody tr:last-child td {
@@ -56,7 +123,7 @@
 }
 
 .fornecedor {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Cidade/UF e estoque curtos: não quebram no meio ("Curitiba/P R") na tela larga. */
@@ -64,44 +131,72 @@
   white-space: nowrap;
 }
 
-.preco {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+/* A grafia original do fornecedor: dado bruto, em mono. */
+.grafia {
+  font-family: var(--fonte-mono);
+  font-size: var(--tamanho-dado);
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-/* Menor preço: fundo, borda lateral, peso e selo com texto (o destaque não depende só da cor). */
+.preco {
+  text-align: right;
+}
+
+.tabela th:nth-child(4) {
+  text-align: right;
+}
+
+/* O preço da linha, em mono à direita; selo e economia (só na 1ª linha) vêm embaixo. */
+.valor {
+  display: block;
+  font-family: var(--fonte-mono);
+  font-size: var(--tamanho-dado);
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.destaques {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+}
+
+/* Economia: o verde só significa economia. Texto com sinal, para não depender da cor. */
+.economia {
+  color: var(--cor-economia);
+  font-family: var(--fonte-mono);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Menor preço: fundo, borda lateral, selo com texto e economia (o destaque não depende só da cor). */
 .linhaMenorPreco td {
   background: var(--cor-destaque-fundo);
 }
 
 .linhaMenorPreco td:first-child {
-  box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+  box-shadow: inset var(--largura-barra) 0 0 var(--cor-destaque-borda);
 }
 
-.linhaMenorPreco .preco {
-  font-weight: 700;
+.linhaMenorPreco .valor {
+  font-weight: 500;
 }
 
-.seloMenorPreco,
 .seloSemEstoque {
   display: inline-block;
-  margin-left: var(--espaco-2);
   padding: 0 var(--espaco-2);
-  border-radius: var(--raio);
-  font-size: var(--tamanho-pequeno);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.seloMenorPreco {
-  border: var(--borda-fina) solid var(--cor-destaque-borda);
-  color: var(--cor-destaque-texto);
-}
-
-.seloSemEstoque {
-  margin-left: 0;
+  border-radius: var(--raio-pilula);
   background: var(--cor-aviso-fundo);
   color: var(--cor-aviso-texto);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .linhaSemEstoque td {
@@ -151,13 +246,17 @@
     display: grid;
     grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
     gap: var(--espaco-2);
-    padding: var(--espaco-1) var(--espaco-4);
+    padding: var(--espaco-1) var(--espaco-6);
     border-bottom: 0;
     overflow-wrap: break-word;
   }
 
-  .seloMenorPreco {
-    white-space: normal;
+  .preco {
+    text-align: left;
+  }
+
+  .destaques {
+    align-items: flex-start;
   }
 
   .tabela td::before {
@@ -165,19 +264,19 @@
        associa a célula ao cabeçalho da coluna e não deve ler o rótulo duas vezes. */
     content: attr(data-rotulo);
     content: attr(data-rotulo) / '';
+    font-family: var(--fonte-base); /* a grafia da célula é mono; o rótulo não herda */
     font-size: var(--tamanho-pequeno);
     font-weight: 400;
     color: var(--cor-texto-suave);
   }
 
-  .preco,
   .semQuebra {
     white-space: normal;
   }
 
   /* Empilhado, a borda lateral do destaque acompanha a oferta inteira (todas as células). */
   .linhaMenorPreco td {
-    box-shadow: inset var(--largura-foco) 0 0 var(--cor-destaque-borda);
+    box-shadow: inset var(--largura-barra) 0 0 var(--cor-destaque-borda);
   }
 }
 
@@ -197,8 +296,30 @@
   gap: var(--espaco-2);
 }
 
+@media (min-width: 40.0625rem) {
+  .acoes {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acoes :global(.botao) {
+    min-height: var(--alvo-toque);
+    padding: var(--espaco-1) var(--espaco-3);
+    font-size: var(--tamanho-pequeno);
+    line-height: 1.3;
+  }
+}
+
+.acoes svg {
+  flex: none; /* o ícone não encolhe quando o texto do botão quebra */
+}
+
 .acoes form {
   margin: 0;
+}
+
+.estrelaCheia {
+  fill: var(--cor-marca-texto); /* estrela preenchida em âmbar; o contorno segue a cor do texto (tinta) */
 }
 
 .entreParaFavoritar {

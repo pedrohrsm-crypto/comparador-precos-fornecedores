@@ -1,8 +1,11 @@
 'use client'
 
 import { useActionState } from 'react'
+import { Botao } from '@/components/ui/Botao'
+import { Campo } from '@/components/ui/Campo'
 import type { CampoOferta } from '@/lib/ofertas/validar'
 import estilos from './fornecedor.module.css'
+import { Mensagem } from './Mensagem'
 import type { EstadoFormulario } from './tipos'
 
 type Props = {
@@ -28,46 +31,24 @@ export function FormularioOferta({ acao, inicial, categorias, rotuloDoBotao }: P
 
   // O React 19 reinicia o formulário depois de cada envio: os campos voltam ao `defaultValue`. Como ele
   // vem do estado devolvido pelo servidor, o que a pessoa digitou reaparece em vez de ficar vazio.
-  const campo = (nome: CampoOferta, opcoes: { dica?: string; lista?: string; modoDeEntrada?: 'decimal' | 'numeric' } = {}) => {
-    const id = `campo-${nome}`
-    const idErro = `${id}-erro`
-    const idDica = `${id}-dica`
-    const descricao = [erros[nome] ? idErro : null, opcoes.dica ? idDica : null].filter(Boolean).join(' ') || undefined
-    return (
-      <div className={estilos.campo}>
-        <label htmlFor={id}>{ROTULOS[nome]}</label>
-        <input
-          id={id}
-          name={nome}
-          type="text"
-          defaultValue={valores[nome]}
-          list={opcoes.lista}
-          inputMode={opcoes.modoDeEntrada}
-          autoComplete="off"
-          aria-invalid={erros[nome] ? true : undefined}
-          aria-describedby={descricao}
-        />
-        {opcoes.dica && (
-          <p id={idDica} className={estilos.dica}>
-            {opcoes.dica}
-          </p>
-        )}
-        {erros[nome] && (
-          <p id={idErro} className={estilos.erro}>
-            {erros[nome]}
-          </p>
-        )}
-      </div>
-    )
-  }
+  const campo = (nome: CampoOferta, opcoes: { dica?: string; lista?: string; modoDeEntrada?: 'decimal' | 'numeric' } = {}) => (
+    <Campo
+      id={`campo-${nome}`}
+      name={nome}
+      type="text"
+      rotulo={ROTULOS[nome]}
+      erro={erros[nome]}
+      dica={opcoes.dica}
+      defaultValue={valores[nome]}
+      list={opcoes.lista}
+      inputMode={opcoes.modoDeEntrada}
+      autoComplete="off"
+    />
+  )
 
   return (
     <form action={formAction} className={estilos.formulario} noValidate>
-      {estado.geral && (
-        <p role="alert" className={estilos['mensagem-erro']}>
-          {estado.geral}
-        </p>
-      )}
+      {estado.geral && <Mensagem tipo="erro">{estado.geral}</Mensagem>}
       {campo('nome')}
       {campo('marca', { dica: 'Como está na embalagem. Ofertas de marcas diferentes nunca são comparadas entre si.' })}
       {campo('categoria', { lista: 'categorias-conhecidas', dica: 'Escolha uma sugestão ou escreva a sua.' })}
@@ -76,15 +57,15 @@ export function FormularioOferta({ acao, inicial, categorias, rotuloDoBotao }: P
           <option key={categoria} value={categoria} />
         ))}
       </datalist>
-      <div className={estilos['linha-dupla']}>
+      <div className={estilos.linhaDupla}>
         {campo('unidade', { dica: 'Por exemplo: un, kg, cx.' })}
         {campo('preco', { modoDeEntrada: 'decimal', dica: 'Por exemplo: 12,90.' })}
         {campo('estoque', { modoDeEntrada: 'numeric' })}
       </div>
       <div>
-        <button type="submit" className="botao" disabled={pendente}>
+        <Botao type="submit" disabled={pendente}>
           {pendente ? 'Salvando…' : rotuloDoBotao}
-        </button>
+        </Botao>
       </div>
     </form>
   )

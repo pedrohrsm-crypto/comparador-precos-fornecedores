@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { agrupar } from '@/lib/comparacao'
 import { formatarCentavos } from '@/lib/dinheiro'
+import { economiaDaLinha } from './comparacao/economia'
 import { GRAFIAS, type Trecho } from './IlustracaoAgrupamento.dados'
 import estilos from './IlustracaoAgrupamento.module.css'
 import { SeloMenorPreco } from './ui/Selo'
@@ -39,6 +40,7 @@ export function IlustracaoAgrupamento() {
     })),
   )
   if (!grupo) return null
+  const economia = economiaDaLinha(grupo)
   const nomeDe = (id: number) => GRAFIAS.find((g) => g.id === id)!.fornecedor
 
   return (
@@ -75,11 +77,7 @@ export function IlustracaoAgrupamento() {
             </li>
           ))}
         </ul>
-        {grupo.economiaCentavos > 0 && (
-          <p className={estilos.economia}>
-            − {formatarCentavos(grupo.economiaCentavos)} ({grupo.diferencaPercentual}%) do maior ao menor preço
-          </p>
-        )}
+        {economia && <p className={estilos.economia}>{economia} do maior ao menor preço</p>}
       </div>
     </figure>
   )

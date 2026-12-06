@@ -24,6 +24,12 @@ async function semFavoritos(page: Page) {
   await expect(page.getByTestId('favoritos-vazio')).toBeVisible()
 }
 
+/** No celular os filtros ficam numa gaveta fechada: abre pelo link "Filtros". No desktop o painel já está à vista. */
+async function abrirFiltros(page: Page) {
+  const abrir = page.getByRole('link', { name: /^Filtros/ })
+  if (await abrir.isVisible()) await abrir.click()
+}
+
 async function semRolagemHorizontal(page: Page) {
   const { rolagem, largura } = await page.evaluate(() => ({
     rolagem: document.documentElement.scrollWidth,
@@ -58,6 +64,7 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     expect(nomesDosProdutos.every((n) => /k[aá]vora/i.test(n))).toBe(true)
 
     // Filtro "só com estoque".
+    await abrirFiltros(page)
     await page.getByLabel('Só com estoque').check()
     await page.getByRole('button', { name: 'Aplicar filtros' }).click()
     await expect(page).toHaveURL(/estoque=1/)
@@ -103,6 +110,10 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await expect(whatsapp).toHaveAttribute('rel', /noopener/)
     await semRolagemHorizontal(page)
 
+    // Em /favoritos a oferta já é favorita: a estrela aparece cheia ao lado de "Remover".
+    await expect(itens.first().getByRole('button', { name: /^Remover/ })).toBeVisible()
+    await expect(itens.first().getByTestId('estrela')).toHaveAttribute('data-preenchida', 'sim')
+
     // Remover leva ao estado vazio.
     await itens.first().getByRole('button', { name: /^Remover/ }).click()
     await expect(page.getByTestId('favoritos-vazio')).toBeVisible()
@@ -117,8 +128,12 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
     // `aria-pressed` diz ao leitor de tela o estado do botão, além do texto.
     await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
+    // A estrela muda de ícone, não só de cor: de contorno para preenchida.
+    await expect(linha.getByTestId('estrela')).toHaveAttribute('data-preenchida', 'nao')
     await linha.getByRole('button', { name: /^Favoritar/ }).click()
     await expect(linha.getByRole('button', { name: /^Favoritada/, pressed: true })).toBeVisible()
+    await expect(linha.getByTestId('estrela')).toHaveAttribute('data-preenchida', 'sim')
+    expect(await linha.getByTestId('estrela').evaluate((el) => getComputedStyle(el).fill)).not.toBe('none')
     await linha.getByRole('button', { name: /^Favoritada/ }).click()
     await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
   })
@@ -143,6 +158,7 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await expect(page).toHaveURL(/q=kavora\+x10|q=kavora%20x10/)
 
     // O filtro também é um formulário comum: o valor vai para o endereço e volta marcado.
+    await abrirFiltros(page)
     await page.getByLabel('Só com estoque').check()
     await page.getByRole('button', { name: 'Aplicar filtros' }).click()
     await expect(page).toHaveURL(/estoque=1/)

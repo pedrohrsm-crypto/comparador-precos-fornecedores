@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { Trash2 } from 'lucide-react'
 import { notFound } from 'next/navigation'
+import { Botao } from '@/components/ui/Botao'
 import { banco } from '@/lib/db'
 import { buscarOfertaDoFornecedor, fornecedorDoUsuario, listarCategorias } from '@/lib/ofertas/escrita'
 import { precoParaCampo } from '@/lib/ofertas/apresentacao'
@@ -9,6 +10,7 @@ import { AcessoNegado } from '../../AcessoNegado'
 import { editarOfertaAcao, excluirOfertaAcao } from '../../acoes'
 import { FormularioOferta } from '../../FormularioOferta'
 import estilos from '../../fornecedor.module.css'
+import { VoltarAoPainel } from '../../Voltar'
 
 export const metadata: Metadata = { title: 'Editar oferta' }
 
@@ -26,9 +28,7 @@ export default async function EditarOfertaPage({ params }: Props) {
 
   return (
     <div className={estilos.painel}>
-      <p>
-        <Link href="/fornecedor">← Voltar ao painel</Link>
-      </p>
+      <VoltarAoPainel />
       <h1>Editar oferta</h1>
       <FormularioOferta
         acao={editarOfertaAcao.bind(null, id)}
@@ -49,12 +49,15 @@ export default async function EditarOfertaPage({ params }: Props) {
       />
 
       <details className={estilos.perigo}>
-        <summary>Excluir esta oferta</summary>
+        <summary>
+          <Trash2 aria-hidden="true" size="1.25rem" strokeWidth={1.75} />
+          Excluir esta oferta
+        </summary>
         <p>A oferta sai da comparação e dos favoritos de quem a salvou. Isto não pode ser desfeito.</p>
         <form action={excluirOfertaAcao.bind(null, id)}>
-          <button type="submit" className={`botao ${estilos['botao-perigo']}`}>
+          <Botao type="submit" variante="secundario" className={estilos.botaoPerigo}>
             Excluir definitivamente
-          </button>
+          </Botao>
         </form>
       </details>
     </div>

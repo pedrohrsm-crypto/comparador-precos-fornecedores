@@ -1,17 +1,22 @@
 /* Lista de favoritos. Só tokens do globals.css; tamanhos em rem. */
 .lista {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--espaco-4);
   margin: var(--espaco-4) 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* Cartão de favorito: a mesma moldura do cartão de produto. */
 .item {
-  padding: var(--espaco-4);
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco-6);
   border: var(--borda-fina) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-fundo);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
 }
 
 .item p {
@@ -20,23 +25,33 @@
 
 .nome {
   margin: 0 0 var(--espaco-1);
+  font-family: var(--fonte-base);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: 500;
   overflow-wrap: anywhere;
+}
+
+.dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+/* O preço, em mono (dado). */
+.preco {
+  font-family: var(--fonte-mono);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .semEstoque {
   display: inline-block;
   padding: 0 var(--espaco-2);
-  border-radius: var(--raio);
+  border-radius: var(--raio-pilula);
   background: var(--cor-aviso-fundo);
   color: var(--cor-aviso-texto);
   font-size: var(--tamanho-pequeno);
-  font-weight: 600;
-}
-
-.vazio {
-  margin-top: var(--espaco-4);
-  padding: var(--espaco-4);
-  border: var(--borda-fina) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
+  font-weight: 500;
 }
