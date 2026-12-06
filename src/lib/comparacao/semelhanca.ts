@@ -1,7 +1,7 @@
 // Semelhança entre dois nomes já normalizados. Módulo puro.
 import type { Especificacao } from './normalizar.ts'
 
-/** Trigramas de caracteres de cada termo, com borda ("kavora" → " ne", "kav", …, "la "). */
+/** Trigramas de caracteres de cada termo, com borda ("kavora" → " ka", "kav", …, "ra "). */
 export function trigramas(listaDeTermos: readonly string[]): Set<string> {
   const saida = new Set<string>()
   for (const termo of listaDeTermos) {

@@ -5,7 +5,7 @@ import estilos from './ui.module.css'
 export function SeloMenorPreco() {
   return (
     <span className={estilos.selo}>
-      <Check aria-hidden="true" size={14} strokeWidth={2.5} />
+      <Check aria-hidden="true" size="0.875rem" strokeWidth={2.5} />
       Menor preço
     </span>
   )

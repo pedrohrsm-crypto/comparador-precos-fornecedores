@@ -1,18 +1,9 @@
 import { ArrowRight } from 'lucide-react'
 import { agrupar } from '@/lib/comparacao'
 import { formatarCentavos } from '@/lib/dinheiro'
+import { GRAFIAS, type Trecho } from './IlustracaoAgrupamento.dados'
 import estilos from './IlustracaoAgrupamento.module.css'
 import { SeloMenorPreco } from './ui/Selo'
-
-type Trecho = string | { divergente: string }
-
-/** As grafias de um produto do seed, como cada fornecedor escreveu; `divergente` leva o marca-texto. */
-const GRAFIAS: readonly { id: number; fornecedor: string; fornecedorId: number; trechos: Trecho[]; precoCentavos: number }[] = [
-  { id: 1, fornecedor: 'Distribuidora Horizonte', fornecedorId: 1, trechos: [{ divergente: 'Smartphone' }, ' ', { divergente: 'Kávora' }, ' X10 128GB Preto'], precoCentavos: 189990 },
-  { id: 2, fornecedor: 'Atacado Ponte Alta', fornecedorId: 2, trechos: [{ divergente: 'Celular' }, ' Kavora X10 ', { divergente: '128 GB - preto' }], precoCentavos: 184900 },
-  { id: 3, fornecedor: 'Comercial Rio Sereno', fornecedorId: 3, trechos: [{ divergente: 'KAVORA X-10 128GB PRETO' }], precoCentavos: 179990 },
-  { id: 5, fornecedor: 'Casa Vale Verde Atacadista', fornecedorId: 5, trechos: ['Smartphone Kavora X10 ', { divergente: '(128GB)' }, ' Preto'], precoCentavos: 192500 },
-]
 
 const texto = (trechos: Trecho[]) => trechos.map((t) => (typeof t === 'string' ? t : t.divergente)).join('')
 
@@ -63,7 +54,7 @@ export function IlustracaoAgrupamento() {
         </ul>
       </div>
 
-      <ArrowRight className={estilos.seta} size={32} strokeWidth={1.75} aria-hidden="true" />
+      <ArrowRight className={estilos.seta} size="2rem" strokeWidth={1.75} aria-hidden="true" />
 
       <div className={estilos.agrupado}>
         <p className={estilos.legenda}>agrupado e ordenado</p>

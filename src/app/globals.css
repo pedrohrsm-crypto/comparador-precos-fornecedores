@@ -55,9 +55,10 @@
 
   --raio: 0.5rem; /* inputs e botões */
   --raio-cartao: 1rem;
-  --raio-pilula: 999px;
+  --raio-pilula: 100vmax;
   --borda-fina: 0.0625rem;
-  --largura-foco: 0.125rem;
+  --largura-foco: 0.1875rem; /* legado: a barra da linha de menor preço (R2) usa esta largura */
+  --largura-anel: 0.125rem; /* anel de foco do guia: 2 px */
   --largura-conteudo: 75rem; /* 1200 px */
   --margem-pagina: 1rem; /* 16 px; 24 px no tablet, 90 px no desktop (mais abaixo) */
   --alvo-toque: 2.75rem; /* 44 px: alvo mínimo de toque */
@@ -103,6 +104,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Topo fixo e menu inferior não cobrem o que recebe foco nem o destino do link "Pular para o conteúdo". */
+  scroll-padding-top: calc(var(--altura-topo) + 3rem);
+  scroll-padding-bottom: var(--altura-menu-inferior);
 }
 
 body {
@@ -156,9 +160,9 @@ a:hover {
 
 /* Foco: anel de 2 px com afastamento de 2 px; o espaço entre o elemento e o anel leva o marca-texto âmbar. */
 :focus-visible {
-  outline: var(--largura-foco) solid var(--cor-foco);
-  outline-offset: var(--largura-foco);
-  box-shadow: 0 0 0 var(--largura-foco) var(--cor-marca-texto);
+  outline: var(--largura-anel) solid var(--cor-foco);
+  outline-offset: var(--largura-anel);
+  box-shadow: 0 0 0 var(--largura-anel) var(--cor-marca-texto);
 }
 
 .pular-para-conteudo {

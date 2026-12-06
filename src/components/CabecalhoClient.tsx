@@ -8,16 +8,16 @@ import estilos from './Cabecalho.module.css'
 
 type Item = { href: string; rotulo: string; icone: ReactNode; soCelular?: boolean }
 
-const ICONE = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
+const ICONE = { size: '1.25rem', strokeWidth: 1.75, 'aria-hidden': true } as const
 
 /** Seção da rota atual: o item da navegação ativa e o rótulo de contexto do topo. */
-function secaoDe(caminho: string): string {
+function secaoDe(caminho: string): string | null {
   if (caminho === '/') return 'início'
   if (caminho.startsWith('/comparar')) return 'busca'
   if (caminho.startsWith('/favoritos')) return 'favoritos'
   if (caminho.startsWith('/fornecedor')) return 'painel'
   if (caminho.startsWith('/entrar')) return 'perfil'
-  return 'início'
+  return null
 }
 
 const ativo = (href: string, caminho: string) => (href === '/' ? caminho === '/' : caminho.startsWith(href))
@@ -55,7 +55,8 @@ export function NavegacaoPrincipal({ mostrarFavoritos, mostrarPainel }: PropsNav
 
 /** Rótulo de contexto do topo, em mono: "comparador · busca". */
 export function RotuloContexto() {
-  return <span className={estilos.contexto}>comparador · {secaoDe(usePathname())}</span>
+  const secao = secaoDe(usePathname())
+  return secao ? <span className={estilos.contexto}>comparador · {secao}</span> : null
 }
 
 /** Busca do topo (a ação principal): leva a `/comparar?q=…`. Some em `/comparar`, que tem o próprio formulário. */
@@ -72,7 +73,7 @@ export function BuscaCabecalho() {
         className={estilos.campoBusca}
       />
       <button type="submit" className={estilos.botaoBusca} aria-label="Pesquisar">
-        <Search size={20} strokeWidth={1.75} aria-hidden="true" />
+        <Search size="1.25rem" strokeWidth={1.75} aria-hidden="true" />
       </button>
     </form>
   )

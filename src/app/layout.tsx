@@ -7,7 +7,7 @@ import { usuarioAtual } from '@/lib/sessao'
 import './globals.css'
 
 // Fontes baixadas no build e servidas do próprio site (sem pedido ao Google em tempo de execução).
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500'], variable: '--fonte-inter', display: 'swap' })
+const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--fonte-inter', display: 'swap' })
 const plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['600', '700'], variable: '--fonte-plex-sans', display: 'swap' })
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['500'], variable: '--fonte-plex-mono', display: 'swap' })
 

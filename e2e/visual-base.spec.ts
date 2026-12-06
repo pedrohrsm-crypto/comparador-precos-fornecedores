@@ -17,6 +17,25 @@ for (const tema of ['light', 'dark'] as const) {
       })
     }
 
+    // Com perfil, o menu inferior ganha o 3º item e o topo mostra o nome e a empresa: o caso mais largo.
+    for (const [perfil, rota] of [
+      ['Marina Teixeira', '/favoritos'],
+      ['Carla Menezes', '/fornecedor'],
+    ] as const) {
+      test(`${rota} com o perfil ${perfil} não rola na horizontal a 140% (257 px)`, async ({ page }) => {
+        await page.goto('/entrar')
+        await page.getByRole('button', { name: new RegExp(`Entrar como ${perfil}`) }).click()
+        await expect(page.getByTestId('perfil-atual')).toContainText(perfil)
+        await page.setViewportSize({ width: 257, height: 740 })
+        await page.goto(rota)
+        const { rolagem, largura } = await page.evaluate(() => ({
+          rolagem: document.documentElement.scrollWidth,
+          largura: document.documentElement.clientWidth,
+        }))
+        expect(rolagem).toBeLessThanOrEqual(largura)
+      })
+    }
+
     test('a home usa os tokens do guia: papel/tinta e fonte de título carregada do próprio site', async ({ page }) => {
       await page.goto('/')
       const fundo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)

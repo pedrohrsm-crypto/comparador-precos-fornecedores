@@ -1,21 +1,18 @@
 // A ilustração da home usa quatro ofertas escritas à mão: precisam ser as do seed (nome, fornecedor e preço).
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { OFERTAS } from '../db/seed/dados'
+import { GRAFIAS } from '../src/components/IlustracaoAgrupamento.dados'
 
-const fonte = readFileSync('src/components/IlustracaoAgrupamento.tsx', 'utf8')
+const nomeDe = (trechos: (typeof GRAFIAS)[number]['trechos']) => trechos.map((t) => (typeof t === 'string' ? t : t.divergente)).join('')
 
 describe('ilustração da home', () => {
-  const blocos = [...fonte.matchAll(/\{ id: (\d+), fornecedor: '([^']+)', fornecedorId: (\d+), trechos: \[(.*?)\], precoCentavos: (\d+) \}/g)]
-
   it('declara quatro grafias', () => {
-    expect(blocos).toHaveLength(4)
+    expect(GRAFIAS).toHaveLength(4)
   })
 
-  it.each(blocos.map((b) => [b[2]!, b[3]!, b[4]!, b[5]!] as const))('%s: grafia e preço existem no seed', (_forn, fornecedorId, trechos, preco) => {
-    const nome = [...trechos.matchAll(/'([^']*)'|divergente: '([^']*)'/g)].map((m) => m[1] ?? m[2]).join('')
-    const achada = OFERTAS.find((o) => o.fornecedorId === Number(fornecedorId) && o.nome === nome)
-    expect(achada, `grafia "${nome}" não está no seed`).toBeDefined()
-    expect(achada!.precoCentavos).toBe(Number(preco))
+  it.each(GRAFIAS.map((g) => [g.fornecedor, g] as const))('%s: grafia e preço existem no seed', (_forn, g) => {
+    const achada = OFERTAS.find((o) => o.fornecedorId === g.fornecedorId && o.nome === nomeDe(g.trechos))
+    expect(achada, `grafia "${nomeDe(g.trechos)}" não está no seed`).toBeDefined()
+    expect(achada!.precoCentavos).toBe(g.precoCentavos)
   })
 })
