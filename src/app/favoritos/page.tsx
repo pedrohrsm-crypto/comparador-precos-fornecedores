@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { connection } from 'next/server'
+import { BotaoLink } from '@/components/ui/Botao'
+import { EstadoVazio } from '@/components/ui/Estados'
 import { AcoesOferta } from '@/components/comparacao/AcoesOferta'
 import { podeFavoritar } from '@/lib/acesso'
 import { banco } from '@/lib/db'
@@ -29,9 +30,7 @@ export default async function FavoritosPage({ searchParams }: Props) {
         <h1 id="titulo-pagina">Favoritos</h1>
         <p>Os favoritos são do comprador. Escolha um perfil de comprador de demonstração para salvar ofertas e voltar a elas depois.</p>
         <p>
-          <Link href="/entrar" className="botao">
-            Entrar como comprador
-          </Link>
+          <BotaoLink href="/entrar">Entrar como comprador</BotaoLink>
         </p>
       </section>
     )
@@ -50,18 +49,16 @@ export default async function FavoritosPage({ searchParams }: Props) {
         </p>
       )}
       {ofertas.length === 0 ? (
-        <div className={estilos.vazio} data-testid="favoritos-vazio">
-          <p>Você ainda não favoritou nenhuma oferta.</p>
+        <EstadoVazio
+          testId="favoritos-vazio"
+          titulo="Você ainda não favoritou nenhuma oferta."
+          acao={<BotaoLink href="/comparar">Ver ofertas</BotaoLink>}
+        >
           <p>
             Em <strong>Comparar preços</strong>, use o botão <strong>Favoritar</strong> na oferta que quiser acompanhar. Ela
             aparece aqui com o preço e o estoque de agora.
           </p>
-          <p>
-            <Link href="/comparar" className="botao">
-              Ver ofertas
-            </Link>
-          </p>
-        </div>
+        </EstadoVazio>
       ) : (
         <>
           <p>
@@ -75,9 +72,10 @@ export default async function FavoritosPage({ searchParams }: Props) {
                 <p className="texto-suave">
                   {oferta.fornecedorNome} · {oferta.cidade}/{oferta.uf}
                 </p>
-                <p>
-                  <strong data-testid="preco">{formatarCentavos(oferta.precoCentavos)}</strong>
-                  {' · '}
+                <p className={estilos.dados}>
+                  <strong data-testid="preco" className={estilos.preco}>
+                    {formatarCentavos(oferta.precoCentavos)}
+                  </strong>
                   {semEstoque(oferta) ? (
                     <span className={estilos.semEstoque}>Sem estoque</span>
                   ) : (
