@@ -13,7 +13,7 @@
   --cor-texto: #14213d; /* tinta: 14,52:1 sobre papel; 15,97:1 sobre superfície */
   --cor-texto-suave: #4b5563; /* 6,87:1 sobre papel; 7,56:1 sobre superfície */
   --cor-borda: #cbd5e1; /* decorativa */
-  --cor-contorno-campo: #8a94a6; /* contorno de input: 3,06:1 sobre superfície */
+  --cor-contorno-campo: #7c8699; /* contorno de input e chip: 3,67:1 sobre superfície; 3,33:1 sobre papel (a busca do topo) */
   --cor-primaria: #14213d; /* botão e link: tinta */
   --cor-primaria-hover: #2a3b63; /* 11,03:1 sobre superfície; --cor-sobre-primaria sobre ele: 11,03:1 */
   --cor-sobre-primaria: #ffffff; /* 15,97:1 sobre primária */
@@ -74,7 +74,7 @@
     --cor-texto: #f6f4ee; /* 14,52:1 sobre fundo; 12,37:1 sobre superfície */
     --cor-texto-suave: #cbd5e1; /* 10,76:1 sobre fundo; 9,16:1 sobre superfície */
     --cor-borda: #33436a; /* decorativa */
-    --cor-contorno-campo: #94a3b8; /* 5,31:1 sobre superfície */
+    --cor-contorno-campo: #94a3b8; /* 6,23:1 sobre fundo; 5,31:1 sobre superfície */
     --cor-primaria: #f6f4ee; /* botão e link: papel */
     --cor-primaria-hover: #ffffff;
     --cor-sobre-primaria: #14213d; /* 14,52:1 sobre primária */

@@ -60,3 +60,16 @@ test('a busca do topo leva a /comparar com a consulta, e a aba da rota atual fic
   // Em /comparar a página tem o próprio formulário: o topo não repete a busca.
   await expect(page.getByRole('searchbox', { name: 'Pesquisar ofertas' })).toHaveCount(0)
 })
+
+test('no celular (360 px) cada link do menu inferior tem alvo de toque de 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/entrar')
+  await page.getByRole('button', { name: /Entrar como Marina Teixeira/ }).click()
+  const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link')
+  expect(await links.count()).toBeGreaterThanOrEqual(3)
+  for (const link of await links.all()) {
+    const caixa = (await link.boundingBox())!
+    expect(caixa.height, `altura do alvo "${await link.innerText()}", em px de CSS`).toBeGreaterThanOrEqual(44)
+    expect(caixa.width, `largura do alvo "${await link.innerText()}"`).toBeGreaterThanOrEqual(44)
+  }
+})

@@ -46,6 +46,7 @@ const PARES: readonly (readonly [string, string, number])[] = [
   ['--cor-erro', '--cor-fundo', 4.5],
   ['--cor-erro', '--cor-superficie', 4.5],
   ['--cor-contorno-campo', '--cor-superficie', 3],
+  ['--cor-contorno-campo', '--cor-fundo', 3], // a busca do topo fica sobre o papel
   ['--cor-destaque-borda', '--cor-fundo', 3],
   ['--cor-foco', '--cor-fundo', 3],
 ]
