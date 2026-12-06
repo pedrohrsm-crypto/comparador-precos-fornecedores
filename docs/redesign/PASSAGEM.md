@@ -1,11 +1,11 @@
 # Passagem do PM — redesign visual (atualizar a cada integração)
 
-> Para um PM novo retomar sem reler a conversa. Atualizado em 2026-12-06 09:40 UTC.
+> Para um PM novo retomar sem reler a conversa. Atualizado em 2026-12-06 10:26 UTC.
 
 ## Estado
 - MVP pronto e entregue: `main` @ f485867, CI verde, demo somente leitura em https://comparador-precos-fornecedores.vercel.app (deploy automático da `main`). "MVP PRONTO" foi enviado ao Maestro antigo (04-Dez) e ao novo (05-Dez).
 - Redesign: ordem do Maestro de 06-Dez. Guia em `docs/redesign/GUIA-VISUAL.md` e plano em `docs/redesign/PLANO.md`, os dois nesta branch (`pm/2026-S49-redesign`, ainda sem PR).
-- Frentes: R1 #20 integrada (PR #23, merge 5b504b6; nome fictício agora Kávora); R2 #21 em execução (sessão `session_016M95scVSWGLiTkcDGQqpno`, branch `front/visual-comprador`); R3 #22 em PLANO.
+- Frentes: R1 #20 integrada (PR #23, 5b504b6; nome fictício agora Kávora); R2 #21 integrada (PR #24, f9ff142; desvios aceitos no último comentário da #21); R3 #22 em execução (sessão `session_016M95sbuogNc6UgmiKmaqy1`, branch `front/visual-fornecedor`).
 - PR #12 (`.claude/settings.json`, permissões): aberto pela conta do Pedro; não integrado pelo PM, pendente com o Maestro.
 
 ## Como o PM trabalha aqui
