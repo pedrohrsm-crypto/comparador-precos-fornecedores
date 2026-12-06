@@ -36,22 +36,22 @@ const doProduto = (produto: string) => OFERTAS.filter((o) => o.produto === produ
 const grupoCom = (page: Page, nome: string) =>
   page.getByTestId('grupo').filter({ has: page.getByTestId('nome-oferta').getByText(nome, { exact: true }) })
 
-// A oferta mais barata do Nébula X10 128GB no seed: a do fornecedor 3.
-const maisBarata = doProduto('nebula-x10-128gb-preto').reduce((a, b) => (b.precoCentavos < a.precoCentavos ? b : a))
+// A oferta mais barata do Kávora X10 128GB no seed: a do fornecedor 3.
+const maisBarata = doProduto('kavora-x10-128gb-preto').reduce((a, b) => (b.precoCentavos < a.precoCentavos ? b : a))
 const fornecedorDaMaisBarata = FORNECEDORES.find((f) => f.id === maisBarata.fornecedorId)!
 
 test.describe('comprador: busca, favoritos e WhatsApp', () => {
   test.describe.configure({ mode: 'serial' })
 
-  test('busca "nebula", filtra só com estoque, favorita a mais barata, vê em /favoritos e chama no WhatsApp', async ({ page }) => {
+  test('busca "kavora", filtra só com estoque, favorita a mais barata, vê em /favoritos e chama no WhatsApp', async ({ page }) => {
     await entrarComo(page, comprador())
     await semFavoritos(page)
 
     // Busca pelo campo, como a pessoa faz.
     await page.goto('/comparar')
-    await page.getByRole('searchbox', { name: 'Buscar produto' }).fill('nebula')
+    await page.getByRole('searchbox', { name: 'Buscar produto' }).fill('kavora')
     await page.getByRole('button', { name: 'Buscar', exact: true }).click()
-    await expect(page).toHaveURL(/[?&]q=nebula(&|$)/)
+    await expect(page).toHaveURL(/[?&]q=kavora(&|$)/)
     await expect(page.getByTestId('contagem')).toContainText('produtos encontrados')
     const nomesDosProdutos = await page.getByRole('heading', { level: 2 }).allTextContents()
     expect(nomesDosProdutos.length).toBeGreaterThanOrEqual(3)
@@ -113,7 +113,7 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
   test('favoritar é um liga e desliga na própria oferta', async ({ page }) => {
     await entrarComo(page, comprador())
     await semFavoritos(page)
-    await page.goto('/comparar?q=nebula')
+    await page.goto('/comparar?q=kavora')
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
     // `aria-pressed` diz ao leitor de tela o estado do botão, além do texto.
     await expect(linha.getByRole('button', { name: /^Favoritar(?!da)/, pressed: false })).toBeVisible()
@@ -124,7 +124,7 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
   })
 
   test('visitante: o link "Entre como comprador para favoritar" tem alvo de toque de 44 px', async ({ page }) => {
-    await page.goto('/comparar?q=nebula')
+    await page.goto('/comparar?q=kavora')
     const link = page.getByRole('link', { name: 'Entre como comprador para favoritar' }).first()
     await expect(link).toBeVisible()
     const caixa = (await link.boundingBox())!
@@ -138,9 +138,9 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     await semFavoritos(page)
 
     await page.goto('/comparar')
-    await page.getByRole('searchbox', { name: 'Buscar produto' }).fill('nebula x10')
+    await page.getByRole('searchbox', { name: 'Buscar produto' }).fill('kavora x10')
     await page.getByRole('searchbox', { name: 'Buscar produto' }).press('Enter')
-    await expect(page).toHaveURL(/q=nebula\+x10|q=nebula%20x10/)
+    await expect(page).toHaveURL(/q=kavora\+x10|q=kavora%20x10/)
 
     // O filtro também é um formulário comum: o valor vai para o endereço e volta marcado.
     await page.getByLabel('Só com estoque').check()
@@ -152,7 +152,7 @@ test.describe('comprador: busca, favoritos e WhatsApp', () => {
     const linha = grupoCom(page, maisBarata.nome).getByTestId('oferta').first()
     await linha.getByRole('button', { name: /^Favoritar/ }).click()
     // A página volta no mesmo endereço, já com a oferta marcada.
-    await expect(page).toHaveURL(/q=nebula/)
+    await expect(page).toHaveURL(/q=kavora/)
     await expect(grupoCom(page, maisBarata.nome).getByTestId('oferta').first().getByRole('button', { name: /^Favoritada/ })).toBeVisible()
 
     await page.goto('/favoritos')
@@ -172,8 +172,8 @@ test('fora da demonstração somente leitura, o aviso do endereço não aparece 
 
 test.describe('filtros pelo endereço', () => {
   test('o link com faixa, estoque, UF e ordem mostra só o que combina, sem apagar o que foi pedido', async ({ page }) => {
-    await page.goto('/comparar?q=nebula&min=1.800,00&max=2.300&estoque=1&uf=SP&ordem=preco')
-    await expect(page.getByRole('searchbox', { name: 'Buscar produto' })).toHaveValue('nebula')
+    await page.goto('/comparar?q=kavora&min=1.800,00&max=2.300&estoque=1&uf=SP&ordem=preco')
+    await expect(page.getByRole('searchbox', { name: 'Buscar produto' })).toHaveValue('kavora')
     await expect(page.getByLabel('Preço mínimo (R$)')).toHaveValue('1.800,00')
     await expect(page.getByLabel('UF do fornecedor')).toHaveValue('SP')
     await expect(page.getByLabel('Ordenar produtos por')).toHaveValue('preco')
@@ -197,11 +197,11 @@ test.describe('filtros pelo endereço', () => {
   })
 
   test('"Limpar filtros" tira os filtros e guarda a busca; sem resultado, explica e oferece a saída', async ({ page }) => {
-    await page.goto('/comparar?q=nebula&categoria=Limpeza&estoque=1')
+    await page.goto('/comparar?q=kavora&categoria=Limpeza&estoque=1')
     await expect(page.getByTestId('contagem')).toHaveText('Nenhum produto encontrado.')
     await expect(page.getByText('Nenhuma oferta combina com a busca e os filtros.')).toBeVisible()
     await page.getByRole('link', { name: 'Limpar filtros' }).first().click()
-    await expect(page).toHaveURL(/\/comparar\?q=nebula$/)
+    await expect(page).toHaveURL(/\/comparar\?q=kavora$/)
     await expect(page.getByTestId('contagem')).toContainText('produtos encontrados')
     await expect(page.getByRole('link', { name: 'Limpar filtros' })).toHaveCount(0)
   })
@@ -229,7 +229,7 @@ test.describe('filtros pelo endereço', () => {
 
 test.describe('quem não é comprador', () => {
   test('visitante vê o convite no lugar do botão, mas pode chamar no WhatsApp; /favoritos pede perfil', async ({ page }) => {
-    await page.goto('/comparar?q=nebula')
+    await page.goto('/comparar?q=kavora')
     await expect(page.getByRole('button', { name: /Favoritar/ })).toHaveCount(0)
     const convite = page.getByRole('link', { name: 'Entre como comprador para favoritar' })
     await expect(convite.first()).toBeVisible()
@@ -245,7 +245,7 @@ test.describe('quem não é comprador', () => {
   test('fornecedor também não favorita', async ({ page }) => {
     await page.goto('/entrar')
     await page.getByRole('button', { name: /Entrar como Bruno Almeida/ }).click()
-    await page.goto('/comparar?q=nebula')
+    await page.goto('/comparar?q=kavora')
     await expect(page.getByRole('button', { name: /Favoritar/ })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Entre como comprador para favoritar' }).first()).toBeVisible()
     await page.goto('/favoritos')
@@ -259,7 +259,7 @@ test('sem rolagem horizontal com 140% de ampliação (257 px), nos dois temas', 
     await page.emulateMedia({ colorScheme: tema })
     // O comprador do projeto desktop; a página só lê, não grava favorito.
     await entrarComo(page, 'Marina Teixeira')
-    for (const caminho of ['/comparar?q=nebula', '/comparar?q=nebula&min=1&max=3000&estoque=1&uf=SP&categoria=Eletrônicos', '/favoritos']) {
+    for (const caminho of ['/comparar?q=kavora', '/comparar?q=kavora&min=1&max=3000&estoque=1&uf=SP&categoria=Eletrônicos', '/favoritos']) {
       await page.goto(caminho)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await semRolagemHorizontal(page)

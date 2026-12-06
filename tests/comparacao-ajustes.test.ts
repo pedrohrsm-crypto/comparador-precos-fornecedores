@@ -68,7 +68,7 @@ describe('desempenho: caso adversarial com nomes distintos', () => {
     const capacidades = ['128GB', '', '256GB', '64GB', '', '512GB']
     const ofertas: OfertaBase[] = Array.from({ length: 500 }, (_, i) => ({
       id: i + 1,
-      nome: `Smartphone Nebula X10 linha ${palavra(i)} ${capacidades[i % capacidades.length]} Preto`,
+      nome: `Smartphone Kavora X10 linha ${palavra(i)} ${capacidades[i % capacidades.length]} Preto`,
       categoria: 'Eletrônicos',
       precoCentavos: 100000 + i,
       estoque: 1,

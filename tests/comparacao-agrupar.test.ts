@@ -20,13 +20,13 @@ const nomesDoGrupoDe = (grupos: ReturnType<typeof agrupar<Oferta>>, nome: string
     .sort()
 
 describe('agrupar: positivos', () => {
-  it('as 4 grafias do "Nébula X10 128GB" do seed ficam juntas e sozinhas', () => {
+  it('as 4 grafias do "Kávora X10 128GB" do seed ficam juntas e sozinhas', () => {
     const grupos = agrupar(SEED)
-    const esperado = OFERTAS.filter((o) => o.produto === 'nebula-x10-128gb-preto')
+    const esperado = OFERTAS.filter((o) => o.produto === 'kavora-x10-128gb-preto')
       .map((o) => o.nome)
       .sort()
     expect(esperado).toHaveLength(4)
-    expect(nomesDoGrupoDe(grupos, 'NEBULA X-10 128GB PRETO')).toEqual(esperado)
+    expect(nomesDoGrupoDe(grupos, 'KAVORA X-10 128GB PRETO')).toEqual(esperado)
   })
 
   it('cada grupo do seed é exatamente um produto do gabarito', () => {
@@ -57,11 +57,11 @@ describe('agrupar: positivos', () => {
     expect(grupos.map((g) => g.ofertas.length).sort()).toEqual([1, 2])
   })
 
-  it('tolera erro de digitação na marca ("Nebula" × "Nébula" × "Nebla")', () => {
+  it('tolera erro de digitação na marca ("Kavora" × "Kávora" × "Kavra")', () => {
     const grupos = agrupar([
-      oferta('Smartphone Nébula X10 128GB Preto'),
-      oferta('Celular Nebula X10 128 GB - preto'),
-      oferta('Smartphone Nebla X10 128GB Preto'),
+      oferta('Smartphone Kávora X10 128GB Preto'),
+      oferta('Celular Kavora X10 128 GB - preto'),
+      oferta('Smartphone Kavra X10 128GB Preto'),
     ])
     expect(grupos).toHaveLength(1)
   })
@@ -73,8 +73,8 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
     expect(grupos, `${a.nome} × ${b.nome}`).toHaveLength(2)
   }
 
-  it('128GB × 256GB', () => separados(oferta('Smartphone Nebula X10 128GB Preto'), oferta('Smartphone Nebula X10 256GB Preto')))
-  it('X10 × X11', () => separados(oferta('Smartphone Nebula X10 128GB Preto'), oferta('Smartphone Nebula X11 128GB Preto')))
+  it('128GB × 256GB', () => separados(oferta('Smartphone Kavora X10 128GB Preto'), oferta('Smartphone Kavora X10 256GB Preto')))
+  it('X10 × X11', () => separados(oferta('Smartphone Kavora X10 128GB Preto'), oferta('Smartphone Kavora X11 128GB Preto')))
   it('110V × 220V', () =>
     separados(oferta('Furadeira Ferrozzo FI-650 650W 110V'), oferta('Furadeira Ferrozzo FI-650 650W 220V')))
   it('500 ml × 1 L', () => separados(oferta('Detergente Brilhax neutro 500 ml'), oferta('Detergente Brilhax neutro 1 L')))
@@ -113,7 +113,7 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
 
   it('variantes de cor, tamanho e sabor', () => {
     separados(oferta('Caneta esferográfica Traço Fino azul'), oferta('Caneta esferográfica Traço Fino preta'))
-    separados(oferta('Smartphone Nebula X10 128GB Preto'), oferta('Smartphone Nebula X10 128GB Branco'))
+    separados(oferta('Smartphone Kavora X10 128GB Preto'), oferta('Smartphone Kavora X10 128GB Branco'))
     separados(oferta('Camiseta básica branca P'), oferta('Camiseta básica branca G'))
     separados(oferta('Detergente Brilhax neutro 500 ml'), oferta('Detergente Brilhax limão 500 ml'))
   })
@@ -152,8 +152,8 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
   })
 
   it('qualificador de modelo e tamanho de pilha (pro, max, mini… e AA × AAA)', () => {
-    separados(oferta('Smartphone Nebula X10 128GB Preto'), oferta('Smartphone Nebula X10 Pro 128GB Preto'))
-    separados(oferta('Smartphone Nebula X10 Max 128GB'), oferta('Smartphone Nebula X10 Mini 128GB'))
+    separados(oferta('Smartphone Kavora X10 128GB Preto'), oferta('Smartphone Kavora X10 Pro 128GB Preto'))
+    separados(oferta('Smartphone Kavora X10 Max 128GB'), oferta('Smartphone Kavora X10 Mini 128GB'))
     separados(oferta('Pilha alcalina Voltix AA c/ 4'), oferta('Pilha alcalina Voltix AAA c/ 4'))
   })
 
@@ -161,9 +161,9 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
 
   it('um nome sem capacidade não serve de ponte entre 128GB e 256GB', () => {
     const grupos = agrupar([
-      oferta('Smartphone Nebula X10 128GB Preto'),
-      oferta('Smartphone Nebula X10 Preto'),
-      oferta('Smartphone Nebula X10 256GB Preto'),
+      oferta('Smartphone Kavora X10 128GB Preto'),
+      oferta('Smartphone Kavora X10 Preto'),
+      oferta('Smartphone Kavora X10 256GB Preto'),
     ])
     for (const g of grupos) {
       const nomes = g.ofertas.map((o) => o.nome).join(' | ')
@@ -175,11 +175,11 @@ describe('agrupar: negativos obrigatórios (issue #2)', () => {
 describe('agrupar: ordem e números do grupo', () => {
   const grupo = () =>
     agrupar([
-      oferta('Smartphone Nebula X10 128GB', { precoCentavos: 200000, estoque: 3 }),
-      oferta('Celular Nebula X10 128 GB', { precoCentavos: 180000, estoque: 0 }),
-      oferta('NEBULA X-10 128GB', { precoCentavos: 190000, estoque: 2 }),
-      oferta('Smartphone Nebula X10 (128GB)', { precoCentavos: 190000, estoque: 9 }),
-      oferta('Smartphone Nébula X10 128GB', { precoCentavos: 210000, estoque: 1, fornecedorId: 1 }),
+      oferta('Smartphone Kavora X10 128GB', { precoCentavos: 200000, estoque: 3 }),
+      oferta('Celular Kavora X10 128 GB', { precoCentavos: 180000, estoque: 0 }),
+      oferta('KAVORA X-10 128GB', { precoCentavos: 190000, estoque: 2 }),
+      oferta('Smartphone Kavora X10 (128GB)', { precoCentavos: 190000, estoque: 9 }),
+      oferta('Smartphone Kávora X10 128GB', { precoCentavos: 210000, estoque: 1, fornecedorId: 1 }),
     ])
 
   it('com estoque primeiro, preço crescente; empate pelo maior estoque; sem estoque no fim', () => {
@@ -244,12 +244,12 @@ describe('agrupar: ordem e números do grupo', () => {
 
   it('nome representativo: a forma mais frequente, legível (não tudo em maiúsculas), a mais curta', () => {
     const [g] = agrupar([
-      oferta('NEBULA X10 128GB'),
-      oferta('Smartphone Nébula X10 128GB Preto'),
-      oferta('Celular Nebula X10 128 GB - preto'),
-      oferta('SMARTPHONE NEBULA X10 128GB PRETO'),
+      oferta('KAVORA X10 128GB'),
+      oferta('Smartphone Kávora X10 128GB Preto'),
+      oferta('Celular Kavora X10 128 GB - preto'),
+      oferta('SMARTPHONE KAVORA X10 128GB PRETO'),
     ])
-    expect(g!.nome).toBe('Celular Nebula X10 128 GB - preto')
+    expect(g!.nome).toBe('Celular Kavora X10 128 GB - preto')
   })
 
   it('grupos com mais fornecedores primeiro', () => {
@@ -294,7 +294,7 @@ describe('agrupar: determinismo e limites', () => {
     const capacidades = ['128GB', '256GB', '', '64GB', '512GB']
     const ambiguas: Oferta[] = Array.from({ length: 500 }, (_, i) => ({
       id: i + 1,
-      nome: `Smartphone Nebula X10 ${capacidades[i % capacidades.length]} Preto`,
+      nome: `Smartphone Kavora X10 ${capacidades[i % capacidades.length]} Preto`,
       categoria: 'Eletrônicos',
       precoCentavos: 100000 + i,
       estoque: 1,

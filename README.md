@@ -11,12 +11,12 @@ Para testar tudo, [rode o projeto localmente](#como-rodar). Todos os dados são 
 > Todos os nomes de empresa, produto, pessoa e telefone são fictícios. Não há login real, pagamento nem dado
 > pessoal, e a demonstração publicada não grava nada de quem a visita.
 
-![Demonstração: o comprador entra, busca "nebula", vê as grafias agrupadas com o menor preço, favorita e chama o fornecedor no WhatsApp](docs/img/demo.gif)
+![Demonstração: o comprador entra, busca "kavora", vê as grafias agrupadas com o menor preço, favorita e chama o fornecedor no WhatsApp](docs/img/demo.gif)
 
 ## O problema
 
 O comprador de uma empresa recebe a mesma mercadoria de vários fornecedores, e cada um escreve o nome de um
-jeito: `NEBULA X-10 128GB PRETO`, `Celular Nebula X10 128 GB - preto`, `Smartphone Nébula X10 128GB Preto`.
+jeito: `KAVORA X-10 128GB PRETO`, `Celular Kavora X10 128 GB - preto`, `Smartphone Kávora X10 128GB Preto`.
 Comparar preço vira conferir item por item numa planilha. Já o fornecedor quer publicar o catálogo inteiro, não
 digitar produto por produto.
 
@@ -44,7 +44,7 @@ por produto, com todas as grafias, o menor preço, o estoque e um botão para fa
 |---|---|
 | ![Página inicial](docs/img/01-home.png) | ![Escolha do perfil de demonstração](docs/img/02-entrar.png) |
 | Página inicial | Escolha do perfil |
-| ![Comparação: o grupo do Nébula X10 128GB com as grafias dos fornecedores](docs/img/03-comparar.png) | ![Busca e filtros combinados](docs/img/04-busca-filtros.png) |
+| ![Comparação: o grupo do Kávora X10 128GB com as grafias dos fornecedores](docs/img/03-comparar.png) | ![Busca e filtros combinados](docs/img/04-busca-filtros.png) |
 | Comparação: um produto, quatro grafias | Busca e filtros |
 | ![Favoritos do comprador](docs/img/05-favoritos.png) | ![Painel do fornecedor](docs/img/06-painel-fornecedor.png) |
 | Favoritos | Painel do fornecedor |
@@ -80,7 +80,7 @@ existe ou está vazio, a primeira requisição aplica as migrations (`db/migrati
 ### Roteiro de 2 minutos
 
 1. Abra `http://localhost:3000`, clique em **Sou comprador** e entre como **Marina Teixeira**.
-2. Busque `nebula`. O cartão "Celular Nebula X10 128 GB - preto" traz as quatro grafias dos fornecedores, com o menor
+2. Busque `kavora`. O cartão "Celular Kavora X10 128 GB - preto" traz as quatro grafias dos fornecedores, com o menor
    preço em destaque. Os outros dois cartões são o X10 256GB e o X11, que **não** se misturam com ele.
 3. Favorite a oferta mais barata e abra **Favoritos**. O botão do WhatsApp abre uma conversa com a mensagem pronta
    (os telefones são fictícios).
@@ -201,11 +201,11 @@ Não usa IA nem biblioteca externa: é um módulo puro de TypeScript, determiní
    existem **no banco** (não há lista fixa); duas marcas do mesmo tamanho no nome são ambíguas, e nenhuma é escolhida.
    Marca ausente segue a decisão #13: não barra, e a ausência não vira ponte entre duas marcas diferentes.
 6. **Semelhança**, só entre ofertas da mesma categoria: nota = 0,5 × Dice dos termos + 0,5 × Dice dos trigramas.
-   Os trigramas toleram erro de digitação (`Nebla` agrupa com `Nébula`). O limiar é 0,5 (`LIMIAR_PADRAO`), e um
+   Os trigramas toleram erro de digitação (`Kavra` agrupa com `Kávora`). O limiar é 0,5 (`LIMIAR_PADRAO`), e um
    teste sobre o seed confere que ele separa os 33 produtos do gabarito sem misturar nenhum.
 7. **Fusão por union-find determinístico.** Os pares candidatos são unidos da maior nota para a menor, com empate
    decidido pelo `id`. Cada grupo guarda o conjunto dos grupos incompatíveis com ele, e dois grupos só se fundem se
-   nenhum par entre eles for incompatível: um `Nebula X10` sem capacidade não vira ponte entre o de 128GB e o de
+   nenhum par entre eles for incompatível: um `Kavora X10` sem capacidade não vira ponte entre o de 128GB e o de
    256GB. A entrada é ordenada por `id`, então a ordem de chegada não muda o resultado.
 
 As tabelas de sinônimos e de atributos são `Map`, e uma regra de lint barra `Record` e `Object.fromEntries` com
@@ -230,7 +230,7 @@ abaixo foi conferido no código desta versão.
     blocos escritos (mesmos números e mesma unidade, em qualquer ordem da lista); na dúvida o código separa. Até 3
     blocos, o código casa um bloco com o outro mesmo com a unidade escrita de jeitos diferentes
     (`LIMITE_BLOCOS_FLEXIVEIS` = 3), porque o emparelhamento ficaria caro para um nome digitado à vontade;
-  - `Smartphone Nebula X10 128GB` × `Smartphone Nebula X10 128GB 4GB RAM` não agrupam, porque a capacidade e a RAM
+  - `Smartphone Kavora X10 128GB` × `Smartphone Kavora X10 128GB 4GB RAM` não agrupam, porque a capacidade e a RAM
     caem na mesma dimensão (`gb`) e o nome com duas medidas não coincide com o de uma.
 - **Custo:** a compatibilidade é calculada por par de nomes distintos, O(n²) por categoria. É folgado para um
   catálogo de demonstração (há teste de desempenho com 500 nomes distintos numa categoria só), mas não é o desenho

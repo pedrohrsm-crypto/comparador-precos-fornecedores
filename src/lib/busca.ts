@@ -94,9 +94,9 @@ function palavrasCruas(texto: string): string[] {
 /**
  * O nome casa com a busca? Dois caminhos, o primeiro que servir vale:
  * 1. Normalizado: cada termo da busca é o começo de algum termo do nome, depois de os dois passarem pela
- *    normalização da comparação ("celular nebula" acha "Smartphone Nébula X10", "neb" acha "Nebula").
+ *    normalização da comparação ("celular kavora" acha "Smartphone Kávora X10", "kav" acha "Kavora").
  * 2. Cru: cada palavra da busca é o começo de alguma palavra do nome, sem acento nem maiúsculas. Cobre o
- *    que a normalização reescreve ("celu" não vira "smartphone", mas acha "Celular Nebula").
+ *    que a normalização reescreve ("celu" não vira "smartphone", mas acha "Celular Kavora").
  * Busca sem termos casa com tudo.
  */
 export function nomeCasaBusca(busca: Busca, nome: string): boolean {

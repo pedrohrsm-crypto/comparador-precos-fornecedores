@@ -129,8 +129,8 @@ describe('com o modo desligado, as mesmas escritas passam', () => {
 
 describe('enderecoComAviso', () => {
   it('volta para a página de onde veio o clique, mantendo a busca, com o aviso', () => {
-    expect(enderecoComAviso('https://demo.exemplo/comparar?q=nebula&estoque=1', 'demo.exemplo', '/comparar')).toBe(
-      `/comparar?q=nebula&estoque=1&aviso=${AVISO_SOMENTE_LEITURA}`,
+    expect(enderecoComAviso('https://demo.exemplo/comparar?q=kavora&estoque=1', 'demo.exemplo', '/comparar')).toBe(
+      `/comparar?q=kavora&estoque=1&aviso=${AVISO_SOMENTE_LEITURA}`,
     )
   })
 
