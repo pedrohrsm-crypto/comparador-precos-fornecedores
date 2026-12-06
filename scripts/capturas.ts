@@ -101,7 +101,7 @@ async function gif(contexto: BrowserContext): Promise<void> {
   // 3. Digita "kavora" no campo de busca.
   const campo = page.getByRole('searchbox', { name: 'Buscar produto' })
   await campo.click()
-  for (const parcial of ['n', 'kav', 'kavora']) {
+  for (const parcial of ['k', 'kav', 'kavora']) {
     await campo.fill(parcial)
     await quadro(parcial === 'kavora' ? 900 : 350)
   }

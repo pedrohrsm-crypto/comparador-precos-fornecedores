@@ -264,6 +264,7 @@
        associa a célula ao cabeçalho da coluna e não deve ler o rótulo duas vezes. */
     content: attr(data-rotulo);
     content: attr(data-rotulo) / '';
+    font-family: var(--fonte-base); /* a grafia da célula é mono; o rótulo não herda */
     font-size: var(--tamanho-pequeno);
     font-weight: 400;
     color: var(--cor-texto-suave);

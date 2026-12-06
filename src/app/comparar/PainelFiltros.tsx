@@ -21,7 +21,6 @@ function Chip({ id, tipo, nome, valor, marcado, rotulo }: { id: string; tipo: 'r
   )
 }
 
-/** Resumo dos filtros aplicados (fora da gaveta, para aparecer também no celular) e o "Limpar filtros". */
 /** Os filtros que valem de fato (já lidos e validados): a entrada recusada aparece nos avisos, não aqui. */
 function filtrosVigentes({ filtros }: Consulta): string[] {
   const itens: string[] = []
