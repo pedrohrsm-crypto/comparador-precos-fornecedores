@@ -264,7 +264,7 @@ abaixo foi conferido no código desta versão.
 | Vitest, `tests/` | Dinheiro e leitura de preço; guardas de acesso; migrations, restrições do esquema e seed num banco em memória; normalização e agrupamento (com o gabarito do seed como oráculo independente e um caso adversarial de desempenho); a regra da marca e o schema antigo; parser de CSV; validação e escrita de ofertas (o fornecedor A não altera a oferta do B); busca, filtros e ordenação; favoritos; o modo somente leitura (cada escrita barrada com o modo ligado e liberada com ele desligado); mensagem e link do WhatsApp; este README (links e imagens existem, nada proibido no texto); o canário da guarda de lint |
 | Playwright, `e2e/` | Cada jornada em 1280 px e em 360 px: perfis e cookie adulterado; painel do fornecedor, importação de CSV e erros de formulário; comparação e agrupamento do seed; busca, filtros, favoritos e WhatsApp (inclusive com JavaScript desligado e a 257 px, que é 360 px com a letra a 140%); ausência de rolagem horizontal. Um projeto à parte, `demo-somente-leitura`, roda contra um servidor com `DEMO_SOMENTE_LEITURA=1` e confere a faixa, a mensagem e que nada foi gravado |
 
-Números medidos em 06-12-2026, no commit `2195a9d`, Node 24, cada portão rodado separado: **385 testes
+Números medidos em 06-12-2026, no commit `05c253e` (o commit seguinte só muda este README), Node 24, cada portão rodado separado: **385 testes
 unitários** em 25 arquivos e **120 testes e2e** (57 cenários nos dois tamanhos de tela, mais 6 da demonstração somente
 leitura). `lint` com saída vazia e `typecheck` com código 0.
 
