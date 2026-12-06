@@ -66,6 +66,10 @@
   background: var(--cor-superficie);
 }
 
+.estado svg {
+  flex: none;
+}
+
 .estado p {
   margin: 0 0 var(--espaco-2);
 }
