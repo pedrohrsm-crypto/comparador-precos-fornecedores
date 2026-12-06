@@ -1,6 +1,6 @@
 # Passagem do PM — redesign visual (atualizar a cada integração)
 
-> Para um PM novo retomar sem reler a conversa. Atualizado em 2026-12-06 10:26 UTC.
+> Para um PM novo retomar sem reler a conversa. Atualizado em 2026-12-06 10:50 UTC. Redesign concluído; falta só o aviso VISUAL PRONTO, se ainda não constar como enviado.
 
 ## Estado
 - MVP pronto e entregue: `main` @ f485867, CI verde, demo somente leitura em https://comparador-precos-fornecedores.vercel.app (deploy automático da `main`). "MVP PRONTO" foi enviado ao Maestro antigo (04-Dez) e ao novo (05-Dez).
