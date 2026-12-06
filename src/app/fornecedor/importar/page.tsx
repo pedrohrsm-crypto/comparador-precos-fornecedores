@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { fornecedorDoUsuario } from '@/lib/ofertas/escrita'
 import { usuarioAtual } from '@/lib/sessao'
 import { AcessoNegado } from '../AcessoNegado'
 import estilos from '../fornecedor.module.css'
+import { VoltarAoPainel } from '../Voltar'
 import { ImportarCsv } from './ImportarCsv'
 
 export const metadata: Metadata = { title: 'Importar ofertas por CSV' }
@@ -13,9 +13,7 @@ export default async function ImportarPage() {
 
   return (
     <div className={estilos.painel}>
-      <p>
-        <Link href="/fornecedor">← Voltar ao painel</Link>
-      </p>
+      <VoltarAoPainel />
       <h1>Importar ofertas por CSV</h1>
       <p>
         Envie o catálogo em um arquivo CSV. Antes de gravar você vê o que cada linha vai virar: <strong>nova</strong>,{' '}

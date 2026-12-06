@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import { PackageOpen } from 'lucide-react'
+import { Aviso } from '@/components/ui/Aviso'
+import { BotaoLink } from '@/components/ui/Botao'
+import { EstadoVazio } from '@/components/ui/Estados'
 import Link from 'next/link'
 import { banco } from '@/lib/db'
 import { MENSAGEM_SOMENTE_LEITURA } from '@/lib/demo'
@@ -8,6 +12,7 @@ import { formatarDataHora } from '@/lib/ofertas/apresentacao'
 import { usuarioAtual } from '@/lib/sessao'
 import { AcessoNegado } from './AcessoNegado'
 import estilos from './fornecedor.module.css'
+import { Mensagem } from './Mensagem'
 
 export const metadata: Metadata = { title: 'Painel do fornecedor' }
 
@@ -34,50 +39,41 @@ export default async function FornecedorPage({ searchParams }: Props) {
       <div className={estilos.topo}>
         <h1>Painel do fornecedor</h1>
         <div className={estilos.acoes}>
-          <Link href="/fornecedor/nova" className="botao">
-            Nova oferta
-          </Link>
-          <Link href="/fornecedor/importar" className="botao botao-secundario">
+          <BotaoLink href="/fornecedor/nova">Nova oferta</BotaoLink>
+          <BotaoLink href="/fornecedor/importar" variante="secundario">
             Importar CSV
-          </Link>
+          </BotaoLink>
         </div>
       </div>
       <p className="texto-suave">
         Ofertas de <strong>{usuario.fornecedorNome}</strong>: {ofertas.length === 1 ? '1 oferta' : `${ofertas.length} ofertas`}.
       </p>
 
-      {aviso && (
-        <p role="status" className={estilos.mensagem}>
-          {aviso}
-        </p>
-      )}
-      {erro === 'somente-leitura' && (
-        <p role="alert" className={estilos['mensagem-erro']}>
-          {MENSAGEM_SOMENTE_LEITURA}
-        </p>
-      )}
+      {aviso && <Mensagem tipo="sucesso">{aviso}</Mensagem>}
+      {erro === 'somente-leitura' && <Aviso alerta>{MENSAGEM_SOMENTE_LEITURA}</Aviso>}
       {erro === 'oferta' && (
-        <p role="alert" className={estilos['mensagem-erro']}>
-          Não foi possível alterar essa oferta: ela não existe mais ou não é sua.
-        </p>
+        <Mensagem tipo="erro">Não foi possível alterar essa oferta: ela não existe mais ou não é sua.</Mensagem>
       )}
 
       {ofertas.length === 0 ? (
-        <div className={estilos.vazio}>
-          <h2>Você ainda não publicou ofertas</h2>
+        <EstadoVazio
+          titulo="Você ainda não publicou ofertas"
+          icone={<PackageOpen size="1.5rem" strokeWidth={1.75} aria-hidden="true" />}
+          acao={
+            <div className={estilos.acoes}>
+              <BotaoLink href="/fornecedor/nova">Nova oferta</BotaoLink>
+              <BotaoLink href="/fornecedor/importar" variante="secundario">
+                Importar CSV
+              </BotaoLink>
+            </div>
+          }
+        >
           <p>Cadastre uma oferta à mão ou importe o catálogo inteiro de uma vez por um arquivo CSV.</p>
-          <div className={estilos.acoes}>
-            <Link href="/fornecedor/nova" className="botao">
-              Nova oferta
-            </Link>
-            <Link href="/fornecedor/importar" className="botao botao-secundario">
-              Importar CSV
-            </Link>
-          </div>
-        </div>
+        </EstadoVazio>
       ) : (
+        <div className={estilos.moldura}>
         <table className={estilos.tabela}>
-          <caption className={estilos['somente-leitor']}>Ofertas de {usuario.fornecedorNome}</caption>
+          <caption className={estilos.somenteLeitor}>Ofertas de {usuario.fornecedorNome}</caption>
           <thead>
             <tr>
               <th scope="col">Nome</th>
@@ -90,31 +86,34 @@ export default async function FornecedorPage({ searchParams }: Props) {
               </th>
               <th scope="col">Atualizado em</th>
               <th scope="col">
-                <span className={estilos['somente-leitor']}>Ações</span>
+                <span className={estilos.somenteLeitor}>Ações</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {ofertas.map((oferta) => (
               <tr key={oferta.id}>
-                <td data-rotulo="Nome">{oferta.nome}</td>
+                <td data-rotulo="Nome" className={estilos.dado}>
+                  {oferta.nome}
+                </td>
                 <td data-rotulo="Categoria">{oferta.categoria}</td>
-                <td data-rotulo="Preço" className={estilos.numero}>
+                <td data-rotulo="Preço" className={`${estilos.numero} ${estilos.dado}`}>
                   {formatarCentavos(oferta.precoCentavos)} / {oferta.unidade}
                 </td>
-                <td data-rotulo="Estoque" className={estilos.numero}>
+                <td data-rotulo="Estoque" className={`${estilos.numero} ${estilos.dado}`}>
                   {oferta.estoque}
                 </td>
                 <td data-rotulo="Atualizado em">{formatarDataHora(oferta.atualizadoEm)}</td>
                 <td data-rotulo="Ações">
-                  <Link href={`/fornecedor/${oferta.id}/editar`}>
-                    Editar<span className={estilos['somente-leitor']}> {oferta.nome}</span>
+                  <Link href={`/fornecedor/${oferta.id}/editar`} className={estilos.linkTabela}>
+                    Editar<span className={estilos.somenteLeitor}> {oferta.nome}</span>
                   </Link>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   )
