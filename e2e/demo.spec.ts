@@ -37,11 +37,11 @@ test('a faixa e o aviso não criam rolagem horizontal em 360 px nem a 140% (257 
 
 test('comprador: favoritar mostra a mensagem, mantém a busca e não grava o favorito', async ({ page }) => {
   await entrarComo(page, 'Marina Teixeira')
-  await page.goto('/comparar?q=nebula')
+  await page.goto('/comparar?q=kavora')
   const linha = page.getByTestId('oferta').first()
   await linha.getByRole('button', { name: /^Favoritar/ }).click()
 
-  await expect(page).toHaveURL(/q=nebula/)
+  await expect(page).toHaveURL(/q=kavora/)
   await expect(page).toHaveURL(/aviso=somente-leitura/)
   await expect(page.getByTestId('aviso-somente-leitura')).toHaveText(MENSAGEM)
   await expect(page.getByTestId('oferta').first().getByRole('button', { name: /^Favoritar(?!da)/ })).toBeVisible()

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import type { Papel } from '@/lib/acesso'
+import { Aviso } from '@/components/ui/Aviso'
+import { Botao } from '@/components/ui/Botao'
 import { listarUsuarios, type Usuario } from '@/lib/sessao'
 import { entrarComo, sair } from './acoes'
 import estilos from './entrar.module.css'
@@ -27,9 +29,7 @@ export default async function EntrarPage({ searchParams }: Props) {
       </p>
 
       {erro === 'perfil' && (
-        <p role="alert" className="aviso">
-          Esse perfil não existe mais. Escolha outro da lista.
-        </p>
+        <Aviso alerta>Esse perfil não existe mais. Escolha outro da lista.</Aviso>
       )}
 
       {ordem.map((grupo) => (
@@ -41,9 +41,9 @@ export default async function EntrarPage({ searchParams }: Props) {
       ))}
 
       <form action={sair} className={estilos.sair}>
-        <button type="submit" className="botao botao-secundario">
+        <Botao type="submit" variante="secundario">
           Sair do perfil
-        </button>
+        </Botao>
       </form>
     </>
   )
@@ -61,10 +61,10 @@ function GrupoDePerfis({ papel, usuarios }: { papel: Papel; usuarios: Usuario[] 
           <li key={u.id} className={estilos.item}>
             <form action={entrarComo}>
               <input type="hidden" name="usuarioId" value={u.id} />
-              <button type="submit" className={`botao botao-secundario ${estilos.botao}`}>
+              <Botao type="submit" variante="secundario" className={estilos.botao}>
                 <span>Entrar como {u.nome}</span>
                 {u.fornecedorNome && <span className={estilos.empresa}>{u.fornecedorNome}</span>}
-              </button>
+              </Botao>
             </form>
           </li>
         ))}

@@ -2,35 +2,23 @@ import Link from 'next/link'
 import { podeFavoritar } from '@/lib/acesso'
 import type { Usuario } from '@/lib/sessao'
 import estilos from './Cabecalho.module.css'
+import { BuscaCabecalho, NavegacaoPrincipal, RotuloContexto } from './CabecalhoClient'
 
 type Props = { usuario: Usuario | null }
 
-/** Cabeçalho do app: marca, navegação por papel e o perfil de demonstração em uso. */
+/** Topo fixo do app: marca com rótulo de contexto, busca ao centro, navegação por papel e o perfil de demonstração. */
 export function Cabecalho({ usuario }: Props) {
   return (
     <header className={estilos.cabecalho}>
       <div className={estilos.faixa}>
-        <Link href="/" className={estilos.marca}>
-          Comparador de Preços
-        </Link>
+        <div className={estilos.identidade}>
+          <Link href="/" className={estilos.marca}>
+            Comparador de Preços
+          </Link>
+          <RotuloContexto />
+        </div>
 
-        <nav aria-label="Principal" className={estilos.nav}>
-          <ul className={estilos.lista}>
-            <li>
-              <Link href="/comparar">Comparar</Link>
-            </li>
-            {podeFavoritar(usuario) && (
-              <li>
-                <Link href="/favoritos">Favoritos</Link>
-              </li>
-            )}
-            {usuario?.papel === 'fornecedor' && (
-              <li>
-                <Link href="/fornecedor">Painel do fornecedor</Link>
-              </li>
-            )}
-          </ul>
-        </nav>
+        <BuscaCabecalho />
 
         <div className={estilos.perfil} data-testid="perfil-atual">
           {usuario ? (
@@ -46,6 +34,8 @@ export function Cabecalho({ usuario }: Props) {
             <Link href="/entrar">Escolher perfil</Link>
           )}
         </div>
+
+        <NavegacaoPrincipal mostrarFavoritos={podeFavoritar(usuario)} mostrarPainel={usuario?.papel === 'fornecedor'} />
       </div>
     </header>
   )

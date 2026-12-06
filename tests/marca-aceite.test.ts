@@ -16,7 +16,7 @@ import { lerOfertas } from '@/lib/ofertas/leitura'
 // ------------------------------------------------------------ oráculo independente do algoritmo
 // As marcas fictícias do seed e do CSV de exemplo, escritas à mão aqui. Cada nome traz exatamente uma.
 const MARCAS_DO_ORACULO = [
-  'nebula', 'auritmo', 'voltix', 'kordel', 'arquimem', 'folhavera', 'traco fino', 'brilhax', 'orvalha',
+  'kavora', 'auritmo', 'voltix', 'kordel', 'arquimem', 'folhavera', 'traco fino', 'brilhax', 'orvalha',
   'grao serrano', 'trevilha', 'campina alta', 'ferrozzo', 'caixalta', 'mesatec',
   'lumina', 'pratex', 'verdelar', 'sabora', 'ferralto', 'boxalta',
 ]

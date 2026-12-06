@@ -53,37 +53,37 @@ type ProdutoSeed = { produto: string; marca: string; categoria: Categoria; unida
 const PRODUTOS: readonly ProdutoSeed[] = [
   // Eletrônicos
   {
-    produto: 'nebula-x10-128gb-preto',
-    marca: 'Nébula',
+    produto: 'kavora-x10-128gb-preto',
+    marca: 'Kávora',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
-      [1, 'Smartphone Nébula X10 128GB Preto', 189990, 40],
-      [2, 'Celular Nebula X10 128 GB - preto', 184900, 12],
-      [3, 'NEBULA X-10 128GB PRETO', 179990, 5],
-      [5, 'Smartphone Nebula X10 (128GB) Preto', 192500, 22],
+      [1, 'Smartphone Kávora X10 128GB Preto', 189990, 40],
+      [2, 'Celular Kavora X10 128 GB - preto', 184900, 12],
+      [3, 'KAVORA X-10 128GB PRETO', 179990, 5],
+      [5, 'Smartphone Kavora X10 (128GB) Preto', 192500, 22],
     ],
   },
   {
-    produto: 'nebula-x10-256gb-preto',
-    marca: 'Nébula',
+    produto: 'kavora-x10-256gb-preto',
+    marca: 'Kávora',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
-      [1, 'Smartphone Nébula X10 256GB Preto', 219990, 18],
-      [4, 'Celular Nebula X10 256 GB preto', 214900, 7],
-      [6, 'NEBULA X10 256GB PRETO', 223000, 9],
+      [1, 'Smartphone Kávora X10 256GB Preto', 219990, 18],
+      [4, 'Celular Kavora X10 256 GB preto', 214900, 7],
+      [6, 'KAVORA X10 256GB PRETO', 223000, 9],
     ],
   },
   {
-    produto: 'nebula-x11-128gb-preto',
-    marca: 'Nébula',
+    produto: 'kavora-x11-128gb-preto',
+    marca: 'Kávora',
     categoria: 'Eletrônicos',
     unidade: 'un',
     variantes: [
-      [2, 'Celular Nebula X11 128 GB - preto', 249900, 10],
-      [3, 'NEBULA X-11 128GB PRETO', 244990, 4],
-      [5, 'Smartphone Nébula X11 128GB Preto', 252000, 15],
+      [2, 'Celular Kavora X11 128 GB - preto', 249900, 10],
+      [3, 'KAVORA X-11 128GB PRETO', 244990, 4],
+      [5, 'Smartphone Kávora X11 128GB Preto', 252000, 15],
     ],
   },
   {
@@ -463,8 +463,8 @@ export const OFERTAS: readonly OfertaSeed[] = PRODUTOS.flatMap((p) =>
  * especificação. A frente de comparação deve ter um teste negativo para cada um.
  */
 export const PARES_QUASE_IGUAIS: readonly { a: string; b: string; diferenca: string }[] = [
-  { a: 'nebula-x10-128gb-preto', b: 'nebula-x10-256gb-preto', diferenca: 'capacidade (128GB × 256GB)' },
-  { a: 'nebula-x10-128gb-preto', b: 'nebula-x11-128gb-preto', diferenca: 'modelo (X10 × X11)' },
+  { a: 'kavora-x10-128gb-preto', b: 'kavora-x10-256gb-preto', diferenca: 'capacidade (128GB × 256GB)' },
+  { a: 'kavora-x10-128gb-preto', b: 'kavora-x11-128gb-preto', diferenca: 'modelo (X10 × X11)' },
   { a: 'furadeira-ferrozzo-fi650-110v', b: 'furadeira-ferrozzo-fi650-220v', diferenca: 'voltagem (110V × 220V)' },
   { a: 'detergente-brilhax-neutro-500ml', b: 'detergente-brilhax-neutro-1l', diferenca: 'volume (500 ml × 1 L)' },
   { a: 'notebook-kordel-n14-8gb-256gb', b: 'notebook-kordel-n14-16gb-512gb', diferenca: 'memória (8GB × 16GB)' },

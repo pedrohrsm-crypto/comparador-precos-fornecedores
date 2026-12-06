@@ -1,21 +1,34 @@
 .cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   border-bottom: var(--borda-fina) solid var(--cor-borda);
-  background: var(--cor-superficie);
+  background: var(--cor-fundo);
 }
 
+/* Desktop: marca | busca | perfil na 1ª linha; as abas da navegação na 2ª. */
 .faixa {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--espaco-2) var(--espaco-6);
+  gap: 0 var(--espaco-6);
   max-width: var(--largura-conteudo);
   margin: 0 auto;
-  padding: var(--espaco-3) var(--espaco-4);
+  padding: var(--espaco-2) var(--margem-pagina) 0;
+}
+
+.identidade {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--altura-topo);
+  justify-content: center;
 }
 
 .marca {
+  font-family: var(--fonte-titulo);
   font-weight: 700;
   font-size: var(--tamanho-subtitulo);
+  line-height: 1.2;
   color: var(--cor-texto);
   text-decoration: none;
 }
@@ -25,29 +38,54 @@
   text-decoration: underline;
 }
 
-.nav {
-  flex: 1 1 auto;
+.contexto {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-suave);
 }
 
-.lista {
+.busca {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-1) var(--espaco-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  justify-self: center;
+  width: 100%;
+  max-width: 32rem;
 }
 
-.lista a {
+.campoBusca {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-contorno-campo);
+  border-right: 0;
+  border-radius: var(--raio) 0 0 var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+.botaoBusca {
   display: inline-flex;
   align-items: center;
-  min-height: var(--alvo-toque);
+  justify-content: center;
+  min-width: var(--alvo-toque);
+  border: var(--borda-fina) solid var(--cor-primaria);
+  border-radius: 0 var(--raio) var(--raio) 0;
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  cursor: pointer;
+}
+
+.botaoBusca:hover {
+  background: var(--cor-primaria-hover);
 }
 
 .perfil {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--espaco-1) var(--espaco-3);
   font-size: var(--tamanho-pequeno);
 }
@@ -62,10 +100,136 @@
   color: var(--cor-texto-suave);
 }
 
-/* Abaixo de 40rem (640 px) a navegação ocupa a linha inteira e o perfil vai para baixo. */
+.nav {
+  grid-column: 1 / -1;
+}
+
+.lista {
+  display: flex;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  border-bottom: 0.1875rem solid transparent; /* sublinhado de 3 px na ativa */
+  color: var(--cor-texto);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.aba:hover {
+  color: var(--cor-texto);
+  border-bottom-color: var(--cor-borda);
+}
+
+.aba[aria-current='page'] {
+  border-bottom-color: var(--cor-texto);
+}
+
+.icone,
+.soCelular {
+  display: none;
+}
+
+/*
+ * Celular (até 640 px): topo com marca e perfil, busca na 2ª linha e a navegação vira menu inferior fixo
+ * com alvos de 44 px (a mesma <nav>, reposicionada).
+ */
 @media (max-width: 40rem) {
-  .nav,
+  .faixa {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'identidade perfil'
+      'busca busca';
+    gap: var(--espaco-1) var(--espaco-3);
+    padding-bottom: var(--espaco-2);
+  }
+
+  .identidade {
+    grid-area: identidade;
+  }
+
+  .busca {
+    grid-area: busca;
+  }
+
+  .identidade {
+    min-height: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--espaco-3);
+  }
+
+  .contexto {
+    display: none;
+  }
+
+  .busca {
+    max-width: none;
+  }
+
   .perfil {
-    flex-basis: 100%;
+    grid-area: perfil;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    text-align: right;
+  }
+
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    min-height: var(--altura-menu-inferior);
+    border-top: var(--borda-fina) solid var(--cor-borda);
+    background: var(--cor-superficie);
+  }
+
+  .lista {
+    gap: 0;
+  }
+
+  .lista li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .soCelular {
+    display: block;
+  }
+
+  .aba {
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--altura-menu-inferior);
+    gap: 0.125rem;
+    padding: var(--espaco-1) var(--espaco-1);
+    border-bottom: 0;
+    border-top: 0.1875rem solid transparent;
+    font-size: var(--tamanho-pequeno);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .aba:hover {
+    border-bottom-color: transparent;
+  }
+
+  .aba[aria-current='page'] {
+    border-top-color: var(--cor-texto);
+    border-bottom-color: transparent;
+  }
+
+  .icone {
+    display: inline-flex;
   }
 }

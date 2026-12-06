@@ -15,7 +15,7 @@ function palavras(texto: string): string[] {
     .filter((p) => p !== '')
 }
 
-/** Forma comparável da marca: "Nébula" = "NEBULA"; "Traço Fino" = "traco-fino". `null` se não sobra nada. */
+/** Forma comparável da marca: "Kávora" = "KAVORA"; "Traço Fino" = "traco-fino". `null` se não sobra nada. */
 export function normalizarMarca(marca: string | null | undefined): string | null {
   if (marca == null) return null
   const lista = palavras(marca)

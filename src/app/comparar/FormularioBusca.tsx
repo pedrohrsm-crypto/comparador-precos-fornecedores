@@ -15,7 +15,7 @@ export function FormularioBusca({ consulta, categorias, ufs }: Props) {
       <div className={estilos.busca}>
         <label htmlFor="busca-q">Buscar produto</label>
         <div className={estilos.linhaBusca}>
-          <input id="busca-q" name="q" type="search" defaultValue={entrada.q} placeholder="Ex.: nebula x10, papel A4" enterKeyHint="search" />
+          <input id="busca-q" name="q" type="search" defaultValue={entrada.q} placeholder="Ex.: kavora x10, papel A4" enterKeyHint="search" />
           <button type="submit" className="botao">
             Buscar
           </button>

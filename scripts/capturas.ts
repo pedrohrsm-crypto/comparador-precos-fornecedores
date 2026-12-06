@@ -23,9 +23,9 @@ const NAVEGADOR_LOCAL = '/opt/pw-browsers/chromium'
 const executablePath =
   !process.env.CI && !existsSync(chromium.executablePath()) && existsSync(NAVEGADOR_LOCAL) ? NAVEGADOR_LOCAL : undefined
 
-// A oferta mais barata do Nébula X10 128GB no seed: a que o GIF e os prints favoritam.
+// A oferta mais barata do Kávora X10 128GB no seed: a que o GIF e os prints favoritam.
 const doProduto = (produto: string) => OFERTAS.filter((o) => o.produto === produto)
-const maisBarata = doProduto('nebula-x10-128gb-preto').reduce((a, b) => (b.precoCentavos < a.precoCentavos ? b : a))
+const maisBarata = doProduto('kavora-x10-128gb-preto').reduce((a, b) => (b.precoCentavos < a.precoCentavos ? b : a))
 
 const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -98,17 +98,17 @@ async function gif(contexto: BrowserContext): Promise<void> {
   await page.getByRole('searchbox', { name: 'Buscar produto' }).waitFor()
   await quadro(1400)
 
-  // 3. Digita "nebula" no campo de busca.
+  // 3. Digita "kavora" no campo de busca.
   const campo = page.getByRole('searchbox', { name: 'Buscar produto' })
   await campo.click()
-  for (const parcial of ['n', 'neb', 'nebula']) {
+  for (const parcial of ['n', 'kav', 'kavora']) {
     await campo.fill(parcial)
-    await quadro(parcial === 'nebula' ? 900 : 350)
+    await quadro(parcial === 'kavora' ? 900 : 350)
   }
   await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   await page.getByTestId('contagem').filter({ hasText: 'produtos encontrados' }).waitFor()
 
-  // 4. Mostra o grupo do Nébula X10 com as grafias dos fornecedores e o menor preço.
+  // 4. Mostra o grupo do Kávora X10 com as grafias dos fornecedores e o menor preço.
   const grupo = cartaoCom(page, maisBarata.nome)
   await grupo.scrollIntoViewIfNeeded()
   await page.evaluate(() => window.scrollBy(0, -24))
@@ -136,20 +136,20 @@ async function printsDoComprador(contexto: BrowserContext): Promise<void> {
   const page = await contexto.newPage()
   await entrarComo(page, 'Marina Teixeira')
 
-  // O grupo do Nébula X10 128GB, com as grafias de cada fornecedor.
+  // O grupo do Kávora X10 128GB, com as grafias de cada fornecedor.
   // Altura maior que a padrão: o cartão do produto aparece inteiro, com as quatro grafias.
   await page.setViewportSize({ width: 1280, height: 1250 })
-  await page.goto('/comparar?q=nebula+x10+128gb')
+  await page.goto('/comparar?q=kavora+x10+128gb')
   await cartaoCom(page, maisBarata.nome).waitFor()
   await foto(page, '03-comparar.png')
 
   // Busca com filtros combinados: só com estoque, faixa de preço e ordem por menor preço.
-  await page.goto('/comparar?q=nebula&min=1.500&max=2.500&estoque=1&ordem=preco')
+  await page.goto('/comparar?q=kavora&min=1.500&max=2.500&estoque=1&ordem=preco')
   await page.getByRole('link', { name: 'Limpar filtros' }).waitFor()
   await foto(page, '04-busca-filtros.png')
   await page.setViewportSize({ width: 1280, height: 800 })
 
-  // Favoritos: duas ofertas favoritadas pela própria tela (o GIF, que favorita a do Nébula, roda por último).
+  // Favoritos: duas ofertas favoritadas pela própria tela (o GIF, que favorita a do Kávora, roda por último).
   for (const termo of ['papel a4', 'detergente']) {
     await page.goto(`/comparar?q=${encodeURIComponent(termo)}&estoque=1&ordem=preco`)
     const primeira = page.getByTestId('oferta').first()
@@ -229,7 +229,7 @@ async function main() {
     const compradorCelular = await navegador.newContext(celular)
     const paginaDoCelular = await compradorCelular.newPage()
     await entrarComo(paginaDoCelular, 'Rafael Duarte')
-    await paginaDoCelular.goto('/comparar?q=nebula+x10+128gb')
+    await paginaDoCelular.goto('/comparar?q=kavora+x10+128gb')
     await cartaoCom(paginaDoCelular, maisBarata.nome).waitFor()
     await foto(paginaDoCelular, '08-comparar-360.png')
     await compradorCelular.close()
