@@ -154,6 +154,12 @@ estoque não negativos, telefone só com dígitos, papel e fornecedor coerentes)
 108 ofertas em 8 categorias: 33 produtos, cada um escrito de 3 a 5 jeitos, e 9 pares "quase iguais" que **não** podem
 agrupar (128GB × 256GB, X10 × X11…).
 
+## Competências
+
+**Principais:** Next.js · TypeScript · Processamento de texto · Testes automatizados · SQLite
+
+**Também usadas:** Importação de dados (CSV) · Design responsivo · Acessibilidade web · Playwright · Vitest
+
 ## Decisões técnicas
 
 **Next.js (App Router) com TypeScript estrito.** Páginas de servidor leem o banco direto, e formulários comuns
